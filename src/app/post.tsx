@@ -7,8 +7,9 @@ import { Chip, ChipRow, Group, Screen, ToggleRow } from '@/components/Controls';
 import { HeaderText } from '@/components/HeaderText';
 import { T } from '@/components/T';
 import { containsBlockedWord, WALL_TOPICS } from '@/data/wall';
+import { isGuest } from '@/services/account';
 import { shareRequest, WallError } from '@/services/wall';
-import { actions, useApp, type WallTopic } from '@/store/app';
+import { actions, getState, useApp, type WallTopic } from '@/store/app';
 import { colors, fonts, radius, size, space, type } from '@/theme';
 
 const MAX_LENGTH = 400;
@@ -36,6 +37,12 @@ export default function Post() {
       const post = await shareRequest(body, topic, shownName);
       actions.addMyPost(post.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      // After the first request, offer once to save the account so the post can be followed on any phone.
+      if (!getState().askedToSave && (await isGuest())) {
+        actions.markAskedToSave();
+        router.replace({ pathname: '/account', params: { reason: 'post' } });
+        return;
+      }
       router.back();
     } catch (error) {
       setSending(false);

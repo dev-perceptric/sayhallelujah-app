@@ -53,8 +53,25 @@ update public.wall_posts set status = 'approved' where id = '...';
 update public.wall_posts set status = 'rejected' where id = '...';
 ```
 
+## Sign-in (Apple and email codes)
+
+The script turns on:
+
+- **Sign in with Apple** for the app (`app.sayhallelujah`) and for Expo Go (`host.exp.Exponent`). The app uses Apple's native sheet, so no Apple secret key is needed.
+- **Email codes**: a 6-digit code instead of a link, sent through Resend from `hello@sayhallelujah.app`. The template is `email-templates/code.html`, served to Auth by a small `email-templates` container.
+- **Linking**, so a guest account can be saved with Apple or email and keep its posts.
+
+Before email codes work:
+
+1. In Resend, add the domain `sayhallelujah.app` and add its DNS records in Namecheap. Wait until Resend shows it as verified.
+2. Make a Resend API key with "Sending access".
+3. Run the setup with `ssh -t` so it can ask for the key. Type the key only into that prompt:
+
+```bash
+ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
+```
+
 ## Still to do
 
-- SMTP (for example Resend) before turning on email sign-in
-- Sign in with Apple keys
+- Before launch: revoke Apple tokens when someone deletes an account. Apple asks for this, and it needs the Apple signing key (.p8).
 - Nightly backups of the Postgres volume

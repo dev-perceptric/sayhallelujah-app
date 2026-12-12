@@ -5,6 +5,7 @@ import { VERSION_NAMES } from '@/bible/queries';
 import { Group, Row, Screen, ToggleRow } from '@/components/Controls';
 import { BACKGROUNDS, MINUTE_CHOICES, REMINDER_TIMES, VOICES } from '@/data/options';
 import { pick } from '@/lib/pick';
+import { useAccount } from '@/services/account';
 import { LINKS, openLink, restorePurchases, TRIAL_DAYS } from '@/services/purchases';
 import { deleteServerAccount } from '@/services/wall';
 import { actions, useApp, type BibleVersion, type DailyMinutes } from '@/store/app';
@@ -35,9 +36,15 @@ export default function Settings() {
   const state = useApp((s) => s);
   const { reminders } = state;
   const subscribed = Boolean(state.trialStartedOn);
+  const account = useAccount();
+  const accountLabel = account.provider === 'apple' ? 'Apple' : (account.email ?? 'Email');
 
   return (
     <Screen>
+      <Group title="Account" footer={account.saved ? undefined : 'Save your account with Apple or email to keep your Prayer Wall posts on a new phone.'}>
+        <Row title={account.saved ? 'Signed in' : 'Save your account'} value={account.saved ? accountLabel : 'Not saved'} onPress={() => router.push('/account')} last />
+      </Group>
+
       <Group title="Reminders" footer={`Daily reminder at ${state.reminderTime}. Notifications turn on in the next update.`}>
         <Row title="Time" value={state.reminderTime} onPress={() => pick('Remind me at', REMINDER_TIMES.map((item) => item.time), actions.setReminderTime)} />
         <ToggleRow title="Morning prayer" value={reminders.morning} onChange={(on) => actions.setReminder('morning', on)} />

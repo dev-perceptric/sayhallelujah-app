@@ -33,6 +33,8 @@ const ICONS = {
   trash: { ios: 'trash', other: 'delete' },
   lock: { ios: 'lock.fill', other: 'lock' },
   sparkle: { ios: 'sparkle', other: 'auto_awesome' },
+  mail: { ios: 'envelope', other: 'mail' },
+  refresh: { ios: 'arrow.clockwise', other: 'refresh' },
   textformat: { ios: 'textformat.size', other: 'format_size' },
 } as const satisfies Record<string, { ios: SFSymbol; other: AndroidSymbol }>;
 

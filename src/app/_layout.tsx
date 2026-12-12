@@ -14,6 +14,7 @@ SplashScreen.preventAutoHideAsync();
 
 const GRATITUDE_SHEET_HEIGHT = 0.75;
 const POST_SHEET_HEIGHT = 0.85;
+const ACCOUNT_SHEET_HEIGHT = 0.9;
 const FULL_SHEET = 1;
 
 export default function RootLayout() {
@@ -46,6 +47,10 @@ export default function RootLayout() {
             <Stack.Screen
               name="post"
               options={{ presentation: 'formSheet', headerShown: true, title: 'New request', sheetAllowedDetents: [POST_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
+            />
+            <Stack.Screen
+              name="account"
+              options={{ presentation: 'formSheet', headerShown: true, title: 'Account', sheetAllowedDetents: [ACCOUNT_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
             />
             <Stack.Screen
               name="verse"

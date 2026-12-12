@@ -45,6 +45,8 @@ export type AppState = {
   lastRead: { book: number; chapter: number };
   reminders: Reminders;
   steps: Partial<Record<DayStep, DayKey>>;
+  /** True once we have asked the person to save their account. */
+  askedToSave: boolean;
 };
 
 const PSALMS = 19;
@@ -78,6 +80,7 @@ const initialState: AppState = {
   notes: {},
   bookmarks: [],
   planDays: {},
+  askedToSave: false,
   lastRead: { book: PSALMS, chapter: PSALM_23 },
   reminders: { morning: true, evening: true, wall: true, health: false },
   steps: {},
@@ -193,6 +196,7 @@ export const actions = {
   removeMyPrayer: (id: string) => setState((s) => ({ myPrayers: s.myPrayers.filter((p) => p.id !== id) })),
 
   setDisplayName: (displayName: string) => setState(() => ({ displayName })),
+  markAskedToSave: () => setState(() => ({ askedToSave: true })),
   addMyPost: (postId: string) => setState((s) => ({ myPostIds: [...s.myPostIds, postId] })),
   setPrayedFor: (prayedFor: string[]) => setState(() => ({ prayedFor })),
   setPrayed: (postId: string, prayed: boolean) =>

@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { T } from '@/components/T';
 import { fromKey, monthGrid, monthName, shortDay, todayKey } from '@/lib/dates';
 import { useStreak } from '@/lib/streak';
+import { useAccount } from '@/services/account';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius, size, space } from '@/theme';
 
@@ -31,6 +32,7 @@ export default function Me() {
   const prayedFor = useApp((s) => s.prayedFor.length);
   const gratitude = useApp((s) => s.gratitude);
   const grid = monthGrid(today);
+  const account = useAccount();
 
   return (
     <>
@@ -44,6 +46,16 @@ export default function Me() {
         }}
       />
       <Screen>
+        {account.ready && !account.saved ? (
+          <Card onPress={() => router.push('/account')} label="Save your account" style={styles.save}>
+            <T style={styles.saveEmoji} accessible={false}>💛</T>
+            <View style={styles.flex}>
+              <T variant="headline">Save your account</T>
+              <T variant="sub" color={colors.muted}>Keep your Prayer Wall posts if you change phones. Takes 10 seconds.</T>
+            </View>
+            <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
+          </Card>
+        ) : null}
         <View style={styles.stats}>
           <Stat value={`${streak.current}`} label="Day streak" />
           <Stat value={`${streak.longest}`} label="Longest streak" />
@@ -106,6 +118,8 @@ const styles = StyleSheet.create({
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   stat: { flexGrow: 1, flexBasis: size.tileWidth - space.xxl, backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, padding: space.lg, gap: space.xxs },
+  save: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.peach, borderColor: colors.peach },
+  saveEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
   grace: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.sageSoft, borderColor: colors.sageSoft },
   month: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.xs },
   cell: { width: CELL_WIDTH, alignItems: 'center', justifyContent: 'center', minHeight: size.day },
