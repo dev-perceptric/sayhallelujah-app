@@ -10,8 +10,10 @@ import { Segmented } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
 import { Chevron, dropdownLayout, revealIn, revealOut } from '@/components/Dropdown';
 import { Icon } from '@/components/Icon';
+import { FloatUp, PILL_RING_GROW, PulseRing, Tick } from '@/components/Motion';
 import { Photo } from '@/components/Photo';
 import { PillButton } from '@/components/PillButton';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { timeAgo, WALL_TOPICS } from '@/data/wall';
 import { fromKey } from '@/lib/dates';
@@ -71,12 +73,16 @@ type WallActions = { updatePost: (id: string, change: (post: WallPost) => WallPo
 
 function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolean; mine: boolean; wall: WallActions }) {
   const [expanded, setExpanded] = useState(false);
+  const [floats, setFloats] = useState(0);
   const waiting = post.status !== 'approved';
   const long = post.text.length > LONG_POST;
 
   const pray = async () => {
     const next = !prayed;
-    if (next) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (next) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setFloats((count) => count + 1);
+    }
     actions.setPrayed(post.id, next);
     wall.updatePost(post.id, (current) => ({ ...current, prayers: Math.max(0, current.prayers + (next ? 1 : -1)) }));
     try {
@@ -144,17 +150,21 @@ function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolea
         </View>
       ) : (
         <View style={styles.postFoot}>
-          <T variant="caption" color={colors.muted}>{plural(post.prayers, 'person', 'people')} prayed</T>
+          <Tick variant="caption" color={colors.muted} value={`${plural(post.prayers, 'person', 'people')} prayed`} />
           {mine ? null : (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: prayed }}
-              accessibilityLabel={prayed ? 'You prayed. Tap to undo.' : `Pray for ${post.name}`}
-              onPress={pray}
-              style={[styles.prayBtn, prayed && styles.prayBtnOn]}>
-              <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.white : colors.ink} />
-              <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? '🙏 Prayed' : 'I prayed'}</T>
-            </Pressable>
+            <View>
+              <PulseRing trigger={prayed} color={colors.sageText} grow={PILL_RING_GROW} />
+              <Press
+                accessibilityRole="button"
+                accessibilityState={{ selected: prayed }}
+                accessibilityLabel={prayed ? 'You prayed. Tap to undo.' : `Pray for ${post.name}`}
+                onPress={pray}
+                style={[styles.prayBtn, prayed && styles.prayBtnOn]}>
+                <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.white : colors.ink} />
+                <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? '🙏 Prayed' : 'I prayed'}</T>
+              </Press>
+              <FloatUp trigger={floats} emoji="🙏" />
+            </View>
           )}
         </View>
       )}
@@ -279,9 +289,9 @@ function Mine() {
           onSubmitEditing={add}
           accessibilityLabel="New prayer"
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Add prayer" onPress={add} disabled={!draft.trim()} style={[styles.addBtn, !draft.trim() && styles.addOff]}>
+        <Press haptic accessibilityRole="button" accessibilityLabel="Add prayer" onPress={add} disabled={!draft.trim()} style={[styles.addBtn, !draft.trim() && styles.addOff]}>
           <Icon name="plus" color={colors.white} size={size.iconSmall} />
-        </Pressable>
+        </Press>
       </DropIn>
       <T variant="caption" color={colors.muted} style={styles.hint}>Only you can see this list. Tap a prayer when God answers it.</T>
 
@@ -335,22 +345,23 @@ export default function Pray() {
     ? wallSummary(posts)
     : `${plural(listCount, 'prayer', 'prayers')} on your list · you prayed for ${plural(prayedCount, 'person', 'people')}`;
 
+  // The refresh control stays on for both tabs. Adding or removing it rebuilds the whole scroll view and replays every animation.
   return (
     <ScrollView
       style={styles.screen}
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}
       keyboardDismissMode="interactive"
-      refreshControl={tab === 'wall' ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.white} progressViewOffset={insets.top} /> : undefined}>
-      <Photo name="prayWindow" scrim="hero" style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.white} progressViewOffset={insets.top} />}>
+      <Photo name="prayWindow" scrim="hero" drift style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
         <View style={styles.heroTop}>
           <DropIn>
             <T variant="label" color={colors.white}>Pray</T>
           </DropIn>
           <DropIn order={1}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Ask for prayer" onPress={() => router.push('/post')} style={styles.glassBtn}>
+            <Press haptic accessibilityRole="button" accessibilityLabel="Ask for prayer" onPress={() => router.push('/post')} style={styles.glassBtn}>
               <Icon name="plus" color={colors.white} />
-            </Pressable>
+            </Press>
           </DropIn>
         </View>
         <View style={styles.heroBottom}>

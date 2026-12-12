@@ -1,11 +1,13 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, fonts, radius, size, space, alpha } from '@/theme';
 import { Icon, type IconName } from './Icon';
+import { Shine } from './Motion';
+import { Press } from './Press';
 import { T } from './T';
 
-type Variant = 'ink' | 'white' | 'sage' | 'outline' | 'danger' | 'ghost';
+type Variant = 'ink' | 'white' | 'sage' | 'outline' | 'danger' | 'ghost' | 'glass';
 
 type Props = {
   label: string;
@@ -16,6 +18,8 @@ type Props = {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
+  /** A band of light sweeps across, to draw the eye. */
+  glow?: boolean;
 };
 
 const FILL: Record<Variant, { bg: string; fg: string; border?: string }> = {
@@ -25,32 +29,30 @@ const FILL: Record<Variant, { bg: string; fg: string; border?: string }> = {
   outline: { bg: 'transparent', fg: colors.ink, border: colors.ink },
   danger: { bg: colors.danger, fg: colors.white },
   ghost: { bg: 'transparent', fg: colors.muted },
+  glass: { bg: colors.glass, fg: colors.white },
 };
 
-export function Button({ label, onPress, variant = 'ink', icon, haptic, disabled, style, accessibilityHint }: Props) {
+export function Button({ label, onPress, variant = 'ink', icon, haptic, disabled, style, accessibilityHint, glow }: Props) {
   const fill = FILL[variant];
   const press = () => {
     if (haptic) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onPress();
   };
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={press}
-      style={({ pressed }) => [
-        styles.base,
-        { backgroundColor: fill.bg, borderColor: fill.border ?? 'transparent', opacity: pressed || disabled ? alpha.pressed : 1 },
-        style,
-      ]}>
+      style={[styles.base, { backgroundColor: fill.bg, borderColor: fill.border ?? 'transparent', opacity: disabled ? alpha.pressed : 1 }, style]}>
+      <Shine active={Boolean(glow) && !disabled} />
       {icon ? <Icon name={icon} color={fill.fg} size={size.icon} /> : null}
       <T variant="button" color={fill.fg} style={variant === 'sage' && styles.serif}>
         {label}
       </T>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -64,6 +66,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: space.sm,
+    overflow: 'hidden',
   },
   serif: { fontFamily: fonts.heading, fontSize: space.xl, lineHeight: space.xxl },
 });

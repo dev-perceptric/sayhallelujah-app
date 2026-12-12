@@ -1,7 +1,8 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { alpha, colors, fonts, radius, size, space } from '@/theme';
+import { colors, fonts, radius, size, space } from '@/theme';
 import { Icon, type IconName } from './Icon';
+import { Press } from './Press';
 import { T } from './T';
 
 type Props = {
@@ -19,15 +20,15 @@ type Props = {
 /** A small rounded button for secondary actions and dropdown menus. */
 export function PillButton({ icon, label, onPress, trailing, iconOnly, onWhite }: Props) {
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={space.xs}
-      style={({ pressed }) => [styles.pill, onWhite && styles.onWhite, trailing && styles.trailing, iconOnly && styles.round, { opacity: pressed ? alpha.pressed : 1 }]}>
+      style={[styles.pill, onWhite && styles.onWhite, trailing && styles.trailing, iconOnly && styles.round]}>
       <Icon name={icon} size={size.iconSmall} />
       {iconOnly ? null : <T variant="sub" style={styles.label}>{label}</T>}
-    </Pressable>
+    </Press>
   );
 }
 

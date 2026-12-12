@@ -18,6 +18,8 @@ export const colors = {
   danger: '#A33A2A',
   scrim: 'rgba(29,26,16,0.45)',
   glass: 'rgba(255,255,255,0.16)',
+  moteCore: 'rgba(255,250,236,0.95)',
+  moteGlow: 'rgba(255,228,170,0.85)',
   hlYellow: '#FBE7A8',
   hlGreen: '#DCE3C2',
   hlPink: '#F6D3C8',
@@ -71,8 +73,38 @@ export const size = {
   maxText: 1.4,
 } as const;
 
+/** Motion tokens. Springs never overshoot; loops are slow so they feel calm. */
+export const motion = {
+  pressScale: 0.96,
+  press: { mass: 0.4, damping: 18, stiffness: 320 },
+  soft: { mass: 0.6, damping: 20, stiffness: 180 },
+  pop: { mass: 0.5, damping: 14, stiffness: 260 },
+  fast: 160,
+  base: 300,
+  slow: 600,
+  drift: 22000,
+  breathe: 1800,
+  confetti: 2600,
+} as const;
+
+/** Sky colors through the day, laid over the home photo. Hours, then a soft wash for each. */
+export const sky = {
+  hours: [0, 5, 7, 10, 14, 17, 19, 21, 24],
+  colors: [
+    'rgba(28,36,82,0.42)',
+    'rgba(70,52,110,0.34)',
+    'rgba(255,150,120,0.30)',
+    'rgba(255,214,150,0.20)',
+    'rgba(255,240,210,0.08)',
+    'rgba(255,170,80,0.28)',
+    'rgba(190,90,120,0.32)',
+    'rgba(52,44,110,0.38)',
+    'rgba(28,36,82,0.42)',
+  ],
+};
+
 /** Opacity steps. */
-export const alpha = { faint: 0.55, soft: 0.8, pressed: 0.7, glass: 0.16 } as const;
+export const alpha = { faint: 0.55, soft: 0.8, pressed: 0.7, glass: 0.16, shadow: 0.08 } as const;
 
 /** Text styles. Sizes follow the iOS text style scale and grow with Dynamic Type. */
 export const type = {

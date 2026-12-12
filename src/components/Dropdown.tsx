@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition, LayoutAnimationConfig, ZoomIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { colors, fonts, radius, size, space } from '@/theme';
+import { colors, fonts, motion, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
+import { PulseRing } from './Motion';
 import { T } from './T';
 
 const TURN_MS = 220;
@@ -60,7 +61,14 @@ export function Dropdown({ step, emoji, title, detail, done, open, onToggle, las
         onPress={toggle}
         style={styles.head}>
         <View style={[styles.badge, emoji && styles.badgeEmoji, done && styles.badgeDone]}>
-          {done ? <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /> : null}
+          <PulseRing trigger={done} />
+          <LayoutAnimationConfig skipEntering>
+            {done ? (
+              <Animated.View entering={ZoomIn.duration(motion.base)}>
+                <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" />
+              </Animated.View>
+            ) : null}
+          </LayoutAnimationConfig>
           {!done && emoji ? <T style={styles.emoji} accessible={false}>{emoji}</T> : null}
           {!done && !emoji ? <T variant="caption" style={styles.badgeText}>{step}</T> : null}
         </View>

@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react';
+import * as Haptics from 'expo-haptics';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
-import { alpha, colors, fonts, radius, size, space } from '@/theme';
+import { alpha, colors, fonts, motion, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
+import { Press } from './Press';
 import { T } from './T';
 
 /* ---------- Screen ---------- */
@@ -25,9 +28,9 @@ export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { 
 export function Card({ children, onPress, style, label }: { children: ReactNode; onPress?: () => void; style?: StyleProp<ViewStyle>; label?: string }) {
   if (!onPress) return <View style={[styles.card, style]}>{children}</View>;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={({ pressed }) => [styles.card, { opacity: pressed ? alpha.pressed : 1 }, style]}>
+    <Press accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[styles.card, style]}>
       {children}
-    </Pressable>
+    </Press>
   );
 }
 
@@ -35,16 +38,19 @@ export function Card({ children, onPress, style, label }: { children: ReactNode;
 
 export function Chip({ label, selected, onPress }: { label: string; selected?: boolean; onPress: () => void }) {
   return (
-    <Pressable
+    <Press
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      onPress={onPress}
+      onPress={() => {
+        Haptics.selectionAsync();
+        onPress();
+      }}
       hitSlop={space.xs}
       style={[styles.chip, selected && styles.chipOn]}>
       <T variant="sub" color={selected ? colors.white : colors.ink} style={styles.chipText}>
         {label}
       </T>
-    </Pressable>
+    </Press>
   );
 }
 
@@ -62,18 +68,40 @@ export function ChipRow({ children, scroll }: { children: ReactNode; scroll?: bo
 /* ---------- Segmented ---------- */
 
 export function Segmented<T extends string>({ options, value, onChange }: { options: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
+  const [width, setWidth] = useState(0);
+  const index = Math.max(0, options.findIndex((option) => option.value === value));
+  const itemWidth = options.length > 0 ? width / options.length : 0;
+  const x = useSharedValue(index * itemWidth);
+
+  useEffect(() => {
+    x.value = withSpring(index * itemWidth, motion.soft);
+  }, [index, itemWidth, x]);
+
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+
   return (
     <View style={styles.seg} accessibilityRole="tablist">
-      {options.map((option) => {
-        const on = option.value === value;
-        return (
-          <Pressable key={option.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(option.value)} style={[styles.segItem, on && styles.segOn]}>
-            <T variant="sub" color={on ? colors.ink : colors.muted} style={styles.chipText}>
-              {option.label}
-            </T>
-          </Pressable>
-        );
-      })}
+      <View style={styles.segTrack} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+        {width > 0 ? <Animated.View pointerEvents="none" style={[styles.segThumb, { width: itemWidth }, thumb]} /> : null}
+        {options.map((option) => {
+          const on = option.value === value;
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: on }}
+              onPress={() => {
+                if (!on) Haptics.selectionAsync();
+                onChange(option.value);
+              }}
+              style={styles.segItem}>
+              <T variant="sub" color={on ? colors.ink : colors.muted} style={styles.chipText}>
+                {option.label}
+              </T>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -82,25 +110,45 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 
 export function Option({ title, detail, selected, onPress }: { title: string; detail?: string; selected: boolean; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected }} onPress={onPress} style={[styles.option, selected && styles.optionOn]}>
+    <Press
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      onPress={() => {
+        Haptics.selectionAsync();
+        onPress();
+      }}
+      style={[styles.option, selected && styles.optionOn]}>
       <View style={styles.flex}>
         <T variant="headline">{title}</T>
         {detail ? <T variant="sub" color={colors.muted}>{detail}</T> : null}
       </View>
       <View style={[styles.radio, selected && styles.radioOn]}>{selected ? <View style={styles.radioDot} /> : null}</View>
-    </Pressable>
+    </Press>
   );
 }
 
 /* ---------- Progress ---------- */
 
 const PERCENT = 100;
+/** The bar turns sage as it fills the last stretch. */
+const FULL_FROM = 0.99;
 
 export function Progress({ value, light }: { value: number; light?: boolean }) {
-  const percent = `${Math.round(Math.min(1, Math.max(0, value)) * PERCENT)}%` as const;
+  const clamped = Math.min(1, Math.max(0, value));
+  const fill = useSharedValue(clamped);
+
+  useEffect(() => {
+    fill.value = withTiming(clamped, { duration: motion.slow });
+  }, [clamped, fill]);
+
+  const bar = useAnimatedStyle(() => ({
+    width: `${fill.value * PERCENT}%`,
+    backgroundColor: light ? colors.white : interpolateColor(fill.value, [0, FULL_FROM, 1], [colors.ink, colors.ink, colors.sage]),
+  }));
+
   return (
-    <View style={[styles.track, light && styles.trackLight]} accessibilityRole="progressbar" accessibilityValue={{ now: Math.round(value * PERCENT), min: 0, max: PERCENT }}>
-      <View style={[styles.fill, light && styles.fillLight, { width: percent }]} />
+    <View style={[styles.track, light && styles.trackLight]} accessibilityRole="progressbar" accessibilityValue={{ now: Math.round(clamped * PERCENT), min: 0, max: PERCENT }}>
+      <Animated.View style={[styles.fill, bar]} />
     </View>
   );
 }
@@ -174,9 +222,10 @@ export const styles = StyleSheet.create({
   chipRow: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
   wrap: { flexWrap: 'wrap', paddingHorizontal: 0 },
   bleed: { marginHorizontal: -space.lg, flexGrow: 0 },
-  seg: { flexDirection: 'row', backgroundColor: colors.fieldBg, borderRadius: radius.pill, padding: space.xs },
+  seg: { backgroundColor: colors.fieldBg, borderRadius: radius.pill, padding: space.xs },
+  segTrack: { flexDirection: 'row' },
+  segThumb: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill, backgroundColor: colors.white, shadowColor: colors.ink, shadowOpacity: alpha.shadow, shadowRadius: space.sm, shadowOffset: { width: 0, height: space.xxs } },
   segItem: { flex: 1, minHeight: size.chip, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  segOn: { backgroundColor: colors.white },
   option: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.white, borderWidth: size.border, borderColor: colors.line },
   optionOn: { borderColor: colors.ink },
   radio: { width: size.icon + space.xxs, height: size.icon + space.xxs, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
@@ -185,7 +234,6 @@ export const styles = StyleSheet.create({
   track: { height: size.progress, borderRadius: size.progress, backgroundColor: colors.line, overflow: 'hidden' },
   trackLight: { backgroundColor: 'rgba(255,255,255,0.3)' },
   fill: { height: '100%', backgroundColor: colors.ink },
-  fillLight: { backgroundColor: colors.white },
   section: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: space.lg },
   group: { gap: space.sm, marginTop: space.sm },
   groupTitle: { marginLeft: space.lg },
