@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SayHallelujah homepage</title>
+<meta name="claude:search" content="Landing page for SayHallelujah, an iPhone app for daily prayer, praise and gratitude. Visitors scroll a dreamy, warm page with a big serif hero, a daily rhythm section, a phone mock-up of the app's Today screen, feature tabs, pricing and a download section. Soft gradient blocks stand in for photos. Similar to faith app sites like Glorify or Hallow.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --cream:#FBF6EE; --peach:#FFE6C9; --blush:#F9D9CF; --ink:#1C1510; --soft:#5E5248;
+  --gold:#E9A23B; --sun:#F2662B; --night:#1C1510; --line:#E8DDCD;
+  --serif:"Instrument Serif",Georgia,serif; --sans:"DM Sans",system-ui,-apple-system,sans-serif;
+  --r:28px;
+}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+h1,h2,h3{font-weight:400;margin:0}
+.serif{font-family:var(--serif)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font:600 15px var(--sans);text-decoration:none;border:0;cursor:pointer;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible,.tab:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.btn.dark{background:var(--ink);color:#fff}
+.btn.light{background:#fff;color:var(--ink)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn svg{width:18px;height:18px}
+
+/* photo placeholders: dreamy gradients until real photos */
+.ph{position:relative;border-radius:var(--r);overflow:hidden;isolation:isolate}
+.ph::after{content:attr(data-photo);position:absolute;left:14px;bottom:12px;font:500 12px var(--sans);color:rgba(255,255,255,.92);background:rgba(28,21,16,.28);backdrop-filter:blur(6px);padding:5px 10px;border-radius:999px}
+.g-sunrise{background:radial-gradient(120% 80% at 70% 10%,#FFF4D6 0%,#FFD49A 22%,#F7A46B 45%,#C98A86 68%,#6E6A8F 100%)}
+.g-field{background:radial-gradient(90% 70% at 30% 20%,#FFF1C9,#F6CF7E 35%,#B9B26A 60%,#6F8452 100%)}
+.g-sea{background:linear-gradient(180deg,#FFE9C7 0%,#F9C79A 35%,#E7A28A 55%,#8FA8C0 78%,#4E6E8E 100%)}
+.g-rose{background:radial-gradient(100% 90% at 20% 80%,#F7B5A3,#F9D9CF 40%,#FFF0DC 75%)}
+.g-dusk{background:linear-gradient(160deg,#2C2440 0%,#5B4A6E 35%,#C9877A 70%,#F6C08A 100%)}
+.g-forest{background:radial-gradient(80% 60% at 60% 15%,#FFF2CF,#E6D59A 30%,#8FA070 60%,#3E5440 100%)}
+
+/* nav */
+nav{position:absolute;top:0;left:0;right:0;z-index:5;color:#fff}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;gap:16px}
+.logo{font:400 28px var(--serif);text-decoration:none;letter-spacing:.2px}
+.links{display:flex;gap:28px;font-size:15px;font-weight:500}
+.links a{text-decoration:none;opacity:.9}
+.links a:hover{opacity:1}
+nav .btn{min-height:42px;padding:0 18px;font-size:14px}
+
+/* hero */
+.hero{margin:0 10px;height:min(100svh,920px);min-height:620px;border-radius:0 0 40px 40px;color:#fff;position:relative}
+.hero .ph{position:absolute;inset:0;border-radius:inherit}
+.hero .ph::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,21,16,.25),rgba(28,21,16,0) 30%,rgba(28,21,16,0) 60%,rgba(28,21,16,.35))}
+.hero .ph::after{left:auto;right:24px;bottom:auto;top:88px}
+.hero-in{position:relative;z-index:2;height:100%;display:grid;grid-template-rows:1fr auto 1fr auto;padding:110px 0 40px}
+.h-left{font:400 clamp(64px,10.5vw,168px)/.9 var(--serif);align-self:end;letter-spacing:-1px}
+.h-right{font:italic 400 clamp(64px,10.5vw,168px)/.9 var(--serif);text-align:right;align-self:start;margin-top:.15em;letter-spacing:-1px}
+.hero-foot{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.hero-foot p{max-width:420px;margin:0;font-size:18px;text-shadow:0 1px 12px rgba(0,0,0,.2)}
+
+/* marquee */
+.marquee{background:var(--peach);margin:28px 0 0;overflow:hidden;padding:18px 0;border-block:1px solid #F5D3AE}
+.track{display:flex;gap:44px;width:max-content;animation:slide 38s linear infinite;font:600 13px var(--sans);letter-spacing:1.6px}
+.track span{display:flex;align-items:center;gap:44px;white-space:nowrap}
+.track i{display:inline-block;width:14px;height:14px;background:var(--sun);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* rhythm */
+section{padding:110px 0}
+.rhythm .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:48px;align-items:start}
+.big{font:400 clamp(56px,7vw,104px)/.95 var(--serif);letter-spacing:-.5px}
+.rhythm .big{position:sticky;top:40px}
+.rhythm .lead{color:var(--soft);max-width:360px;margin-top:24px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.card .ico{width:40px;height:40px;border-radius:50%;background:var(--peach);display:grid;place-items:center;margin-bottom:14px}
+.card .ico svg{width:20px;height:20px;stroke:var(--sun)}
+.card h3{font:600 20px var(--sans);margin-bottom:4px}
+.card p{margin:0 0 18px;color:var(--soft);font-size:15px}
+.card .ph{aspect-ratio:3/4}
+.card:nth-child(even){margin-top:64px}
+
+/* today demo */
+.today{background:var(--ink);color:#fff;border-radius:40px;margin:0 10px}
+.today .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:center}
+.today .big{color:#fff}
+.steps{list-style:none;padding:0;margin:36px 0 0;display:grid;gap:4px}
+.steps li{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-top:1px solid rgba(255,255,255,.12)}
+.steps b{display:block;font-weight:600}
+.steps span{color:rgba(255,255,255,.66);font-size:15px}
+.dot{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--gold);display:grid;place-items:center;font:400 20px var(--serif);color:var(--gold)}
+
+/* phone mockup of the Today screen */
+.phone{width:min(360px,100%);margin:0 auto;aspect-ratio:9/19.2;background:#0d0a08;border-radius:54px;padding:12px;box-shadow:0 40px 80px rgba(0,0,0,.45),inset 0 0 0 2px #3a3029}
+.screen{height:100%;border-radius:43px;overflow:hidden;background:var(--cream);color:var(--ink);display:flex;flex-direction:column;position:relative;font-size:13px}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:28px;background:#000;border-radius:20px;z-index:3}
+.sbar{display:flex;justify-content:space-between;padding:14px 28px 0;font:600 13px var(--sans)}
+.app{padding:18px 18px 0;flex:1;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.app-top{display:flex;justify-content:space-between;align-items:center}
+.app-top h4{font:400 30px/1 var(--serif);margin:0}
+.streak{display:flex;align-items:center;gap:6px;background:var(--peach);padding:6px 10px;border-radius:999px;font-weight:600;font-size:12px}
+.streak i{width:10px;height:10px;background:var(--sun);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.week{display:flex;justify-content:space-between}
+.week span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:600;background:#fff;border:1px solid var(--line)}
+.week span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.week span.now{background:var(--sun);color:#fff;border-color:var(--sun)}
+.verse{border-radius:20px;padding:16px;color:#fff;position:relative;overflow:hidden;text-shadow:0 1px 8px rgba(60,30,20,.35)}
+.verse::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(110,60,40,.35),rgba(30,30,60,.1));z-index:-1}
+.verse{isolation:isolate}
+.verse small{font-weight:600;font-size:10px;letter-spacing:1px;opacity:.85}
+.verse p{font:400 19px/1.2 var(--serif);margin:6px 0 8px}
+.verse em{font-style:normal;font-size:11px;opacity:.9}
+.audio{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center}
+.audio .art{width:46px;height:46px;border-radius:12px;flex:none}
+.audio b{display:block;font-size:13px}
+.audio span{color:var(--soft);font-size:11px}
+.bar{height:3px;background:var(--line);border-radius:3px;margin-top:6px}
+.bar div{width:34%;height:100%;background:var(--sun);border-radius:3px}
+.play{width:36px;height:36px;border-radius:50%;background:var(--ink);display:grid;place-items:center;flex:none;margin-left:auto;border:0;cursor:pointer}
+.play svg{width:14px;height:14px;fill:#fff}
+.thanks{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px}
+.thanks label{font-weight:600;font-size:12px;display:block;margin-bottom:6px}
+.thanks div{color:var(--soft);font:italic 400 17px var(--serif)}
+.halle{margin-top:auto;margin-bottom:6px;background:var(--sun);color:#fff;border:0;border-radius:999px;height:50px;font:400 22px var(--serif);cursor:pointer;transition:transform .2s,background .3s}
+.halle:active{transform:scale(.96)}
+.halle.done{background:var(--ink)}
+.tabbar{display:flex;justify-content:space-around;padding:10px 6px 22px;border-top:1px solid var(--line);background:#fff;font-size:10px;font-weight:600;color:#9a8e83}
+.tabbar span{display:grid;justify-items:center;gap:3px}
+.tabbar span.on{color:var(--ink)}
+.tabbar svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+
+/* features */
+.feat .panel{background:var(--peach);border-radius:40px;padding:28px 40px 48px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid #EDC9A1;overflow-x:auto}
+.tab{flex:none;background:none;border:0;padding:16px 18px;font:600 13px var(--sans);letter-spacing:1px;color:var(--soft);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.pane{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:48px;padding-top:44px;align-items:center}
+.pane h3{font:400 clamp(40px,4.6vw,64px)/1 var(--serif);margin-bottom:16px}
+.pane p{color:var(--soft);max-width:440px;margin:0 0 20px}
+.pane ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.pane li{display:flex;gap:10px;align-items:start}
+.pane li::before{content:"";flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--sun)}
+.pics{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;height:400px}
+.pics .ph{height:100%}
+
+/* pricing */
+.price .wrap{display:grid;gap:48px}
+.price-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.price-head p{color:var(--soft);max-width:380px;margin:0}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.plan{border-radius:var(--r);padding:36px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.plan.pro{background:var(--ink);color:#fff;border-color:var(--ink)}
+.plan h3{font:600 15px var(--sans);letter-spacing:1px}
+.amt{font:400 64px/1 var(--serif)}
+.amt small{font:500 16px var(--sans);opacity:.7}
+.plan ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:15px}
+.plan li{display:flex;gap:10px}
+.plan li svg{flex:none;width:18px;height:18px;margin-top:3px;stroke:var(--sun);fill:none;stroke-width:2.4}
+.plan .note{font-size:13px;opacity:.7;margin:0}
+.plan .btn{align-self:start;margin-top:auto}
+.promise{display:flex;gap:14px;align-items:center;background:var(--peach);border-radius:20px;padding:18px 22px;font-size:15px}
+.promise b{font-weight:600}
+
+/* cta */
+.cta{background:var(--night);color:#fff;border-radius:40px;margin:0 10px;overflow:hidden;padding:0}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;align-items:center}
+.cta .ph{height:520px;border-radius:0;margin-left:-24px}
+.cta .big{color:#fff;margin-bottom:20px}
+.cta p{color:rgba(255,255,255,.72);max-width:420px;margin:0 0 28px}
+.cta .row{display:flex;gap:12px;flex-wrap:wrap}
+
+/* footer */
+footer{background:#2A211B;color:#fff;margin-top:-40px;padding:120px 0 40px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:40px}
+footer h4{font:600 15px var(--sans);margin:0 0 14px}
+footer a{display:block;text-decoration:none;opacity:.72;font-size:15px;padding:4px 0}
+footer a:hover{opacity:1}
+.news p{margin:0 0 16px;max-width:360px}
+.news form{display:flex;gap:8px;max-width:400px}
+.news input{flex:1;height:48px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;padding:0 18px;font:16px var(--sans)}
+.news input::placeholder{color:rgba(255,255,255,.5)}
+.news .ok{font-size:14px;color:var(--gold);margin-top:10px;min-height:20px}
+.copy{border-top:1px solid rgba(255,255,255,.12);margin-top:56px;padding-top:24px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;opacity:.6}
+
+@media (max-width:980px){
+  .links{display:none}
+  .rhythm .wrap,.today .wrap,.pane,.cta .wrap{grid-template-columns:minmax(0,1fr)}
+  .rhythm .big{position:static}
+  .pics{height:300px}
+  .cta .ph{height:340px;margin:0 -24px}
+  .cta .wrap{padding-bottom:56px}
+  .fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .news{grid-column:1/-1}
+}
+@media (max-width:640px){
+  section{padding:72px 0}
+  .wrap{padding:0 18px}
+  .hero{margin:0 6px;min-height:600px}
+  .cards{gap:16px}
+  .card:nth-child(even){margin-top:40px}
+  .card p{font-size:14px}
+  .feat .panel{padding:16px 20px 32px;border-radius:28px}
+  .plans{grid-template-columns:minmax(0,1fr)}
+  .plan{padding:28px}
+  .today,.cta{border-radius:28px;margin:0 6px}
+  .fgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){.track{animation:none}.btn,.halle{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo" href="#top">SayHallelujah</a>
+    <div class="links"><a href="#rhythm">The app</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#support">Support</a></div>
+    <a class="btn light" href="#pricing">Try it free</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="ph g-sunrise" data-photo="Photo: arms raised in a golden-hour field"></div>
+  <div class="wrap hero-in">
+    <span></span>
+    <h1 class="h-left">Say<br>Hallelujah.</h1>
+    <div class="h-right">Every day.</div>
+    <div class="hero-foot">
+      <p>Five minutes of prayer, praise and thanks to start your morning close to God.</p>
+      <a class="btn light" href="#pricing"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.1-1.2 2.9-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.4-1-2.4-3.9zM14 5.3c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4z"/></svg>Download for iPhone</a>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<section class="rhythm" id="rhythm">
+  <div class="wrap">
+    <div>
+      <h2 class="big">Build your daily rhythm</h2>
+      <p class="lead">Each morning brings a short, guided moment with God. Read, listen, give thanks, then say Hallelujah to keep your streak.</p>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="today">
+  <div class="wrap">
+    <div>
+      <h2 class="big">Five minutes that change your day</h2>
+      <ol class="steps" id="steps"></ol>
+    </div>
+    <div class="phone" role="img" aria-label="The SayHallelujah Today screen">
+      <div class="screen">
+        <div class="island"></div>
+        <div class="sbar"><span>7:02</span><span>●●● 100%</span></div>
+        <div class="app">
+          <div class="app-top"><h4>Good morning</h4><div class="streak"><i></i>12 days</div></div>
+          <div class="week" id="week"></div>
+          <div class="verse g-sea"><small>VERSE OF THE DAY</small><p>This is the day which the Lord hath made; we will rejoice and be glad in it.</p><em>Psalm 118:24 · KJV</em></div>
+          <div class="audio"><div class="art g-rose"></div><div style="flex:1"><b>Morning prayer for peace</b><span>4 min · guided</span><div class="bar"><div></div></div></div><button class="play" aria-label="Play prayer"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button></div>
+          <div class="thanks"><label>Today I'm thankful for…</label><div>My mom's phone call last night</div></div>
+          <button class="halle" id="halle">Say Hallelujah</button>
+        </div>
+        <div class="tabbar" id="tabbar"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="feat" id="features">
+  <div class="wrap">
+    <div class="panel">
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <div id="pane"></div>
+    </div>
+  </div>
+</section>
+
+<section class="price" id="pricing">
+  <div class="wrap">
+    <div class="price-head">
+      <h2 class="big">Start free.<br>Grow every day.</h2>
+      <p>Try every prayer and sleep story free for 7 days. Keep the free plan as long as you like.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>FREE</h3>
+        <div class="amt">$0</div>
+        <ul id="free"></ul>
+        <a class="btn dark" href="#top">Download free</a>
+      </div>
+      <div class="plan pro">
+        <h3>PREMIUM</h3>
+        <div class="amt">$49.99 <small>/ year</small></div>
+        <p class="note">Or $9.99 a month. 7 days free, then billed.</p>
+        <ul id="pro"></ul>
+        <a class="btn light" href="#top">Start 7-day free trial</a>
+      </div>
+    </div>
+    <div class="promise"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F2662B" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><span><b>Our promise:</b> we remind you 2 days before your trial ends, and you can cancel in two taps.</span></div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap">
+    <div class="ph g-dusk" data-photo="Photo: friends worshipping at sunset"></div>
+    <div>
+      <h2 class="big">Join us in praise</h2>
+      <p>Open the app tomorrow morning and spend five minutes with God. We'll be praying with you.</p>
+      <div class="row"><a class="btn light" href="#top">Download for iPhone</a><a class="btn ghost" href="#rhythm">See how it works</a></div>
+    </div>
+  </div>
+</section>
+
+<footer id="support">
+  <div class="wrap">
+    <div class="fgrid">
+      <div class="news">
+        <h4>Weekly encouragement</h4>
+        <p>One verse and one short prayer in your inbox every Sunday.</p>
+        <form id="news"><input type="email" required placeholder="Your email" aria-label="Your email"><button class="btn light">Subscribe</button></form>
+        <div class="ok" id="ok" aria-live="polite"></div>
+      </div>
+      <div><h4>Support</h4><a href="#support">Help center</a><a href="#support">Contact us</a><a href="#support">Manage subscription</a></div>
+      <div><h4>Legal</h4><a href="#support">Privacy policy</a><a href="#support">Terms of use</a><a href="#support">Delete my account</a></div>
+      <div><h4>Follow</h4><a href="#support">Instagram</a><a href="#support">TikTok</a><a href="#support">YouTube</a></div>
+    </div>
+    <div class="copy"><span>© 2026 SayHallelujah</span><span>help@sayhallelujah.app</span></div>
+  </div>
+</footer>
+
+<script>
+{
+  const ic = {
+    quote:'<path d="M7 7h4v4c0 3-2 5-4 5M14 7h4v4c0 3-2 5-4 5"/>',
+    play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
+    heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+    star:'<path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/>',
+    check:'<path d="M5 12.5l4.5 4.5L19 7"/>'
+  };
+  const svg = (p,cls='') => `<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${cls}">${p}</svg>`;
+
+  const words = ['PRAY','PRAISE','GIVE THANKS','REST','REJOICE','HOPE'];
+  const row = words.map(w => `<span>${w}<i></i></span>`).join('');
+  document.getElementById('track').innerHTML = row + row + row + row;
+
+  const cards = [
+    ['quote','Verse','Start with one verse picked for what you\'re carrying today.','g-sea','Photo: sunlight on the ocean'],
+    ['play','Prayer','Listen to a short guided prayer, read in a calm voice.','g-field','Photo: reading in a meadow'],
+    ['heart','Gratitude','Write one thing you\'re thankful for. Watch the list grow.','g-rose','Photo: journal and morning coffee'],
+    ['star','Hallelujah','Tap to praise God and keep your streak alive.','g-forest','Photo: light through tall pines']
+  ];
+  document.getElementById('cards').innerHTML = cards.map(([i,t,d,g,p]) =>
+    `<div class="card"><div class="ico">${svg(ic[i])}</div><h3>${t}</h3><p>${d}</p><div class="ph ${g}" data-photo="${p}"></div></div>`).join('');
+
+  const steps = [
+    ['Read the verse','A verse from the King James Bible, chosen for you.'],
+    ['Listen and pray','A 3 to 5 minute audio prayer that fits your season.'],
+    ['Give thanks','Write down one good thing from the last day.'],
+    ['Say Hallelujah','Finish with praise and keep your streak going.']
+  ];
+  document.getElementById('steps').innerHTML = steps.map(([b,s],n) =>
+    `<li><div class="dot">${n+1}</div><div><b>${b}</b><span>${s}</span></div></li>`).join('');
+
+  document.getElementById('week').innerHTML = ['M','T','W','T','F','S','S'].map((d,n) =>
+    `<span class="${n<4?'on':n===4?'now':''}">${d}</span>`).join('');
+
+  const tb = [['Today','<path d="M12 3v2M12 19v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M3 12h2M19 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/><circle cx="12" cy="12" r="4"/>'],
+    ['Prayer Wall','<path d="M4 5h16v11H8l-4 4z"/>'],['Library','<path d="M4 4h5v16H4zM10 4h5v16h-5zM16 5l4 1-3 14-4-1"/>'],['Profile','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
+  document.getElementById('tabbar').innerHTML = tb.map(([t,p],n) => `<span class="${n?'':'on'}">${svg(p)}${t}</span>`).join('');
+
+  const halle = document.getElementById('halle');
+  halle.addEventListener('click', () => {
+    const done = halle.classList.toggle('done');
+    halle.textContent = done ? 'Hallelujah! 13 days' : 'Say Hallelujah';
+  });
+
+  const feats = [
+    {k:'TODAY', h:'Your morning with God', p:'Everything you need for one focused moment each day, shaped by what you shared when you joined.',
+     l:['Verse of the day','Audio prayer matched to your season','Gratitude note and streak'], g:['g-sunrise','g-rose'], ph:['Photo: woman praying by a window','Photo: open Bible in soft light']},
+    {k:'PRAYER WALL', h:'Pray for each other', p:'Share what\'s on your heart and let others carry it with you. Tap "I prayed" to let someone know they\'re not alone.',
+     l:['Post prayer requests','See who prayed for you','Safe space with reporting and blocking'], g:['g-dusk','g-field'], ph:['Photo: hands joined in prayer','Photo: small group outdoors']},
+    {k:'LIBRARY', h:'Prayers for every season', p:'Guided audio prayers sorted by what you need, from anxious nights to joyful mornings.',
+     l:['Peace, healing, family and more','New prayers added every week','Download to listen offline'], g:['g-forest','g-sea'], ph:['Photo: walk on a forest path','Photo: quiet lake at dawn']},
+    {k:'SLEEP', h:'Rest in His peace', p:'Calm Bible stories and night prayers to quiet your mind and help you drift off.',
+     l:['Bible stories read slowly','Night prayers and soft music','Sleep timer'], g:['g-dusk','g-rose'], ph:['Photo: candle on a nightstand','Photo: starry night sky']}
+  ];
+  const tabs = document.getElementById('tabs'), pane = document.getElementById('pane');
+  tabs.innerHTML = feats.map((f,n) => `<button class="tab" role="tab" id="t${n}" aria-selected="${n===0}">${f.k}</button>`).join('');
+  const show = n => {
+    const f = feats[n];
+    [...tabs.children].forEach((b,i) => b.setAttribute('aria-selected', i===n));
+    pane.innerHTML = `<div class="pane" role="tabpanel"><div><h3>${f.h}</h3><p>${f.p}</p><ul>${f.l.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+      <div class="pics"><div class="ph ${f.g[0]}" data-photo="${f.ph[0]}"></div><div class="ph ${f.g[1]}" data-photo="${f.ph[1]}"></div></div></div>`;
+  };
+  tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) show([...tabs.children].indexOf(b)); });
+  tabs.addEventListener('keydown', e => {
+    const i = [...tabs.children].indexOf(document.activeElement); if (i < 0) return;
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return;
+    const j = (i + d + feats.length) % feats.length; tabs.children[j].focus(); show(j);
+  });
+  show(0);
+
+  const free = ['Verse of the day','Gratitude journal and streaks','Prayer Wall','3 starter prayers'];
+  const pro = ['Every guided audio prayer','Full prayer library by topic','Sleep stories and night prayers','Offline listening','New prayers every week'];
+  const li = a => a.map(x => `<li>${svg(ic.check)}${x}</li>`).join('');
+  document.getElementById('free').innerHTML = li(free);
+  document.getElementById('pro').innerHTML = li(pro);
+
+  document.getElementById('news').addEventListener('submit', e => {
+    e.preventDefault();
+    document.getElementById('ok').textContent = 'Signup opens at launch. This demo does not save emails yet.';
+  });
+}
+</script>
+</body>
+</html>
