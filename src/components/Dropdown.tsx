@@ -14,6 +14,22 @@ const HALF_TURN_DEG = 180;
 const DAMPING = 20;
 
 export const dropdownLayout = LinearTransition.springify().damping(DAMPING);
+export const revealIn = FadeIn.duration(FADE_IN_MS);
+export const revealOut = FadeOut.duration(FADE_OUT_MS);
+
+/** A chevron that turns to point up while its section is open. */
+export function Chevron({ open, color = colors.muted }: { open: boolean; color?: string }) {
+  const turn = useSharedValue(open ? 1 : 0);
+  useEffect(() => {
+    turn.value = withTiming(open ? 1 : 0, { duration: TURN_MS });
+  }, [open, turn]);
+  const style = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * HALF_TURN_DEG}deg` }] }));
+  return (
+    <Animated.View style={style}>
+      <Icon name="chevronDown" size={size.iconSmall} color={color} weight="semibold" />
+    </Animated.View>
+  );
+}
 
 type Props = {
   step: number;
@@ -28,12 +44,6 @@ type Props = {
 
 /** A row that opens in place to show more. Used for the steps on the Today screen. */
 export function Dropdown({ step, title, detail, done, open, onToggle, last, children }: Props) {
-  const turn = useSharedValue(open ? 1 : 0);
-  useEffect(() => {
-    turn.value = withTiming(open ? 1 : 0, { duration: TURN_MS });
-  }, [open, turn]);
-  const chevron = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * HALF_TURN_DEG}deg` }] }));
-
   const toggle = () => {
     Haptics.selectionAsync();
     onToggle();
@@ -54,12 +64,10 @@ export function Dropdown({ step, title, detail, done, open, onToggle, last, chil
           <T variant="headline" color={done && !open ? colors.muted : colors.ink}>{title}</T>
           <T variant="sub" color={colors.muted} numberOfLines={1}>{detail}</T>
         </View>
-        <Animated.View style={chevron}>
-          <Icon name="chevronDown" size={size.iconSmall} color={colors.muted} weight="semibold" />
-        </Animated.View>
+        <Chevron open={open} />
       </Pressable>
       {open ? (
-        <Animated.View entering={FadeIn.duration(FADE_IN_MS)} exiting={FadeOut.duration(FADE_OUT_MS)} style={styles.body}>
+        <Animated.View entering={revealIn} exiting={revealOut} style={styles.body}>
           {children}
         </Animated.View>
       ) : null}

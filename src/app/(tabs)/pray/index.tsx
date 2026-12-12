@@ -1,18 +1,25 @@
 import * as Haptics from 'expo-haptics';
-import { router, Stack } from 'expo-router';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
-import { Card, Chip, ChipRow, Empty, Screen, Segmented, SectionHeader } from '@/components/Controls';
+import { Segmented } from '@/components/Controls';
+import { DropIn, DropWords } from '@/components/DropIn';
+import { Chevron, dropdownLayout, revealIn, revealOut } from '@/components/Dropdown';
 import { Icon } from '@/components/Icon';
+import { Photo } from '@/components/Photo';
+import { PillButton } from '@/components/PillButton';
 import { T } from '@/components/T';
 import { timeAgo, WALL_TOPICS } from '@/data/wall';
-import { showMenu } from '@/lib/pick';
+import { fromKey } from '@/lib/dates';
+import { pick, showMenu } from '@/lib/pick';
 import { useWall } from '@/lib/useWall';
 import { blockAuthor, deleteWallPost, reportPost, setPrayed, WallError, type WallPost } from '@/services/wall';
 import { actions, useApp, type MyPrayer, type WallTopic } from '@/store/app';
-import { colors, fonts, radius, size, space } from '@/theme';
+import { alpha, colors, fonts, radius, size, space } from '@/theme';
 
 type Tab = 'wall' | 'mine';
 const TABS = [
@@ -20,20 +27,52 @@ const TABS = [
   { value: 'mine', label: 'My prayers' },
 ] as const;
 
+const HERO_HEIGHT = 360;
+const TAB_BAR_SPACE = 96;
+const PREVIEW_LINES = 4;
+const COLLAPSED_LINES = 2;
+/** Requests longer than this get a "Read more" toggle. */
+const LONG_POST = 180;
+/** Cards after this many appear together, so a long list doesn't trickle in. */
+const MAX_STAGGER = 4;
+const FIRST_CARD_ORDER = 6;
+const ALL_TOPICS = 'All topics';
+const TOPIC_CHOICES: readonly string[] = [ALL_TOPICS, ...WALL_TOPICS];
+
 const STATUS_NOTE: Record<WallPost['status'], string> = {
   approved: '',
-  pending: 'Waiting for review. Only you can see it.',
+  pending: 'We read every request before it goes up. Only you can see this for now.',
   hidden: 'Hidden after reports. Only you can see it.',
-  rejected: 'Not shown on the wall. Only you can see it.',
+  rejected: "This one didn't go on the wall. Only you can see it.",
 };
 
 const showError = (error: unknown) =>
   Alert.alert('Something went wrong', error instanceof WallError ? error.message : 'Check your connection and try again.');
 
+const shortDate = (date: Date): string => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
+
+const wallSummary = (posts: readonly WallPost[]): string => {
+  const live = posts.filter((post) => post.status === 'approved');
+  if (live.length === 0) return 'Ask for prayer, or be the first to pray for someone.';
+  const prayers = live.reduce((total, post) => total + post.prayers, 0);
+  return `${plural(live.length, 'request', 'requests')} on the wall · ${plural(prayers, 'prayer', 'prayers')} said`;
+};
+
+const prayerDate = (prayer: MyPrayer): string => {
+  if (prayer.answeredOn) return `Answered ${shortDate(fromKey(prayer.answeredOn))}`;
+  return `Praying since ${shortDate(new Date(prayer.createdAt))}`;
+};
+
 type WallActions = { updatePost: (id: string, change: (post: WallPost) => WallPost) => void; removePost: (id: string) => void; refresh: () => Promise<void> };
 
+/* ---------- Prayer Wall ---------- */
+
 function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolean; mine: boolean; wall: WallActions }) {
+  const [expanded, setExpanded] = useState(false);
   const waiting = post.status !== 'approved';
+  const long = post.text.length > LONG_POST;
 
   const pray = async () => {
     const next = !prayed;
@@ -61,18 +100,18 @@ function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolea
 
   const openMenu = () =>
     showMenu(undefined, [
-      { label: 'Report', destructive: true, run: run(() => reportPost(post.id, 'Reported from the app'), 'Thanks for telling us. We hid this post and will review it.') },
-      { label: `Block ${post.name === 'Anonymous' ? 'this person' : post.name}`, run: run(() => blockAuthor(post.id), 'You won\'t see posts from this person anymore.') },
+      { label: 'Report', destructive: true, run: run(() => reportPost(post.id, 'Reported from the app'), 'Thanks for telling us. We hid this post and will look at it.') },
+      { label: `Block ${post.name === 'Anonymous' ? 'this person' : post.name}`, run: run(() => blockAuthor(post.id), "You won't see posts from this person anymore.") },
     ]);
 
   const confirmDelete = () =>
-    Alert.alert('Delete your request?', undefined, [
+    Alert.alert('Delete your request?', 'It comes off the wall for everyone.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: run(() => deleteWallPost(post.id), 'Your request was deleted.') },
     ]);
 
   return (
-    <Card>
+    <Animated.View layout={dropdownLayout} style={styles.post}>
       <View style={styles.postHead}>
         <View style={styles.avatar}>
           <T variant="sub" style={styles.semibold}>{post.name.charAt(0)}</T>
@@ -89,28 +128,50 @@ function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolea
           <Icon name={mine ? 'trash' : 'more'} color={colors.muted} size={mine ? size.iconSmall : size.icon} />
         </Pressable>
       </View>
-      <T style={styles.postText}>{post.text}</T>
+
+      <T variant="quote" numberOfLines={expanded || !long ? undefined : PREVIEW_LINES}>{post.text}</T>
+      {long ? (
+        <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded((value) => !value)} hitSlop={space.sm} style={styles.readMore}>
+          <T variant="sub" color={colors.sageText} style={styles.semibold}>{expanded ? 'Show less' : 'Read more'}</T>
+          <Chevron open={expanded} color={colors.sageText} />
+        </Pressable>
+      ) : null}
+
       {waiting ? (
         <View style={styles.pending}>
-          <T variant="caption" color={colors.sageText}>{STATUS_NOTE[post.status]}</T>
+          <Icon name="lock" size={size.iconSmall} color={colors.sageText} />
+          <T variant="caption" color={colors.sageText} style={styles.flex}>{STATUS_NOTE[post.status]}</T>
         </View>
       ) : (
         <View style={styles.postFoot}>
-          <T variant="caption" color={colors.muted}>{post.prayers} {post.prayers === 1 ? 'person' : 'people'} prayed</T>
+          <T variant="caption" color={colors.muted}>{plural(post.prayers, 'person', 'people')} prayed</T>
           {mine ? null : (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: prayed }}
-            accessibilityLabel={prayed ? 'You prayed. Tap to undo.' : `Pray for ${post.name}`}
-            onPress={pray}
-            style={[styles.prayBtn, prayed && styles.prayBtnOn]}>
-            <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.white : colors.ink} />
-            <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? 'Prayed' : 'I prayed'}</T>
-          </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ selected: prayed }}
+              accessibilityLabel={prayed ? 'You prayed. Tap to undo.' : `Pray for ${post.name}`}
+              onPress={pray}
+              style={[styles.prayBtn, prayed && styles.prayBtnOn]}>
+              <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.white : colors.ink} />
+              <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? 'Prayed' : 'I prayed'}</T>
+            </Pressable>
           )}
         </View>
       )}
-    </Card>
+    </Animated.View>
+  );
+}
+
+function Quiet({ topic }: { topic: string | null }) {
+  return (
+    <DropIn order={FIRST_CARD_ORDER} style={styles.quiet}>
+      <View style={styles.quietIcon}><Icon name="hands" color={colors.sageText} size={size.iconLarge} /></View>
+      <T variant="title" center>{topic ? `Nothing about ${topic.toLowerCase()} yet` : 'The wall is quiet right now'}</T>
+      <T variant="sub" color={colors.muted} center>
+        Requests show up here after a quick read from our team. Share what you need prayer for, and people will pray with you.
+      </T>
+      <Button label="Ask for prayer" icon="plus" onPress={() => router.push('/post')} style={styles.quietBtn} />
+    </DropIn>
   );
 }
 
@@ -121,34 +182,41 @@ function Wall({ wall, posts, loaded, error }: { wall: WallActions; posts: WallPo
   const [topic, setTopic] = useState<WallTopic | null>(null);
   const visible = posts.filter((post) => !hidden.includes(post.id) && (!topic || post.topic === topic));
 
+  const chooseTopic = () =>
+    pick('Show requests about', TOPIC_CHOICES, (choice) => setTopic(WALL_TOPICS.find((item) => item === choice) ?? null));
+
   return (
     <>
-      <ChipRow scroll>
-        <Chip label="All" selected={!topic} onPress={() => setTopic(null)} />
-        {WALL_TOPICS.map((item) => (
-          <Chip key={item} label={item} selected={topic === item} onPress={() => setTopic(item)} />
-        ))}
-      </ChipRow>
+      <DropIn order={FIRST_CARD_ORDER - 1} style={styles.toolbar}>
+        <PillButton icon="chevronDown" label={topic ?? ALL_TOPICS} trailing onWhite onPress={chooseTopic} />
+        <PillButton icon="plus" label="Ask for prayer" onWhite onPress={() => router.push('/post')} />
+      </DropIn>
       {!loaded ? <ActivityIndicator color={colors.muted} style={styles.loading} /> : null}
       {loaded && error && posts.length === 0 ? (
-        <Empty title="Couldn't load the wall" body={error}>
-          <Button label="Try again" variant="outline" onPress={wall.refresh} />
-        </Empty>
+        <View style={styles.quiet}>
+          <T variant="title" center>{"Couldn't load the wall"}</T>
+          <T variant="sub" color={colors.muted} center>{error}</T>
+          <Button label="Try again" variant="outline" onPress={wall.refresh} style={styles.quietBtn} />
+        </View>
       ) : null}
-      {loaded && !error && visible.length === 0 ? (
-        <Empty title="No requests yet" body={topic ? 'Nothing in this topic yet. Be the first to share one.' : 'Be the first to share a prayer request.'}>
-          <Button label="Share a request" variant="outline" onPress={() => router.push('/post')} />
-        </Empty>
-      ) : null}
-      {visible.map((post) => (
-        <PostCard key={post.id} post={post} prayed={prayedFor.includes(post.id)} mine={myPostIds.includes(post.id) || post.status !== 'approved'} wall={wall} />
+      {loaded && !error && visible.length === 0 ? <Quiet topic={topic} /> : null}
+      {visible.map((post, index) => (
+        <DropIn key={post.id} order={FIRST_CARD_ORDER + Math.min(index, MAX_STAGGER)}>
+          <PostCard post={post} prayed={prayedFor.includes(post.id)} mine={myPostIds.includes(post.id) || post.status !== 'approved'} wall={wall} />
+        </DropIn>
       ))}
     </>
   );
 }
 
-function PrayerRow({ prayer }: { prayer: MyPrayer }) {
+/* ---------- My prayers ---------- */
+
+function PrayerRow({ prayer, open, onToggle }: { prayer: MyPrayer; open: boolean; onToggle: () => void }) {
+  const answered = Boolean(prayer.answeredOn);
+  const when = prayerDate(prayer);
+
   const answer = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     actions.answerPrayer(prayer.id);
     router.push({ pathname: '/celebrate', params: { kind: 'answered' } });
   };
@@ -157,106 +225,186 @@ function PrayerRow({ prayer }: { prayer: MyPrayer }) {
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => actions.removeMyPrayer(prayer.id) },
     ]);
+
   return (
-    <Card style={styles.prayerRow}>
-      <View style={styles.flex}>
-        <T>{prayer.text}</T>
-        <T variant="caption" color={colors.muted}>
-          {prayer.answeredOn ? `Answered ${prayer.answeredOn}` : `Since ${prayer.createdAt.slice(0, prayer.createdAt.indexOf('T'))}`}
-        </T>
-      </View>
-      {prayer.answeredOn ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Delete prayer" onPress={remove} style={styles.more}>
-          <Icon name="trash" color={colors.muted} size={size.iconSmall} />
-        </Pressable>
-      ) : (
-        <Pressable accessibilityRole="button" accessibilityLabel="Mark as answered" onPress={answer} onLongPress={remove} style={styles.answerBtn}>
-          <T variant="caption" color={colors.sageText} style={styles.semibold}>Answered</T>
-        </Pressable>
-      )}
-    </Card>
+    <Animated.View layout={dropdownLayout} style={styles.prayer}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${prayer.text}. ${when}`} onPress={onToggle} style={styles.prayerHead}>
+        <View style={[styles.dot, answered && styles.dotDone]}>
+          {answered ? <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /> : null}
+        </View>
+        <View style={styles.flex}>
+          <T variant="body" numberOfLines={open ? undefined : COLLAPSED_LINES}>{prayer.text}</T>
+          <T variant="caption" color={colors.muted}>{when}</T>
+        </View>
+        <Chevron open={open} />
+      </Pressable>
+      {open ? (
+        <Animated.View entering={revealIn} exiting={revealOut} style={styles.prayerActions}>
+          {answered ? null : <PillButton icon="sparkle" label="God answered this" onPress={answer} />}
+          <PillButton icon="trash" label="Delete" onPress={remove} />
+        </Animated.View>
+      ) : null}
+    </Animated.View>
   );
 }
 
 function Mine() {
   const prayers = useApp((s) => s.myPrayers);
   const [draft, setDraft] = useState('');
-  const open = prayers.filter((prayer) => !prayer.answeredOn);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [showAnswered, setShowAnswered] = useState(false);
+  const waiting = prayers.filter((prayer) => !prayer.answeredOn);
   const answered = prayers.filter((prayer) => prayer.answeredOn);
 
   const add = () => {
     const text = draft.trim();
     if (!text) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     actions.addMyPrayer(text);
     setDraft('');
   };
 
+  const toggle = (id: string) => setOpenId((current) => (current === id ? null : id));
+
   return (
     <>
-      <Card style={styles.addRow}>
+      <DropIn order={FIRST_CARD_ORDER - 1} style={styles.composer}>
         <TextInput
           value={draft}
           onChangeText={setDraft}
-          placeholder="What do you want to pray about?"
+          placeholder="What's on your heart?"
           placeholderTextColor={colors.muted}
           style={styles.input}
           returnKeyType="done"
           onSubmitEditing={add}
           accessibilityLabel="New prayer"
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Add prayer" onPress={add} style={styles.addBtn}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Add prayer" onPress={add} disabled={!draft.trim()} style={[styles.addBtn, !draft.trim() && styles.addOff]}>
           <Icon name="plus" color={colors.white} size={size.iconSmall} />
         </Pressable>
-      </Card>
-      {open.length === 0 && answered.length === 0 ? (
-        <Empty title="Your prayer list" body="Write down what's on your heart. Mark it answered when God comes through." />
+      </DropIn>
+      <T variant="caption" color={colors.muted} style={styles.hint}>Only you can see this list. Tap a prayer when God answers it.</T>
+
+      {prayers.length === 0 ? (
+        <DropIn order={FIRST_CARD_ORDER} style={styles.quiet}>
+          <View style={styles.quietIcon}><Icon name="pencil" color={colors.sageText} size={size.iconLarge} /></View>
+          <T variant="title" center>Start your prayer list</T>
+          <T variant="sub" color={colors.muted} center>
+            Write down the people and things you are praying for. When God comes through, mark it answered and look back on it later.
+          </T>
+        </DropIn>
       ) : null}
-      {open.map((prayer) => <PrayerRow key={prayer.id} prayer={prayer} />)}
-      {answered.length > 0 ? <SectionHeader title={`Answered · ${answered.length}`} /> : null}
-      {answered.map((prayer) => <PrayerRow key={prayer.id} prayer={prayer} />)}
+
+      {waiting.map((prayer, index) => (
+        <DropIn key={prayer.id} order={FIRST_CARD_ORDER + Math.min(index, MAX_STAGGER)}>
+          <PrayerRow prayer={prayer} open={openId === prayer.id} onToggle={() => toggle(prayer.id)} />
+        </DropIn>
+      ))}
+
+      {answered.length > 0 ? (
+        <Animated.View layout={dropdownLayout}>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAnswered }} onPress={() => setShowAnswered((value) => !value)} style={styles.answeredHead}>
+            <Icon name="sparkle" size={size.iconSmall} color={colors.sageText} />
+            <T variant="headline" style={styles.flex}>Answered prayers · {answered.length}</T>
+            <Chevron open={showAnswered} />
+          </Pressable>
+        </Animated.View>
+      ) : null}
+      {showAnswered
+        ? answered.map((prayer) => (
+          <Animated.View key={prayer.id} entering={revealIn} exiting={revealOut}>
+            <PrayerRow prayer={prayer} open={openId === prayer.id} onToggle={() => toggle(prayer.id)} />
+          </Animated.View>
+        ))
+        : null}
     </>
   );
 }
 
+/* ---------- Screen ---------- */
+
 export default function Pray() {
+  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>('wall');
   const { posts, loaded, error, refreshing, refresh, updatePost, removePost } = useWall();
   const wall: WallActions = { refresh, updatePost, removePost };
+  const prayedCount = useApp((s) => s.prayedFor.length);
+  const listCount = useApp((s) => s.myPrayers.filter((prayer) => !prayer.answeredOn).length);
+
+  const subtitle = tab === 'wall'
+    ? wallSummary(posts)
+    : `${plural(listCount, 'prayer', 'prayers')} on your list · you prayed for ${plural(prayedCount, 'person', 'people')}`;
+
   return (
-    <>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <Pressable accessibilityRole="button" accessibilityLabel="Share a prayer request" onPress={() => router.push('/post')} style={styles.headerBtn}>
-              <Icon name="plus" />
+    <ScrollView
+      style={styles.screen}
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}
+      keyboardDismissMode="interactive"
+      refreshControl={tab === 'wall' ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.white} progressViewOffset={insets.top} /> : undefined}>
+      <Photo name="prayWindow" scrim="hero" style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
+        <View style={styles.heroTop}>
+          <DropIn>
+            <T variant="label" color={colors.white}>Pray</T>
+          </DropIn>
+          <DropIn order={1}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Ask for prayer" onPress={() => router.push('/post')} style={styles.glassBtn}>
+              <Icon name="plus" color={colors.white} />
             </Pressable>
-          ),
-        }}
-      />
-      <Screen refreshControl={tab === 'wall' ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.muted} /> : undefined}>
-        <Segmented options={TABS} value={tab} onChange={setTab} />
+          </DropIn>
+        </View>
+        <View style={styles.heroBottom}>
+          <DropWords text="Pray for each other" variant="display" color={colors.white} order={1} />
+          <DropIn order={4}>
+            <T variant="callout" color={colors.white} style={styles.heroLine}>{subtitle}</T>
+          </DropIn>
+        </View>
+      </Photo>
+
+      <View style={styles.sheet}>
+        <DropIn order={4} style={styles.tabs}>
+          <Segmented options={TABS} value={tab} onChange={setTab} />
+        </DropIn>
         {tab === 'wall' ? <Wall wall={wall} posts={posts} loaded={loaded} error={error} /> : <Mine />}
-      </Screen>
-    </>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.cream },
   flex: { flex: 1, gap: space.xxs },
   semibold: { fontFamily: fonts.sansSemibold },
-  headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
+  hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between' },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.touch },
+  heroBottom: { gap: space.sm },
+  heroLine: { opacity: alpha.soft },
+  glassBtn: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.glass, alignItems: 'center', justifyContent: 'center' },
+  sheet: { marginTop: -space.xxl, paddingHorizontal: space.lg, gap: space.md },
+  tabs: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.sm, borderWidth: size.hairline, borderColor: colors.line },
+  toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   loading: { marginVertical: space.xxl },
-  pending: { backgroundColor: colors.sageSoft, borderRadius: radius.sm, padding: space.md, marginTop: space.md },
+  post: { backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, padding: space.lg, gap: space.md },
   postHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
   more: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center', marginRight: -space.md },
-  postText: { marginTop: space.md },
-  postFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: space.md },
+  readMore: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
+  pending: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.sageSoft, borderRadius: radius.sm, padding: space.md },
+  postFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   prayBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.chip, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line },
   prayBtnOn: { backgroundColor: colors.sageText, borderColor: colors.sageText },
-  prayerRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  answerBtn: { minHeight: size.chip, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: colors.sageSoft, justifyContent: 'center' },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingVertical: space.sm },
-  input: { flex: 1, minHeight: size.touch, fontFamily: fonts.sans, fontSize: space.lg, color: colors.ink },
+  quiet: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl, paddingHorizontal: space.lg, backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: colors.line },
+  quietIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+  quietBtn: { alignSelf: 'stretch', marginTop: space.sm },
+  composer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.sm },
+  input: { flex: 1, minHeight: size.touch, fontFamily: fonts.serifLightItalic, fontSize: size.icon, color: colors.ink },
   addBtn: { width: size.touch - space.xs, height: size.touch - space.xs, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  addOff: { opacity: alpha.faint },
+  hint: { marginHorizontal: space.xs },
+  prayer: { backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, paddingHorizontal: space.lg, overflow: 'hidden' },
+  prayerHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg },
+  prayerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingBottom: space.lg, paddingLeft: size.icon + space.md },
+  dot: { width: size.icon, height: size.icon, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  dotDone: { backgroundColor: colors.sage, borderColor: colors.sage },
+  answeredHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch, marginTop: space.sm, paddingHorizontal: space.xs },
 });

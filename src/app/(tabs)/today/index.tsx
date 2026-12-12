@@ -11,6 +11,7 @@ import { Progress, SectionHeader } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
 import { Dropdown, dropdownLayout } from '@/components/Dropdown';
 import { Icon, type IconName } from '@/components/Icon';
+import { PillButton } from '@/components/PillButton';
 import { Photo } from '@/components/Photo';
 import { StreakPill, WeekRow } from '@/components/Streak';
 import { T } from '@/components/T';
@@ -163,12 +164,12 @@ export default function Today() {
           <Dropdown step={1} title="Read today's verse" detail={`${refLabel(verse)} · ${version}`} done={done.verse} open={open === 'verse'} onToggle={() => toggle('verse')}>
             <T variant="verse">{verseLines ? passageText(verseLines) : ' '}</T>
             <View style={styles.actions}>
-              <SmallButton icon="share" label="Share verse" iconOnly onPress={() => router.push({ pathname: '/share', params: { book: verse.book, chapter: verse.chapter, from: verse.from, to: verse.to ?? verse.from } })} />
-              <SmallButton icon="book" label="Full chapter" onPress={() => {
+              <PillButton icon="share" label="Share verse" iconOnly onPress={() => router.push({ pathname: '/share', params: { book: verse.book, chapter: verse.chapter, from: verse.from, to: verse.to ?? verse.from } })} />
+              <PillButton icon="book" label="Full chapter" onPress={() => {
                 actions.setLastRead(verse.book, verse.chapter);
                 router.push('/bible');
               }} />
-              <SmallButton icon="chevronDown" label={version} trailing onPress={() => pick('Bible version', VERSIONS, actions.setVersion)} />
+              <PillButton icon="chevronDown" label={version} trailing onPress={() => pick('Bible version', VERSIONS, actions.setVersion)} />
             </View>
           </Dropdown>
 
@@ -176,7 +177,7 @@ export default function Today() {
             {prayer.body?.[0] ? <T variant="quote" color={colors.muted}>{prayer.body[0]}</T> : null}
             <View style={styles.actions}>
               <Button label={`Start · ${prayer.minutes} min`} icon="play" onPress={() => router.push(`/player/${prayer.id}`)} style={styles.grow} />
-              <SmallButton icon="chevronDown" label="Pick another" trailing onPress={choosePrayer} />
+              <PillButton icon="chevronDown" label="Pick another" trailing onPress={choosePrayer} />
             </View>
           </Dropdown>
 
@@ -246,15 +247,6 @@ export default function Today() {
   );
 }
 
-function SmallButton({ icon, label, onPress, trailing, iconOnly }: { icon: IconName; label: string; onPress: () => void; trailing?: boolean; iconOnly?: boolean }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={space.xs} style={({ pressed }) => [styles.small, trailing && styles.smallTrailing, iconOnly && styles.smallRound, { opacity: pressed ? alpha.pressed : 1 }]}>
-      <Icon name={icon} size={size.iconSmall} />
-      {iconOnly ? null : <T variant="sub" style={styles.bold}>{label}</T>}
-    </Pressable>
-  );
-}
-
 function Tile({ photo, label, title, icon, onPress }: { photo: PhotoKey; label: string; title: string; icon: IconName; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.flex}>
@@ -283,9 +275,6 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md, borderWidth: size.hairline, borderColor: colors.line },
   cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
-  small: { minHeight: size.chip, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.cream },
-  smallTrailing: { flexDirection: 'row-reverse' },
-  smallRound: { width: size.chip, paddingHorizontal: 0, justifyContent: 'center' },
   input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.cream, padding: space.md, fontFamily: fonts.serifLightItalic, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   idea: { minHeight: size.chip - space.xs, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line },
