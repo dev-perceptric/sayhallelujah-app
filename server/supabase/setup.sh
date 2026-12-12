@@ -190,13 +190,20 @@ if [ -n "$tpl" ] && [ -n "$traefik" ]; then
   tpl_image=$(docker inspect -f '{{.Config.Image}}' "$tpl")
   echo "   copying $tpl (forwards to $tpl_target), Traefik container: $traefik"
 
-  traefik_nets=" $(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' "$traefik") "
+  traefik_mode=$(docker inspect -f '{{.HostConfig.NetworkMode}}' "$traefik")
+  echo "   Traefik network mode: $traefik_mode"
+
+  # Join the networks the template uses to be reached, skipping its own app's private network.
+  tpl_label_net=$(docker inspect -f '{{index .Config.Labels "traefik.docker.network"}}' "$tpl" 2>/dev/null || true)
   join_nets=""
   for net in $(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' "$tpl"); do
-    case "$traefik_nets" in *" $net "*) join_nets="$join_nets $net" ;; esac
+    case "$net" in bridge|host|none) continue ;; esac
+    if docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' "$net" | grep -qw "$tpl_target"; then
+      [ "$net" = "$tpl_label_net" ] || continue
+    fi
+    join_nets="$join_nets $net"
   done
-  [ -n "$join_nets" ] || die "Could not find the network Traefik shares with $tpl."
-  echo "   networks shared with Traefik:$join_nets"
+  echo "   shared networks to join:${join_nets:- none (Traefik reaches containers directly)}"
 
   labels_file=$(mktemp)
   docker inspect -f '{{range $k, $v := .Config.Labels}}{{printf "%s=%s\n" $k $v}}{{end}}' "$tpl" | grep '^traefik\.' > "$labels_file" || true
@@ -236,7 +243,7 @@ if [ -n "$tpl" ] && [ -n "$traefik" ]; then
         echo "      - \"$line\""
       done < "$labels_file"
     fi
-    echo "networks:"
+    [ -n "$join_nets" ] && echo "networks:"
     index=0
     for net in $join_nets; do
       echo "  edge$index:"
@@ -273,10 +280,20 @@ if [ -n "$tpl" ] && [ -n "$traefik" ]; then
 fi
 
 if [ "$proxy_done" != true ]; then
-  warn "Could not copy your Traefik setup by itself. Send Claude this output:"
+  warn "Could not copy your Traefik setup by itself. Send Claude everything below:"
+fi
+if [ "$proxy_done" != true ] || [ "${DEBUG_PROXY:-}" = 1 ]; then
   echo "   template: ${tpl:-none}  traefik: ${traefik:-none}"
-  [ -n "$traefik" ] && docker inspect -f '{{range .Mounts}}   mount {{.Source}} -> {{.Destination}}{{"\n"}}{{end}}{{range $k, $v := .Config.Labels}}   label {{$k}}{{"\n"}}{{end}}' "$traefik"
-  [ -n "$tpl" ] && docker inspect -f '{{range $k, $v := .Config.Labels}}   template label {{$k}}={{$v}}{{"\n"}}{{end}}' "$tpl" | grep -v 'com.docker'
+  echo "   --- listening on 80 and 443:"
+  ss -Hltnp '( sport = :80 or sport = :443 )' | awk '{print "   " $4 "  " $6}'
+  if [ -n "$traefik" ]; then
+    echo "   --- traefik: network $(docker inspect -f '{{.HostConfig.NetworkMode}}' "$traefik")"
+    docker inspect -f '{{range .Config.Cmd}}   arg {{.}}{{"\n"}}{{end}}{{range .Mounts}}   mount {{.Source}} -> {{.Destination}}{{"\n"}}{{end}}' "$traefik"
+  fi
+  if [ -n "$tpl" ]; then
+    echo "   --- $tpl networks: $(docker inspect -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}' "$tpl")"
+    docker inspect -f '{{range $k, $v := .Config.Labels}}   label {{$k}}={{$v}}{{"\n"}}{{end}}' "$tpl" | grep -v 'com.docker'
+  fi
 fi
 
 say "Waiting for the HTTPS certificate"
