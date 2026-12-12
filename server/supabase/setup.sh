@@ -179,6 +179,35 @@ case "$(get_env SMTP_HOST)" in
   email-smtp.*.amazonaws.com) ses_ready=${SES_SMTP_RESET:-0} ;;
   *) ses_ready=1 ;;
 esac
+# Your other apps on this server already send through SES. Reuse that SMTP login if there is one.
+if [ "$ses_ready" = 1 ]; then
+  for other_env in $(for d in $existing_dirs; do echo "$d/.env"; done) "$base_dir"/*/.env; do
+    [ "$other_env" = "$DIR/.env" ] && continue
+    other_host=$(grep '^SMTP_HOST=' "$other_env" 2>/dev/null | head -1 | cut -d= -f2-)
+    case "$other_host" in
+      email-smtp.*.amazonaws.com) ;;
+      *) continue ;;
+    esac
+    other_app=$(basename "$(dirname "$other_env")")
+    reuse=y
+    if [ -t 0 ]; then
+      read -rp "   Use the SES login from $other_app ($other_host)? [Y/n] " reuse
+      reuse=${reuse:-y}
+    fi
+    case "$reuse" in
+      [Yy]*)
+        for key in SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS; do
+          set_env "$key" "$(grep "^$key=" "$other_env" | head -1 | cut -d= -f2-)"
+        done
+        set_env SMTP_ADMIN_EMAIL "$MAIL_FROM"
+        set_env SMTP_SENDER_NAME SayHallelujah
+        echo "   using the SES login from $other_app. Codes come from $MAIL_FROM"
+        ses_ready=0
+        break
+        ;;
+    esac
+  done
+fi
 if [ "$ses_ready" = 1 ]; then
   if [ -t 0 ]; then
     echo "   Email codes go out through Amazon SES. Press Enter at any question to skip."

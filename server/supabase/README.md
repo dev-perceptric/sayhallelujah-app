@@ -63,11 +63,9 @@ The script turns on:
 
 Before email codes work:
 
-1. In the SES console, pick the region you already use. Under **Identities**, create an identity for the domain `sayhallelujah.app` with Easy DKIM.
+1. In the SES console, in the region your other apps use, go to **Identities** and add the domain `sayhallelujah.app` with Easy DKIM.
 2. Add the 3 DKIM CNAME records SES shows you in Namecheap. Wait until SES shows the domain as verified.
-3. Check that the region is out of the SES sandbox (**Account dashboard**). In the sandbox, SES only sends to addresses you verified yourself.
-4. Under **SMTP settings**, create SMTP credentials. These are a special username and password for SMTP, not your AWS access keys.
-5. Run the setup with `ssh -t` so it can ask for the region and the SMTP login. Type them only into that prompt:
+3. Run the setup. It finds the SES login your other Supabase stacks on this server use (Omniscient, Claritia) and reuses it, so the login never leaves the server. If it finds none, it asks for the region and an SES SMTP login instead:
 
 ```bash
 ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
