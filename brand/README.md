@@ -119,7 +119,7 @@ Photos carry this brand. The look is **real, warm and dreamy**: the kind of phot
 
 > 35mm film photo, golden hour, warm backlight, soft haze and lens flare, natural candid moment, honey and peach tones, light film grain, shallow depth of field, no text
 
-Models we use: FLUX.2 [dev] Turbo on fal (about $0.008 a photo) for scenes, and Seedream 4.5 (about $0.04) for the hero and anything with faces or hands. Re-run only the shots that miss. The first set of 27 photos cost under $0.50 and lives in `website/img/`.
+Models we use: FLUX.2 [dev] Turbo on fal (about $0.008 a photo) for scenes, and Seedream 4.5 (about $0.04) for the hero and anything with faces or hands. Re-run only the shots that miss. The first set of 27 photos cost about $0.55 and lives in `website/img/`.
 
 **Homepage shot list:**
 1. Hero: a woman with arms raised in a golden-hour meadow, seen from behind
