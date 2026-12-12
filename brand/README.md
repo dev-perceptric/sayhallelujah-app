@@ -36,13 +36,13 @@ Write the way a kind friend talks. Short sentences. Plain words. Speak to "you".
 
 - The name is written **SayHallelujah**: one word, capital S and capital H. In running text, "Say Hallelujah" (two words) is fine for the button and the action.
 - **Wordmark:** "SayHallelujah" set in Newsreader Regular (400), `ink` on light grounds, `on-night` on dark grounds and photos.
-- **Brand mark:** the four-point **sparkle** (a star of light) in `glory`. It marks streaks, the Hallelujah moment and the app icon.
-- No final logo has been drawn yet. Until it is, use the plain wordmark and the sparkle. Do not stretch, outline, add shadows to, or recolor the wordmark outside `ink`, `on-night` and `glory`.
-- **App icon (direction):** the sparkle in `glory` on a `surface-soft` peach field, or a cream sparkle on a golden-hour photo crop.
+- **Brand mark:** the four-point **sparkle** (a star of light) in `sage`. It marks streaks, the Hallelujah moment and the app icon.
+- No final logo has been drawn yet. Until it is, use the plain wordmark and the sparkle. Do not stretch, outline, add shadows to, or recolor the wordmark outside `ink`, `on-night` and `sage`.
+- **App icon (direction):** the sparkle in `sage` on a `surface-soft` peach field, or a cream sparkle on a golden-hour photo crop.
 
 ## Color
 
-The palette comes from a sunrise: cream sky, peach light, a burst of orange sun and the deep brown-black of early shadows.
+The palette comes from a morning meadow: cream sky, peach light, soft green grass and the deep brown-black of early shadows.
 
 | Token | Morning (light) | Evening (dark) | Role |
 | --- | --- | --- | --- |
@@ -51,34 +51,35 @@ The palette comes from a sunrise: cream sky, peach light, a burst of orange sun 
 | `surface-raised` | #FFFFFF | #1E1911 | Cards |
 | `ink` | #1D1A10 | #F6EFE2 | Text |
 | `ink-muted` | #675D4E | #B9AC98 | Supporting text |
-| `glory` | #FF5A1F | #FF6B33 | Brand orange |
-| `glory-text` | #B8400F | #FF8A5B | Small orange text and links |
+| `sage` | #8F9C6A | #9DAA76 | Brand accent (meadow green) |
+| `sage-text` | #5B6838 | #B5C28C | Small green text and links |
 | `halo` | #F2B544 | #F2B544 | Gold highlights on dark |
 | `night` | #1D1A10 | #0B0906 | Dark bands |
 
-**How much of each (rough guide for any page or screen):** 60% `surface` cream, 20% photography, 10% `surface-soft` peach, 8% `night`, 2% `glory`. Orange is the spark, so it stays small: one Hallelujah button, a streak chip, a sparkle.
+**How much of each (rough guide for any page or screen):** 60% `surface` cream, 20% photography, 10% `surface-soft` peach, 8% `night`, 2% `sage`. Green is the accent, so it stays small: one Hallelujah button, today's day circle, a sparkle.
 
 Rules:
-- Text on a `glory` fill is always `on-glory` (dark). White on orange fails contrast.
-- Orange text under 24px uses `glory-text`, never `glory`.
+- Text on a `sage` fill is always `on-sage` (dark). White on sage fails contrast.
+- Green text under 24px uses `sage-text`, never `sage`.
 - No gradients in the UI. The only soft blends come from the photos themselves and a dark overlay on photos (`night` at 0–35%) to keep white headlines readable.
-- No blue, purple or neon. The palette stays warm.
+- No orange, blue, purple or neon. The palette stays warm and natural.
 
 ## Type
 
 Two families, both free for commercial use and included as font files:
 
-- **Newsreader Light (300)** for headlines, verses and big moments. A thin, elegant serif that feels like a printed devotional.
-- **Switzer** (300–600) for everything else: body, buttons, labels, the app's UI.
+- **Newsreader Light (300)** for the hero, the big section titles and Bible verses. A thin, elegant serif that feels like a printed devotional.
+- **Switzer** (300–600) for everything else, including section headings at 48px medium and the big statement line: body, buttons, labels, the app's UI.
 
 | Style | Font | Size / line | Use |
 | --- | --- | --- | --- |
 | `hero` | Newsreader 300 | 128 / 0.92 | Homepage hero only |
 | `display` | Newsreader 300 | 88 / 0.96 | Section openers |
 | `h1` | Newsreader 300 | 56 / 1.0 | Page titles, app screen titles at 32px |
-| `h2` | Newsreader 400 | 40 / 1.05 | Section headings |
-| `h3` | Newsreader 400 | 28 / 1.15 | Card titles on the web |
 | `verse` | Newsreader 400 | 24 / 1.3 | Bible verses, quotes |
+| `statement` | Switzer 500 | 80 / 1.32 | The big statement line with inline photo pills |
+| `h2` | Switzer 500 | 48 / 1.0 | Section headings: "Daily Prayer", "Stories" |
+| `h3` | Switzer 400 | 24 / 32 | Card titles: "Verse", "Prayer" |
 | `lead` | Switzer 400 | 20 / 30 | Intro paragraphs |
 | `body` | Switzer 400 | 17 / 26 | Body text |
 | `body-sm` | Switzer 400 | 15 / 22 | Card text, app body |
@@ -149,7 +150,7 @@ Use a low-cost model (such as FLUX.1 [schnell]) for drafts. Re-run only the shot
 - **Primary:** `ink` pill, `surface` text, 48px tall, `button` type. One per view.
 - **On photos and night bands:** white pill with `ink` text.
 - **Secondary:** outline pill, 1.5px border in the current text color.
-- **The Hallelujah button** is the one place `glory` fills a button: full width in the app, 52px tall, `on-glory` text in Newsreader 24px. On tap it turns `night`, the sparkle bursts and the label reads "Hallelujah!".
+- **The Hallelujah button** is the one place `sage` fills a button: full width in the app, 52px tall, `on-sage` text in Newsreader 24px. On tap it turns `night`, the sparkle bursts and the label reads "Hallelujah!".
 - Button text is a verb in sentence case: "Start 7-day free trial", "Download for iPhone", "Say Hallelujah".
 
 ## Icons
@@ -170,8 +171,8 @@ Use a low-cost model (such as FLUX.1 [schnell]) for drafts. Re-run only the shot
 - **Tabs:** Today, Prayer Wall, Library, Profile. Tab bar on `surface-raised` with a `line` top border; the active tab is `ink`, others `ink-muted`.
 - **Screen titles** in Newsreader 300 at 32px, top left: "Good morning".
 - **Today screen order:** greeting and streak chip, the week row, verse card, audio prayer card, gratitude note, Hallelujah button.
-- **Streak chip:** `surface-soft` pill with a `glory` sparkle and "12 days" in `label` weight.
-- **Week row:** seven 32px circles. Done days `ink` fill, today `glory` fill, future days `surface-raised` with a `line` border.
+- **Streak chip:** `surface-soft` pill with a `sage` sparkle and "12 days" in `label` weight.
+- **Week row:** seven 32px circles. Done days `ink` fill, today `sage` fill, future days `surface-raised` with a `line` border.
 - **Verse card:** photo background with a `night` overlay, `label` "VERSE OF THE DAY", the verse in `verse` style, reference in `caption`.
 - Respect iOS: safe areas, Dynamic Type, VoiceOver labels and 44pt tap targets.
 

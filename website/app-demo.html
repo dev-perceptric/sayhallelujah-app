@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SayHallelujah app demo</title>
+<meta name="claude:search" content="Clickable iPhone app prototype for SayHallelujah, a daily prayer, praise and gratitude app. A feature list sits beside a phone you can tap through: onboarding quiz, paywall, Today screen with verse, audio prayer and gratitude note, Prayer Wall, answered prayers, prayer library, sleep stories, Bible reader, journal, streaks, widgets and settings. Warm cream and sage design.">
+<style>
+@font-face{font-family:Newsreader;font-weight:300;font-display:swap;src:url(fonts/Newsreader-300-normal.woff2) format("woff2")}
+@font-face{font-family:Newsreader;font-weight:300;font-style:italic;font-display:swap;src:url(fonts/Newsreader-300-italic.woff2) format("woff2")}
+@font-face{font-family:Newsreader;font-weight:400;font-display:swap;src:url(fonts/Newsreader-400-normal.woff2) format("woff2")}
+@font-face{font-family:Switzer;font-weight:400;font-display:swap;src:url(fonts/Switzer-400.woff2) format("woff2")}
+@font-face{font-family:Switzer;font-weight:500;font-display:swap;src:url(fonts/Switzer-500.woff2) format("woff2")}
+@font-face{font-family:Switzer;font-weight:600;font-display:swap;src:url(fonts/Switzer-600.woff2) format("woff2")}
+:root{
+  color-scheme:light;
+  --cream:#F8F3EA;--peach:#FFE6C7;--white:#fff;--line:#E6D9C4;--ink:#1D1A10;--muted:#675D4E;
+  --sage:#8F9C6A;--sage-text:#5B6838;--sage-soft:#E3E7CF;--halo:#F2B544;--night:#1D1A10;
+  --serif:"Newsreader",Georgia,serif;--sans:"Switzer",-apple-system,system-ui,sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4,p{margin:0;font-weight:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sage-text);outline-offset:2px}
+.spark{display:inline-block;width:1em;height:1em;background:currentColor;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);flex:none}
+
+/* page */
+.page{max-width:1240px;margin:0 auto;padding:40px 24px 64px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:start}
+.intro h1{font:300 clamp(44px,5vw,68px)/1 var(--serif);letter-spacing:-.025em}
+.intro .sub{color:var(--muted);font-size:18px;margin:14px 0 28px;max-width:560px}
+.groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
+.grp h2{font:600 12px var(--sans);letter-spacing:.08em;color:var(--sage-text);margin-bottom:10px}
+.feat{display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;align-items:flex-start}
+.feat b{font-weight:500;display:block;font-size:15px;line-height:1.3}
+.feat span{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
+.feat .go{margin-left:auto;flex:none;font:500 12px var(--sans);color:var(--sage-text);padding-top:2px;white-space:nowrap}
+.feat.later .go{color:var(--muted)}
+.feat:hover b{text-decoration:underline;text-underline-offset:3px}
+.feat.on b{color:var(--sage-text)}
+.stick{position:sticky;top:24px;display:grid;gap:14px;justify-items:center}
+.hint{font-size:13px;color:var(--muted);text-align:center}
+.reset{background:none;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px}
+
+/* phone */
+.phone{width:390px;height:844px;background:#0B0906;border-radius:60px;padding:12px;box-shadow:0 30px 80px rgba(29,26,16,.22),inset 0 0 0 2px #3A3024;transform-origin:top center}
+.screen{position:relative;height:100%;border-radius:48px;overflow:hidden;background:var(--cream);display:flex;flex-direction:column;isolation:isolate}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:120px;height:34px;background:#000;border-radius:20px;z-index:50}
+.sbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:4px 34px 0;font:600 15px var(--sans);z-index:40;pointer-events:none}
+.sbar.light{color:#fff}
+.scr{flex:1;overflow-y:auto;overflow-x:hidden;padding:62px 18px 24px;scrollbar-width:none}
+.scr::-webkit-scrollbar{display:none}
+.scr.flush{padding:0}
+
+/* shared app parts */
+.ph{position:relative;overflow:hidden;background:var(--m)}
+.ph::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.5;pointer-events:none}
+.ph>*{position:relative}
+.m-meadow{--m:radial-gradient(60% 45% at 62% 28%,#FFF6DA 0,#FFE2A6 18%,rgba(255,214,150,0) 55%),linear-gradient(180deg,#F3C98B 0%,#E9B676 38%,#A9A55E 58%,#6E7F43 78%,#4D5E30 100%)}
+.m-ocean{--m:radial-gradient(40% 30% at 50% 40%,#FFF4D1 0,#FFD58E 30%,rgba(255,200,120,0) 70%),linear-gradient(180deg,#F7CFA0 0%,#F1B07E 40%,#D99A76 50%,#7E8DA0 56%,#556A80 80%,#3D4F62 100%)}
+.m-grass{--m:radial-gradient(55% 40% at 30% 20%,#FFF0C8 0,rgba(255,226,160,0) 60%),linear-gradient(170deg,#EBCB8E 0%,#C9B06E 35%,#9C9A58 60%,#6C7A44 100%)}
+.m-window{--m:radial-gradient(45% 60% at 80% 30%,#FFF5DC 0,#F8DDB0 35%,rgba(240,200,150,0) 70%),linear-gradient(160deg,#E7C9A2 0%,#C99A6E 45%,#8A6446 75%,#5E4330 100%)}
+.m-pines{--m:radial-gradient(35% 50% at 55% 12%,#FFF3D2 0,#F6D9A0 25%,rgba(200,190,130,0) 60%),linear-gradient(180deg,#C9C38F 0%,#7F8C5D 40%,#4E6044 70%,#2F3F2E 100%)}
+.m-rose{--m:radial-gradient(60% 50% at 25% 75%,#F2A58E 0,rgba(242,165,142,0) 60%),linear-gradient(160deg,#FFEBD3 0%,#F8CDB4 45%,#E3A48D 100%)}
+.m-dusk{--m:radial-gradient(50% 35% at 50% 70%,#FFC98A 0,#F29A62 35%,rgba(200,110,80,0) 70%),linear-gradient(180deg,#3B3146 0%,#7A5266 35%,#C97B62 65%,#E9A465 85%,#5A3A2A 100%)}
+.m-candle{--m:radial-gradient(22% 30% at 50% 45%,#FFE7B0 0,#F2B35E 30%,rgba(120,70,30,0) 70%),linear-gradient(180deg,#2E2119 0%,#3E2A1D 50%,#1C140E 100%)}
+.m-lake{--m:radial-gradient(50% 30% at 50% 48%,#FFF1D2 0,#F7D5A3 35%,rgba(230,190,150,0) 70%),linear-gradient(180deg,#E9D6C2 0%,#E8C3A0 42%,#B9B3A8 52%,#8C98A0 75%,#6B7880 100%)}
+.m-bible{--m:radial-gradient(50% 45% at 70% 25%,#FFF8E6 0,#F7E6C5 40%,rgba(220,190,150,0) 75%),linear-gradient(170deg,#EEDCC0 0%,#D9BE98 50%,#A88762 100%)}
+.m-night{--m:radial-gradient(40% 30% at 70% 20%,#5B5470 0,rgba(60,50,80,0) 70%),linear-gradient(180deg,#1E1B2A 0%,#2C2638 60%,#3D3040 100%)}
+
+.t-title{font:300 34px/1.05 var(--serif);letter-spacing:-.02em}
+.t-h{font:500 20px/1.25 var(--sans)}
+.t-lb{font:600 11px/1.2 var(--sans);letter-spacing:.08em;color:var(--muted)}
+.t-mut{color:var(--muted);font-size:14px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stack{display:grid;gap:12px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:14px;text-align:left;width:100%}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:999px;border:0;font:500 16px var(--sans);width:100%}
+.btn.ink{background:var(--ink);color:#fff}
+.btn.white{background:#fff;color:var(--ink)}
+.btn.sage{background:var(--sage);color:var(--ink);font:400 24px/1 var(--serif)}
+.btn.line{background:transparent;border:1.5px solid var(--ink)}
+.link{background:none;border:0;color:var(--muted);font-size:14px;padding:10px;text-decoration:underline;text-underline-offset:3px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--white);border:1px solid var(--line);font:500 14px var(--sans)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.pill-s{display:inline-flex;align-items:center;gap:5px;background:var(--peach);padding:6px 11px;border-radius:999px;font:600 12px var(--sans)}
+.pill-s .spark{color:var(--sage-text);font-size:11px}
+.lock{font:600 10px var(--sans);letter-spacing:.06em;background:rgba(29,26,16,.55);color:#fff;padding:3px 7px;border-radius:999px}
+.back{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--ink);display:grid;place-items:center}
+.back svg,.ic svg,.btn svg,.card svg,.prayed svg,.timeline svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ic{width:40px;height:40px;border-radius:50%;background:var(--peach);display:grid;place-items:center;flex:none}
+.seg{display:flex;background:#EFE6D6;border-radius:999px;padding:4px}
+.seg button{flex:1;border:0;background:none;border-radius:999px;height:36px;font:500 14px var(--sans);color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(29,26,16,.1)}
+.progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width .4s}
+.week{display:flex;justify-content:space-between}
+.week span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--sans);background:#fff;border:1px solid var(--line)}
+.week .d{background:var(--ink);color:#fff;border-color:var(--ink)}
+.week .t{background:var(--sage);border-color:var(--sage)}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 10px}
+.sec-h h3{font:500 18px var(--sans)}
+.sec-h button{background:none;border:0;color:var(--sage-text);font:500 14px var(--sans)}
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:0 18px;scrollbar-width:none}
+.hscroll>*{scroll-snap-align:start;flex:none}
+.tile{width:150px;height:190px;border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;border:0;text-align:left}
+.tile b{font:500 15px/1.2 var(--sans);text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.tile small{font-size:12px;opacity:.92}
+.tile .lock{position:absolute;top:10px;right:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{height:84px;border-radius:16px;padding:12px;display:flex;align-items:flex-end;color:#fff;font:500 15px var(--sans);border:0;text-align:left}
+.cat span{text-shadow:0 1px 8px rgba(0,0,0,.3)}
+
+/* tab bar */
+.tabbar{display:flex;justify-content:space-around;padding:8px 4px 28px;background:#fff;border-top:1px solid var(--line);flex:none}
+.tabbar button{background:none;border:0;display:grid;justify-items:center;gap:3px;font:500 10px var(--sans);color:var(--muted);padding:4px 8px;min-width:56px}
+.tabbar button.on{color:var(--ink)}
+.tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* sheets & overlays */
+.sheet-bg{position:absolute;inset:0;background:rgba(29,26,16,.4);z-index:60;display:flex;align-items:flex-end;animation:fade .25s}
+.sheet{background:var(--cream);width:100%;border-radius:28px 28px 0 0;padding:10px 18px 34px;max-height:88%;overflow:auto;animation:up .3s ease-out}
+.grab{width:40px;height:5px;border-radius:5px;background:#D8CCB8;margin:0 auto 14px}
+@keyframes up{from{transform:translateY(40px);opacity:.6}}
+@keyframes fade{from{opacity:0}}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;font:16px/1.4 var(--sans);color:var(--ink);resize:none}
+.toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;font:500 14px var(--sans);padding:10px 16px;border-radius:999px;z-index:70;white-space:nowrap;animation:fade .2s}
+.celebrate{position:absolute;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px;color:#fff;background:var(--night)}
+.celebrate .big{font:300 60px/1 var(--serif);letter-spacing:-.02em}
+.burst{position:relative;width:120px;height:120px;display:grid;place-items:center;color:var(--halo)}
+.burst .spark{font-size:70px}
+.burst i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;background:var(--sage);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:pop 1s ease-out forwards}
+@keyframes pop{from{transform:translate(0,0) scale(.3);opacity:1}to{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+
+/* specific screens */
+.hero-on{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 40px;color:#fff;gap:12px}
+.hero-on::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,0) 40%,rgba(29,26,16,.55));z-index:-1}
+.hero-on h1{font:300 58px/.92 var(--serif);letter-spacing:-.03em}
+.steps-dots{display:flex;gap:5px;margin-bottom:18px}
+.steps-dots i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+.steps-dots i.on{background:var(--ink)}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:16px;border-radius:18px;background:#fff;border:1.5px solid var(--line);font:500 16px var(--sans)}
+.opt.on{border-color:var(--ink)}
+.opt small{display:block;font:400 13px var(--sans);color:var(--muted)}
+.radio{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line);flex:none;display:grid;place-items:center}
+.opt.on .radio{border-color:var(--ink);background:var(--ink)}
+.opt.on .radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff}
+.timeline{display:grid;gap:0;margin:6px 0}
+.timeline div{display:grid;grid-template-columns:28px 1fr;gap:12px;padding-bottom:14px;position:relative}
+.timeline div::before{content:"";position:absolute;left:13px;top:26px;bottom:0;width:2px;background:var(--line)}
+.timeline div:last-child::before{display:none}
+.timeline .d svg{width:16px;height:16px}
+.timeline .d{width:28px;height:28px;border-radius:50%;background:var(--sage-soft);display:grid;place-items:center;color:var(--sage-text);font-size:12px}
+.timeline b{display:block;font:500 15px var(--sans)}
+.timeline span{font-size:13px;color:var(--muted)}
+.plan{position:relative}
+.plan .tag{position:absolute;top:-10px;right:14px;background:var(--sage);color:var(--ink);font:600 11px var(--sans);padding:3px 9px;border-radius:999px}
+.verse-card{border-radius:22px;padding:18px;color:#fff;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;border:0;text-align:left;width:100%}
+.verse-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,0) 20%,rgba(29,26,16,.4));z-index:0}
+.verse-card>*{z-index:1}
+.verse-card p{font:400 21px/1.28 var(--serif)}
+.verse-card small{font-size:12px;opacity:.92}
+.verse-card .t-lb{color:#fff;opacity:.9}
+.aud{display:flex;gap:12px;align-items:center}
+.aud .ph{width:54px;height:54px;border-radius:14px;flex:none}
+.aud b{display:block;font:500 15px/1.25 var(--sans)}
+.playb{width:44px;height:44px;border-radius:50%;background:var(--ink);border:0;display:grid;place-items:center;flex:none;margin-left:auto}
+.playb svg{width:14px;height:14px;fill:#fff}
+.thx-say{font:italic 300 19px/1.3 var(--serif);margin-top:4px}
+.banner{border-radius:20px;padding:14px;color:#fff;display:flex;justify-content:space-between;align-items:center;border:0;width:100%;text-align:left}
+.banner b{display:block;font:500 15px var(--sans)}
+.banner small{font-size:12px;opacity:.9}
+.player{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;padding:62px 22px 36px}
+.player::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,.15),rgba(29,26,16,.6));z-index:-1}
+.player h2{font:300 36px/1.05 var(--serif);letter-spacing:-.02em}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:34px;margin:18px 0}
+.ctrl button{background:none;border:0;color:#fff;display:grid;place-items:center}
+.ctrl .main{width:76px;height:76px;border-radius:50%;background:#fff;color:var(--ink)}
+.ctrl svg{width:26px;height:26px;fill:currentColor}
+.pchips{display:flex;gap:8px;flex-wrap:wrap}
+.pchips button{height:34px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(255,255,255,.08);color:#fff;font:500 13px var(--sans)}
+.pchips button.on{background:#fff;color:var(--ink)}
+.scrub{height:4px;border-radius:4px;background:rgba(255,255,255,.3)}
+.scrub i{display:block;height:100%;background:#fff;border-radius:4px}
+.post{display:grid;gap:10px}
+.who{display:flex;align-items:center;gap:10px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--sans);color:#fff;flex:none}
+.who b{font:500 14px var(--sans);display:block}
+.who small{font-size:12px;color:var(--muted)}
+.post p{font-size:15px;line-height:1.45}
+.prayed{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font:500 13px var(--sans)}
+.prayed.on{background:var(--sage-soft);border-color:var(--sage);color:var(--sage-text)}
+.more{background:none;border:0;color:var(--muted);font-size:20px;line-height:1;padding:4px 8px}
+.ans{border-left:0;background:var(--sage-soft);border-color:var(--sage-soft)}
+.bible p{font:400 19px/1.6 var(--serif);margin:0}
+.bv{display:inline;background:none;border:0;padding:0;text-align:left;font:inherit;border-radius:4px}
+.bv sup{font:600 10px var(--sans);color:var(--sage-text);margin-right:3px}
+.bv.hl-y{background:#FBE7A8}.bv.hl-g{background:#DCE3C2}.bv.hl-p{background:#F6D3C8}
+.bv.sel{text-decoration:underline;text-decoration-color:var(--sage);text-decoration-thickness:2px;text-underline-offset:4px}
+.sw{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px}
+.stat b{display:block;font:300 34px/1 var(--serif)}
+.stat span{font-size:13px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal i{aspect-ratio:1;border-radius:50%;background:#EFE6D6;display:grid;place-items:center;font:500 10px var(--sans);font-style:normal;color:var(--muted)}
+.cal i.d{background:var(--ink);color:#fff}
+.cal i.g{background:var(--halo);color:var(--ink)}
+.cal i.t{background:var(--sage);color:var(--ink)}
+.set{display:flex;justify-content:space-between;align-items:center;padding:15px 2px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font:400 15px var(--sans)}
+.set span:last-child{color:var(--muted);font-size:14px}
+.set.danger{color:#A33A2A}
+.toggle{width:46px;height:28px;border-radius:999px;background:#D8CCB8;position:relative;border:0;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on{background:var(--sage)}
+.toggle.on::after{left:21px}
+.home{position:absolute;inset:0;padding:70px 22px 30px;display:flex;flex-direction:column;gap:18px;color:#fff}
+.wid{border-radius:22px;padding:14px;color:#fff;backdrop-filter:blur(10px)}
+.wid.lg{min-height:160px;display:flex;flex-direction:column;justify-content:space-between}
+.wid p{font:400 17px/1.3 var(--serif)}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 14px;justify-items:center}
+.apps i{width:62px;height:62px;border-radius:16px;background:rgba(255,255,255,.28);display:block}
+.apps i.me{background:var(--peach);display:grid;place-items:center;color:var(--sage-text);font-size:30px}
+.notif{background:rgba(255,255,255,.75);color:var(--ink);border-radius:20px;padding:12px 14px;display:flex;gap:10px;backdrop-filter:blur(12px)}
+.notif .ai{width:38px;height:38px;border-radius:10px;background:var(--peach);display:grid;place-items:center;color:var(--sage-text);flex:none;font-size:18px}
+.notif b{font:600 14px var(--sans)}
+.notif p{font-size:14px;line-height:1.35}
+.lockclock{text-align:center}
+.lockclock b{display:block;font:300 82px/1 var(--serif)}
+
+@media (max-width:1000px){
+  .page{grid-template-columns:1fr;gap:32px}
+  .stick{position:static;order:-1}
+}
+@media (max-width:640px){
+  .groups{grid-template-columns:1fr}
+  .phone{zoom:var(--s,1)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="intro">
+    <h1>SayHallelujah app demo</h1>
+    <p class="sub">Every feature we plan for version 1, plus ideas for later. Tap a feature to jump to it on the phone, or tap around the phone like the real app. Photos are stand-ins until we make them.</p>
+    <div class="groups" id="groups"></div>
+  </div>
+  <div class="stick">
+    <div class="phone" id="phone">
+      <div class="screen" id="screen">
+        <div class="island"></div>
+        <div class="sbar" id="sbar"><span>7:02</span><span>●●● 100%</span></div>
+        <div id="view" style="display:contents"></div>
+      </div>
+    </div>
+    <p class="hint">Sample content. Nothing you type here is saved.</p>
+    <button class="reset" id="reset">Start over from onboarding</button>
+  </div>
+</main>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I = {
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  hands:'<path d="M4 5h16v11H9l-5 4z"/>',
+  lib:'<path d="M4 4h4v16H4zM10 4h4v16h-4zM16 5l3.5 1-3 14-3.5-1"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h6v18H6a2 2 0 0 1-2-2zM12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
+  me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  back:'<path d="M15 6l-6 6 6 6"/>', close:'<path d="M6 6l12 12M18 6L6 18"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>', share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/>',
+  dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+  moon:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>', search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', check:'<path d="M5 12.5l4.5 4.5L19 7"/>'
+};
+const ic = (n, cls='') => `<svg viewBox="0 0 24 24" class="${cls}" aria-hidden="true">${I[n]}</svg>`;
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+
+/* ---------- state ---------- */
+const fresh = () => ({
+  view:'welcome', tab:'today', obStep:0,
+  topics:new Set(['Anxiety','Family']), minutes:5, remind:'7:00 AM', version:'KJV', plan:'year',
+  streak:12, done:false, grace:2, minutes_total:184, prayedFor:37,
+  gratitude:[['Yesterday','A long walk with Sam after work'],['Wed','Good news from the doctor'],['Tue','Coffee with my sister']],
+  today:'', playing:false, prog:22, len:5, sound:'Piano', voice:'Grace',
+  wall:[
+    {id:1,n:'Maria',c:'Healing',t:'12m',x:'Please pray for my dad. He has surgery on Monday and we are all a little scared.',p:24,av:'#B79A6A'},
+    {id:2,n:'Anonymous',c:'Work',t:'40m',x:'Starting a new job tomorrow. Praying for peace and for kind coworkers.',p:11,av:'#8F9C6A'},
+    {id:3,n:'James',c:'Family',t:'1h',x:'My son and I have not spoken in months. Pray that our hearts soften toward each other.',p:58,av:'#C99A8C'},
+    {id:4,n:'Ruth',c:'Thanks',t:'3h',x:'Praise report! My friend\'s scan came back clear. Thank you all for praying.',p:96,av:'#6E7F43'}
+  ],
+  prayed:new Set([3]), filter:'All', hidden:new Set(),
+  mine:[{x:'Peace for Mom during her move',a:false},{x:'Wisdom about the new job offer',a:false},{x:'Healing for Aunt Lisa',a:true}],
+  prayMode:'wall', hl:{3:'hl-y'}, sel:null, sheet:null, toast:null, celebrate:false, notif:{morning:true,evening:true,wall:true,health:true}
+});
+let S = fresh();
+
+/* ---------- features list (left column) ---------- */
+const FEATURES = [
+  ['Getting started', [
+    ['Welcome screen','Full-photo intro with "Get started".','welcome'],
+    ['Personal quiz','Pick what you\'re bringing to God: anxiety, family, health and more.','ob:0'],
+    ['Daily time goal','3, 5 or 10 minutes a day.','ob:1'],
+    ['Reminder time','Pick when the daily nudge arrives.','ob:2'],
+    ['Bible version','King James (KJV) or World English Bible (WEB).','ob:3'],
+    ['Paywall with honest trial','7 days free, a reminder on day 5, cancel anytime.','paywall']]],
+  ['Daily habit', [
+    ['Today screen','Verse, audio prayer, gratitude and the Hallelujah button.','today'],
+    ['Verse of the day','Matched to your topics, with a shareable card.','share'],
+    ['Guided audio prayer','3 to 10 minutes, picked for your season.','player'],
+    ['Gratitude note','One thing you\'re thankful for, every day.','write'],
+    ['Say Hallelujah moment','Finish your day with praise and a celebration.','celebrate'],
+    ['Streaks and grace days','Miss a day? A grace day saves your streak.','me'],
+    ['Seasonal challenges','Advent, Lent and 21-day gratitude plans.','plan']]],
+  ['Pray together', [
+    ['Prayer Wall','Share requests and tap "I prayed".','pray'],
+    ['Post a request','Choose a topic and post with your name or anonymously.','post'],
+    ['Report and block','Keeps the wall safe (Apple requires it).','report'],
+    ['My prayer list','Your private list of people and needs.','mine'],
+    ['Answered prayers','Mark a prayer answered and say Hallelujah.','mine']]],
+  ['Listen and rest', [
+    ['Prayer library','Prayers sorted by topic: peace, healing, work, grief.','library'],
+    ['Sleep stories','Bible stories read slowly, with a sleep timer.','sleep'],
+    ['Voice, length and music','Choose a voice, a length and background sound.','player'],
+    ['Offline downloads','Save prayers for walks and flights.','player']]],
+  ['Bible', [
+    ['Bible reader','KJV and WEB, chapter by chapter.','bible'],
+    ['Highlights, notes and sharing','Tap a verse to highlight, save or share.','bible']]],
+  ['Progress and journal', [
+    ['Stats','Streak, minutes prayed, people you prayed for.','me'],
+    ['Prayer calendar','See every day you showed up this month.','me'],
+    ['Gratitude journal','Look back on everything you\'ve thanked God for.','journal'],
+    ['Apple Health sync','Counts prayer as mindful minutes.','settings']]],
+  ['Reminders and widgets', [
+    ['Morning and evening reminders','Gentle nudges at your chosen times.','notif'],
+    ['Home screen widget','Today\'s verse and your streak at a glance.','widget']]],
+  ['Account and trust', [
+    ['Settings','Reminders, Bible version, voice, subscription.','settings'],
+    ['Restore purchases','Required by Apple.','settings'],
+    ['Delete account','Required by Apple, inside the app.','settings']]],
+  ['Ideas for later', [
+    ['Ask SayHallelujah','An AI helper that answers Bible questions with verses.',''],
+    ['Prayer circles','Private groups for family, friends or a small group.',''],
+    ['Family plan','One subscription for up to 6 people.',''],
+    ['Church pages','Churches share sermons and prayer needs.',''],
+    ['Apple Watch and CarPlay','A morning prayer on the go.',''],
+    ['Spanish and more languages','Reach more believers worldwide.','']]]
+];
+$('#groups').innerHTML = FEATURES.map(([g, list]) => `<section class="grp"><h2>${g.toUpperCase()}</h2>${
+  list.map(([t,d,go]) => `<button class="feat${go?'':' later'}" data-feat="${go}"><div><b>${t}</b><span>${d}</span></div><span class="go">${go?'Show':'Later'}</span></button>`).join('')
+}</section>`).join('');
+
+/* ---------- screens ---------- */
+const tabbar = () => `<nav class="tabbar">${[['today','Today','sun'],['pray','Pray','hands'],['library','Library','lib'],['bible','Bible','book'],['me','Me','me']]
+  .map(([k,l,i]) => `<button data-tab="${k}" class="${S.tab===k?'on':''}" aria-label="${l}">${ic(i)}${l}</button>`).join('')}</nav>`;
+const week = () => `<div class="week">${['M','T','W','T','F','S','S'].map((d,n)=>`<span class="${n<4?'d':n===4?(S.done?'d':'t'):''}">${d}</span>`).join('')}</div>`;
+const dots = n => `<div class="steps-dots">${[0,1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+const backBtn = (to, light) => `<button class="back" data-go="${to}" aria-label="Back" style="${light?'':'background:#fff;border:1px solid var(--line)'}">${ic('back')}</button>`;
+
+const V = {
+welcome: () => ({light:true, html:`<div class="scr flush ph m-meadow" style="height:100%"><div class="hero-on">
+  <span class="spark" style="font-size:26px;color:var(--sage-soft)"></span>
+  <h1>Say<br>Hallelujah.<br><em>Every day.</em></h1>
+  <p style="font-size:17px;max-width:300px">Five minutes with God to start your day. Read, pray and give thanks.</p>
+  <button class="btn white" data-go="ob:0">Get started</button>
+  <button class="link" style="color:#fff" data-go="today">I already have an account</button></div></div>`}),
+
+ob: () => {
+  const st = S.obStep;
+  const Q = [
+    ['What are you bringing to God right now?','Pick as many as you like. We\'ll shape your prayers around them.',
+      `<div class="chips">${['Anxiety','Family','Health','Money','Grief','Work','Relationships','Thankfulness','Purpose','Sleep'].map(t=>`<button class="chip ${S.topics.has(t)?'on':''}" data-topic="${t}">${t}</button>`).join('')}</div>`],
+    ['How much time do you have each morning?','You can change this anytime.',
+      `<div class="stack">${[[3,'A quick verse and prayer'],[5,'Verse, prayer and thanks'],[10,'A longer, deeper time']].map(([m,d])=>`<button class="opt ${S.minutes===m?'on':''}" data-min="${m}"><span>${m} minutes<small>${d}</small></span><span class="radio"></span></button>`).join('')}</div>`],
+    ['When should we remind you?','A gentle nudge, once a day. No spam.',
+      `<div class="stack">${['6:00 AM','7:00 AM','8:00 AM','9:00 PM'].map(t=>`<button class="opt ${S.remind===t?'on':''}" data-remind="${t}"><span>${t}<small>${t.includes('PM')?'Evening reflection':'Morning prayer'}</small></span><span class="radio"></span></button>`).join('')}</div>`],
+    ['Which Bible do you like to read?','Both are trusted, free English translations.',
+      `<div class="stack">${[['KJV','King James Version','Classic, poetic language'],['WEB','World English Bible','Modern, easy to read']].map(([k,n,d])=>`<button class="opt ${S.version===k?'on':''}" data-ver="${k}"><span>${n}<small>${d}</small></span><span class="radio"></span></button>`).join('')}</div>`]
+  ][st];
+  return {html:`<div class="scr" style="display:flex;flex-direction:column">
+    <div class="between" style="margin-bottom:18px">${backBtn(st?'ob:'+(st-1):'welcome')}<span class="t-mut">${st+1} of 4</span></div>
+    ${dots(st)}
+    <h2 class="t-title" style="font-size:32px">${Q[0]}</h2><p class="t-mut" style="margin:10px 0 20px">${Q[1]}</p>
+    ${Q[2]}
+    <div style="margin-top:auto;padding-top:20px"><button class="btn ink" data-go="${st<3?'ob:'+(st+1):'ready'}">Continue</button></div></div>`};
+},
+
+ready: () => ({html:`<div class="scr" style="display:flex;flex-direction:column;gap:16px">
+  <span class="spark" style="font-size:34px;color:var(--sage);margin-top:20px"></span>
+  <h2 class="t-title">Your plan is ready</h2>
+  <p class="t-mut" style="font-size:16px">Every morning at ${S.remind}, ${S.minutes} minutes with God.</p>
+  <div class="card stack">
+    <div class="row"><span class="ic">${ic('book')}</span><div><b style="font-weight:500">A verse for ${esc([...S.topics].slice(0,2).join(' and ').toLowerCase()||'your day')}</b><div class="t-mut">${S.version==='KJV'?'King James Version':'World English Bible'}</div></div></div>
+    <div class="row"><span class="ic">${ic('sun')}</span><div><b style="font-weight:500">A ${S.minutes}-minute guided prayer</b><div class="t-mut">Read in a calm voice</div></div></div>
+    <div class="row"><span class="ic">${ic('heart')}</span><div><b style="font-weight:500">One thing you're thankful for</b><div class="t-mut">Your gratitude journal grows daily</div></div></div>
+  </div>
+  <div style="margin-top:auto"><button class="btn ink" data-go="paywall">See my plan</button></div></div>`}),
+
+paywall: () => ({html:`<div class="scr">
+  <div class="between">${backBtn('ready')}<button class="link" data-go="today" style="padding:0">Not now</button></div>
+  <h2 class="t-title" style="margin:18px 0 6px">Try everything free for 7 days</h2>
+  <p class="t-mut" style="margin-bottom:16px">Every prayer, sleep story and plan. No charge today.</p>
+  <div class="timeline">
+    <div><span class="d">${ic('check')}</span><span><b>Today</b><span>Full access starts. Pray, listen and rest.</span></span></div>
+    <div><span class="d">${ic('bell')}</span><span><b>Day 5</b><span>We send you a reminder before you pay.</span></span></div>
+    <div><span class="d"><span class="spark" style="font-size:12px"></span></span><span><b>Day 7</b><span>Your plan starts. Cancel anytime before.</span></span></div>
+  </div>
+  <div class="stack" style="margin:8px 0 16px">
+    <button class="opt plan ${S.plan==='year'?'on':''}" data-plan="year"><span class="tag">SAVE 58%</span><span>Yearly · $49.99<small>Just $4.17 a month</small></span><span class="radio"></span></button>
+    <button class="opt plan ${S.plan==='month'?'on':''}" data-plan="month"><span>Monthly · $9.99<small>Billed every month</small></span><span class="radio"></span></button>
+  </div>
+  <button class="btn ink" data-act="trial">Start my free week</button>
+  <p class="t-mut" style="text-align:center;font-size:12px;margin-top:10px">Cancel in Settings in two taps. <button class="link" style="font-size:12px;padding:0" data-act="restore">Restore purchases</button></p></div>`}),
+
+today: () => ({tabs:true, html:`<div class="scr">
+  <div class="between"><h1 class="t-title">Good morning</h1><button class="pill-s" data-go="me" style="border:0"><span class="spark"></span>${S.streak} days</button></div>
+  <div style="margin:16px 0">${week()}</div>
+  <div class="stack">
+    <button class="verse-card ph m-ocean" data-go="share"><span class="t-lb">VERSE OF THE DAY</span><p>${S.version==='KJV'?'This is the day which the Lord hath made; we will rejoice and be glad in it.':'This is the day that Yahweh has made. We will rejoice and be glad in it!'}</p><small>Psalm 118:24 · ${S.version}</small></button>
+    <div class="card aud"><button class="ph m-rose" data-go="player" aria-label="Open player" style="border:0"></button><div style="flex:1"><b>Morning prayer for peace</b><span class="t-mut">${S.len} min · guided by ${S.voice}</span><div class="progress" style="margin-top:8px"><i style="width:${S.prog}%"></i></div></div><button class="playb" data-go="player" aria-label="Play">${PLAY}</button></div>
+    <button class="card" data-go="write"><div class="t-lb">TODAY I'M THANKFUL FOR</div><div class="thx-say" style="${S.today?'':'color:var(--muted)'}">${S.today?esc(S.today):'Tap to write one thing…'}</div></button>
+    <button class="btn sage" data-act="halle" style="${S.done?'background:var(--ink);color:#fff':''}">${S.done?'Hallelujah! Done for today':'Say Hallelujah'}</button>
+  </div>
+  <div class="sec-h"><h3>Keep growing</h3></div>
+  <div class="stack">
+    <button class="banner ph m-candle" data-go="plan"><span><small>ADVENT CHALLENGE · DAY 12 OF 25</small><b>25 Days of Hallelujah</b></span><span class="pill-s" style="background:#fff;color:var(--ink)">Continue</span></button>
+    <button class="banner ph m-dusk" data-go="sleep"><span><small>TONIGHT · 3 MIN</small><b>Evening reflection</b></span><span>${ic('moon')}</span></button>
+  </div></div>`}),
+
+share: () => ({light:true, html:`<div class="scr flush ph m-ocean" style="height:100%;display:flex;flex-direction:column;padding:62px 22px 36px;color:#fff">
+  <div class="between">${backBtn('today',1)}<span class="t-lb" style="color:#fff">SHARE VERSE</span><span style="width:40px"></span></div>
+  <div style="margin:auto 0;display:grid;gap:16px;text-shadow:0 2px 16px rgba(40,20,10,.35)"><span class="spark" style="font-size:22px"></span>
+  <p style="font:300 34px/1.18 var(--serif)">This is the day which the Lord hath made; we will rejoice and be glad in it.</p><small style="font-size:14px">Psalm 118:24 · ${S.version} · SayHallelujah</small></div>
+  <div class="row" style="justify-content:center;gap:10px;margin-bottom:14px">${['m-ocean','m-meadow','m-dusk','m-pines'].map(m=>`<span class="sw ph ${m}"></span>`).join('')}</div>
+  <button class="btn white" data-act="shared">${ic('share')} Share to Instagram Story</button></div>`}),
+
+player: () => ({light:true, html:`<div class="scr flush ph m-meadow" style="height:100%"><div class="player">
+  <div class="between">${backBtn('today',1)}<button class="back" data-act="dl" aria-label="Download">${ic('dl')}</button></div>
+  <div style="margin-top:auto"><div class="t-lb" style="color:#fff;opacity:.85">GUIDED PRAYER · ${S.len} MIN</div><h2 style="margin:8px 0 4px">Morning prayer for peace</h2><p style="opacity:.85;font-size:15px">For ${esc([...S.topics][0]||'your day').toLowerCase()} · read by ${S.voice}</p></div>
+  <div style="margin-top:22px" class="scrub"><i style="width:${S.prog}%"></i></div>
+  <div class="between" style="font-size:12px;opacity:.85;margin-top:6px"><span>${Math.round(S.len*S.prog/100)}:${String(Math.round(S.len*60*S.prog/100)%60).padStart(2,'0')}</span><span>${S.len}:00</span></div>
+  <div class="ctrl"><button data-act="seek:-15" aria-label="Back 15 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg></button>
+    <button class="main" data-act="play" aria-label="${S.playing?'Pause':'Play'}">${S.playing?PAUSE:PLAY}</button>
+    <button data-act="seek:15" aria-label="Forward 15 seconds"><svg viewBox="0 0 24 24"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/></svg></button></div>
+  <div class="stack" style="gap:10px">
+    <div><div class="t-lb" style="color:#fff;opacity:.8;margin-bottom:6px">LENGTH</div><div class="pchips">${[3,5,10].map(m=>`<button class="${S.len===m?'on':''}" data-len="${m}">${m} min</button>`).join('')}</div></div>
+    <div><div class="t-lb" style="color:#fff;opacity:.8;margin-bottom:6px">VOICE</div><div class="pchips">${['Grace','Daniel','Ruth'].map(v=>`<button class="${S.voice===v?'on':''}" data-voice="${v}">${v}</button>`).join('')}</div></div>
+    <div><div class="t-lb" style="color:#fff;opacity:.8;margin-bottom:6px">BACKGROUND</div><div class="pchips">${['Piano','Rain','Choir','None'].map(v=>`<button class="${S.sound===v?'on':''}" data-sound="${v}">${v}</button>`).join('')}</div></div>
+  </div></div></div>`}),
+
+write: () => ({html:`<div class="scr" style="display:flex;flex-direction:column;gap:14px">
+  <div class="between">${backBtn('today')}<span class="t-lb">GRATITUDE</span><span style="width:40px"></span></div>
+  <h2 class="t-title" style="font-size:32px">What are you thankful for today?</h2>
+  <textarea id="thx" rows="4" placeholder="Big or small, it all counts…" aria-label="What you're thankful for">${esc(S.today)}</textarea>
+  <div class="t-lb">NEED AN IDEA?</div>
+  <div class="chips">${['A person who helped me','Something I saw today','A prayer God answered','My health','A small joy'].map(p=>`<button class="chip" data-prompt="${p}">${p}</button>`).join('')}</div>
+  <div style="margin-top:auto"><button class="btn ink" data-act="savethx">Save</button></div></div>`}),
+
+pray: () => {
+  const cats = ['All','Healing','Family','Work','Thanks'];
+  const list = S.wall.filter(w => !S.hidden.has(w.id) && (S.filter==='All' || w.c===S.filter));
+  return {tabs:true, html:`<div class="scr">
+  <div class="between"><h1 class="t-title">Pray</h1><button class="back" style="background:var(--ink);color:#fff" data-go="post" aria-label="Post a prayer request">${ic('plus')}</button></div>
+  <div class="seg" style="margin:16px 0 12px"><button class="${S.prayMode==='wall'?'on':''}" data-mode="wall">Prayer Wall</button><button class="${S.prayMode==='mine'?'on':''}" data-mode="mine">My prayers</button></div>
+  ${S.prayMode==='wall' ? `
+  <div class="chips" style="margin-bottom:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none">${cats.map(c=>`<button class="chip ${S.filter===c?'on':''}" data-filter="${c}">${c}</button>`).join('')}</div>
+  <div class="stack">${list.map(w=>`<div class="card post">
+    <div class="between"><div class="who"><span class="av" style="background:${w.av}">${w.n==='Anonymous'?'?':esc(w.n[0])}</span><div><b>${esc(w.n)}</b><small>${esc(w.c)} · ${w.t} ago</small></div></div><button class="more" data-report="${w.id}" aria-label="More options">•••</button></div>
+    <p>${esc(w.x)}</p>
+    <div><button class="prayed ${S.prayed.has(w.id)?'on':''}" data-prayed="${w.id}">${S.prayed.has(w.id)?ic('check'):'<span class="spark" style="font-size:11px"></span>'} ${S.prayed.has(w.id)?'You prayed':'I prayed'} · ${w.p + (S.prayed.has(w.id)?1:0)}</button></div></div>`).join('') || '<p class="t-mut">No requests in this topic yet.</p>'}</div>`
+  : `<p class="t-mut" style="margin-bottom:12px">Only you can see this list.</p>
+  <div class="stack">${S.mine.filter(m=>!m.a).map((m,i)=>`<div class="card between"><span style="font-size:15px">${esc(m.x)}</span><button class="prayed" data-answer="${S.mine.indexOf(m)}">Answered</button></div>`).join('')}
+  <button class="card row" data-act="addmine" style="color:var(--muted)">${ic('plus')} Add a prayer</button></div>
+  <div class="sec-h"><h3>Answered prayers</h3></div>
+  <div class="stack">${S.mine.filter(m=>m.a).map(m=>`<div class="card ans row"><span class="spark" style="color:var(--sage-text)"></span><span style="font-size:15px">${esc(m.x)}</span></div>`).join('')}</div>`}
+  </div>`};
+},
+
+post: () => ({html:`<div class="scr" style="display:flex;flex-direction:column;gap:14px">
+  <div class="between">${backBtn('pray')}<span class="t-lb">NEW REQUEST</span><span style="width:40px"></span></div>
+  <h2 class="t-title" style="font-size:30px">What can we pray for?</h2>
+  <textarea id="req" rows="5" placeholder="Share as much or as little as you like…" aria-label="Prayer request"></textarea>
+  <div class="t-lb">TOPIC</div>
+  <div class="chips">${['Healing','Family','Work','Thanks','Other'].map((c,i)=>`<button class="chip ${i===0?'on':''}" data-pcat="${c}">${c}</button>`).join('')}</div>
+  <div class="between card"><span><b style="font-weight:500">Post anonymously</b><div class="t-mut">Your name stays hidden</div></span><button class="toggle" id="anon" aria-label="Post anonymously"></button></div>
+  <p class="t-mut" style="font-size:12px">Be kind. Posts that share private details about others are removed.</p>
+  <div style="margin-top:auto"><button class="btn ink" data-act="postreq">Post to the Prayer Wall</button></div></div>`}),
+
+library: () => ({tabs:true, html:`<div class="scr">
+  <h1 class="t-title">Library</h1>
+  <div class="row card" style="margin:14px 0;padding:10px 14px;color:var(--muted)">${ic('search')}<span>Search prayers, stories, plans</span></div>
+  <button class="banner ph m-candle" data-go="plan" style="min-height:120px;align-items:flex-end"><span><small>SEASONAL CHALLENGE</small><b style="font:300 26px/1.1 var(--serif)">25 Days of Hallelujah</b><small>Advent · Day 12 of 25</small></span></button>
+  <div class="sec-h"><h3>Pray about…</h3></div>
+  <div class="grid2">${[['Peace','m-lake'],['Healing','m-grass'],['Family','m-window'],['Work','m-bible'],['Grief','m-dusk'],['Thankfulness','m-meadow']].map(([t,m])=>`<button class="cat ph ${m}" data-go="player"><span>${t}</span></button>`).join('')}</div>
+  <div class="sec-h"><h3>Sleep</h3><button data-go="sleep">See all</button></div>
+  <div class="hscroll">${[['Jesus calms the storm','m-night','18 min'],['The lost sheep','m-candle','22 min'],['Psalm 23 at night','m-dusk','12 min']].map(([t,m,d])=>`<button class="tile ph ${m}" data-go="sleep"><span class="lock">PREMIUM</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="sec-h"><h3>Plans</h3></div>
+  <div class="hscroll">${[['21 days of gratitude','m-meadow','21 days'],['Psalms for anxious hearts','m-lake','7 days'],['Morning praise','m-ocean','10 days']].map(([t,m,d])=>`<button class="tile ph ${m}" data-go="plan"><b>${t}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="sec-h"><h3>Worship music</h3></div>
+  <div class="stack">${['Hymns on piano','Quiet choir','Rain and strings'].map((t,i)=>`<div class="card aud"><span class="ph ${['m-pines','m-rose','m-lake'][i]}"></span><div><b>${t}</b><span class="t-mut">Instrumental · 45 min</span></div><button class="playb" data-go="player" aria-label="Play ${t}">${PLAY}</button></div>`).join('')}</div></div>`}),
+
+sleep: () => ({light:true, html:`<div class="scr flush ph m-night" style="height:100%;color:#fff"><div style="padding:62px 18px 24px">
+  <div class="between">${backBtn('library',1)}<span class="t-lb" style="color:#fff">SLEEP</span><span style="width:40px"></span></div>
+  <h2 class="t-title" style="margin:20px 0 6px">Rest in His peace</h2><p style="opacity:.8;font-size:15px">Bible stories read slowly, to help you drift off.</p>
+  <div class="stack" style="margin-top:18px">${[['Jesus calms the storm','Mark 4 · 18 min','m-dusk'],['The lost sheep','Luke 15 · 22 min','m-candle'],['Psalm 23 at night','Psalm 23 · 12 min','m-lake'],['Evening reflection','Look back on your day · 3 min','m-pines']].map(([t,d,m])=>`<button class="row" data-go="player" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px;color:#fff;text-align:left"><span class="ph ${m}" style="width:64px;height:64px;border-radius:14px;flex:none"></span><span><b style="font-weight:500;display:block">${t}</b><small style="opacity:.8">${d}</small></span></button>`).join('')}</div>
+  <div class="card between" style="margin-top:18px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff"><span>Sleep timer</span><div class="pchips">${['15m','30m','60m'].map((t,i)=>`<button class="${i===1?'on':''}">${t}</button>`).join('')}</div></div>
+  </div></div>`}),
+
+plan: () => ({light:true, html:`<div class="scr flush" style="height:100%"><div class="ph m-candle" style="height:300px;padding:62px 18px 20px;color:#fff;display:flex;flex-direction:column">
+  <div>${backBtn('today',1)}</div><div style="margin-top:auto"><div class="t-lb" style="color:#fff">ADVENT CHALLENGE</div><h2 class="t-title" style="margin-top:6px">25 Days of Hallelujah</h2></div></div>
+  <div style="padding:18px">
+    <div class="between" style="margin-bottom:8px"><span class="t-mut">12 of 25 days</span><span class="t-mut">48%</span></div><div class="progress"><i style="width:48%"></i></div>
+    <div class="stack" style="margin-top:16px">${[[11,'The angel visits Mary','Luke 1:26-38',1],[12,'Mary\'s song of praise','Luke 1:46-55',0],[13,'Joseph\'s dream','Matthew 1:18-25',0],[14,'A voice in the wilderness','Isaiah 40:1-5',0]].map(([d,t,r,done])=>`<button class="card row" data-go="player"><span class="ic" style="${done?'background:var(--ink);color:#fff':d===12?'background:var(--sage)':''}">${done?ic('check'):`<b style="font:500 14px var(--sans)">${d}</b>`}</span><span><b style="font-weight:500;display:block">Day ${d}: ${t}</b><span class="t-mut">${r} · 6 min</span></span></button>`).join('')}</div>
+  </div></div>`}),
+
+bible: () => {
+  const v = S.version==='KJV' ? [
+    'The LORD is my shepherd; I shall not want.','He maketh me to lie down in green pastures: he leadeth me beside the still waters.',
+    'He restoreth my soul: he leadeth me in the paths of righteousness for his name\'s sake.','Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.',
+    'Thou preparest a table before me in the presence of mine enemies: thou anointest my head with oil; my cup runneth over.','Surely goodness and mercy shall follow me all the days of my life: and I will dwell in the house of the LORD for ever.']
+  : ['Yahweh is my shepherd: I shall lack nothing.','He makes me lie down in green pastures. He leads me beside still waters.','He restores my soul. He guides me in the paths of righteousness for his name\'s sake.',
+    'Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me. Your rod and your staff, they comfort me.','You prepare a table before me in the presence of my enemies. You anoint my head with oil. My cup runs over.','Surely goodness and loving kindness shall follow me all the days of my life, and I will dwell in Yahweh\'s house forever.'];
+  return {tabs:true, html:`<div class="scr">
+  <div class="between"><h1 class="t-title">Psalm 23</h1><div class="seg" style="width:120px"><button class="${S.version==='KJV'?'on':''}" data-ver2="KJV">KJV</button><button class="${S.version==='WEB'?'on':''}" data-ver2="WEB">WEB</button></div></div>
+  <p class="t-mut" style="margin:6px 0 18px">Tap a verse to highlight, note or share it.</p>
+  <div class="bible"><p>${v.map((t,i)=>`<button class="bv ${S.hl[i+1]||''} ${S.sel===i+1?'sel':''}" data-verse="${i+1}"><sup>${i+1}</sup>${t}</button> `).join('')}</p></div>
+  <div class="between" style="margin-top:22px"><button class="chip">‹ Psalm 22</button><button class="chip">Psalm 24 ›</button></div></div>`};
+},
+
+me: () => {
+  const days = Array.from({length:31},(_,i)=>i+1);
+  return {tabs:true, html:`<div class="scr">
+  <div class="between"><h1 class="t-title">Me</h1><button class="back" style="background:#fff;border:1px solid var(--line)" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button></div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="stat"><b>${S.streak}</b><span>Day streak</span></div><div class="stat"><b>21</b><span>Longest streak</span></div>
+    <div class="stat"><b>${S.minutes_total}</b><span>Minutes prayed</span></div><div class="stat"><b>${S.prayedFor + S.prayed.size}</b><span>People you prayed for</span></div>
+  </div>
+  <div class="card between" style="margin-top:10px;background:var(--peach);border-color:var(--peach)"><span><b style="font-weight:500">${S.grace} grace days left</b><div class="t-mut">Miss a day and we'll keep your streak safe.</div></span><span class="spark" style="font-size:22px;color:var(--sage-text)"></span></div>
+  <div class="sec-h"><h3>December</h3><span class="t-mut">● prayed ● grace day</span></div>
+  <div class="cal">${['M','T','W','T','F','S','S'].map(d=>`<span class="t-lb" style="text-align:center">${d}</span>`).join('')}${days.map(d=>`<i class="${d===12?(S.done?'d':'t'):d<12?(d===6?'g':d===2?'':'d'):''}">${d}</i>`).join('')}</div>
+  <div class="sec-h"><h3>Gratitude journal</h3><button data-go="journal">See all</button></div>
+  <div class="stack">${(S.today?[['Today',S.today]]:[]).concat(S.gratitude).slice(0,3).map(([d,t])=>`<div class="card"><div class="t-lb">${esc(d).toUpperCase()}</div><div class="thx-say">${esc(t)}</div></div>`).join('')}</div>
+  <div class="sec-h"><h3>More</h3></div>
+  <div class="stack"><button class="card row" data-go="widget"><span class="ic">${ic('sun')}</span>Home screen widget</button><button class="card row" data-go="notif"><span class="ic">${ic('bell')}</span>Reminders preview</button></div></div>`};
+},
+
+journal: () => ({html:`<div class="scr">
+  <div class="between">${backBtn('me')}<span class="t-lb">GRATITUDE JOURNAL</span><span style="width:40px"></span></div>
+  <h2 class="t-title" style="margin:16px 0 4px">${S.gratitude.length + (S.today?1:0) + 40} things you've thanked God for</h2><p class="t-mut" style="margin-bottom:14px">Since October 3</p>
+  <div class="stack">${(S.today?[['Today',S.today]]:[]).concat(S.gratitude,[['Mon','Rain after a hot week'],['Sun','Worship at church with friends'],['Sat','Pancakes with the kids']]).map(([d,t])=>`<div class="card"><div class="t-lb">${esc(d).toUpperCase()}</div><div class="thx-say">${esc(t)}</div></div>`).join('')}</div></div>`}),
+
+settings: () => ({html:`<div class="scr">
+  <div class="between">${backBtn('me')}<span class="t-lb">SETTINGS</span><span style="width:40px"></span></div>
+  <div class="sec-h"><h3>Reminders</h3></div>
+  ${[['morning','Morning prayer · '+S.remind],['evening','Evening reflection · 9:00 PM'],['wall','When someone prays for you'],['health','Apple Health mindful minutes']].map(([k,l])=>`<div class="set"><span>${l}</span><button class="toggle ${S.notif[k]?'on':''}" data-toggle="${k}" aria-label="${l}"></button></div>`).join('')}
+  <div class="sec-h"><h3>Prayer</h3></div>
+  <button class="set" data-act="cyclever"><span>Bible version</span><span>${S.version}</span></button>
+  <button class="set" data-go="player"><span>Prayer voice</span><span>${S.voice}</span></button>
+  <button class="set" data-go="ob:1"><span>Daily goal</span><span>${S.minutes} min</span></button>
+  <button class="set" data-go="ob:0"><span>My topics</span><span>${S.topics.size} chosen</span></button>
+  <div class="sec-h"><h3>Account</h3></div>
+  <button class="set" data-go="paywall"><span>Subscription</span><span>Premium · trial</span></button>
+  <button class="set" data-act="restore"><span>Restore purchases</span><span></span></button>
+  <button class="set" data-act="toast:Opens sayhallelujah.app/privacy"><span>Privacy policy</span><span></span></button>
+  <button class="set" data-act="toast:Opens sayhallelujah.app/support"><span>Help and support</span><span></span></button>
+  <button class="set danger" data-sheet="delete"><span>Delete my account</span><span></span></button></div>`}),
+
+widget: () => ({light:true, html:`<div class="scr flush ph m-lake" style="height:100%"><div class="home">
+  <div class="between"><span></span><button class="back" data-go="me" aria-label="Close">${ic('close')}</button></div>
+  <div class="wid lg ph m-ocean"><div class="between"><span class="t-lb" style="color:#fff">SAYHALLELUJAH</span><span class="pill-s" style="background:rgba(255,255,255,.85)"><span class="spark"></span>${S.streak}</span></div><p>This is the day which the Lord hath made; we will rejoice and be glad in it.</p><small style="font-size:12px">Psalm 118:24</small></div>
+  <div class="grid2"><div class="wid ph m-dusk" style="min-height:150px;display:flex;flex-direction:column;justify-content:space-between"><span class="spark" style="color:#fff"></span><span><b style="font:300 40px/1 var(--serif)">${S.streak}</b><br><small>day streak</small></span></div>
+  <div class="apps" style="align-content:start">${'<i></i>'.repeat(3)}<i class="me"><span class="spark"></span></i></div></div>
+  <div class="apps">${'<i></i>'.repeat(8)}</div>
+  <p style="text-align:center;font-size:13px;opacity:.9;margin-top:auto">Home screen widgets: verse of the day and your streak</p></div></div>`}),
+
+notif: () => ({light:true, html:`<div class="scr flush ph m-meadow" style="height:100%"><div class="home">
+  <div class="between"><span></span><button class="back" data-go="me" aria-label="Close">${ic('close')}</button></div>
+  <div class="lockclock"><small style="font-size:16px">Saturday, December 12</small><b>7:00</b></div>
+  <div style="margin-top:auto;display:grid;gap:10px">
+  <div class="notif"><span class="ai"><span class="spark"></span></span><div><div class="between"><b>SayHallelujah</b><small class="t-mut">now</small></div><p>Good morning. Your 5 minutes with God are ready. Today's verse: Psalm 118:24.</p></div></div>
+  <div class="notif"><span class="ai"><span class="spark"></span></span><div><div class="between"><b>SayHallelujah</b><small class="t-mut">9:41 PM</small></div><p>3 people prayed for your request today.</p></div></div>
+  <div class="notif"><span class="ai"><span class="spark"></span></span><div><div class="between"><b>SayHallelujah</b><small class="t-mut">Day 5</small></div><p>Your free trial ends in 2 days. Nothing to do if you'd like to keep going.</p></div></div>
+  </div></div></div>`})
+};
+
+/* ---------- sheets ---------- */
+const SHEETS = {
+  report: id => `<div class="t-h" style="margin-bottom:12px">This request</div><div class="stack">
+    <button class="btn line" data-act="hide:${id}">Report as inappropriate</button><button class="btn line" data-act="hide:${id}">Block this person</button><button class="link" data-act="close">Cancel</button></div>`,
+  verse: n => `<div class="t-h" style="margin-bottom:12px">Psalm 23:${n}</div>
+    <div class="row" style="gap:12px;margin-bottom:16px">${[['hl-y','#FBE7A8'],['hl-g','#DCE3C2'],['hl-p','#F6D3C8'],['','#fff']].map(([c,bg])=>`<button class="sw" style="background:${bg}" data-hl="${c}" aria-label="${c?'Highlight':'Remove highlight'}"></button>`).join('')}</div>
+    <div class="stack"><button class="btn line" data-act="toast:Note saved">${ic('pen','')} Add a note</button><button class="btn line" data-act="toast:Bookmarked">Bookmark</button><button class="btn ink" data-go="share">Share as a card</button></div>`,
+  delete: () => `<div class="t-h" style="margin-bottom:8px">Delete your account?</div><p class="t-mut" style="margin-bottom:16px">This removes your journal, prayers and streak for good. Your App Store subscription is canceled separately in Settings.</p>
+    <div class="stack"><button class="btn" style="background:#A33A2A;color:#fff" data-act="toast:Account deleted (demo only)">Delete my account</button><button class="link" data-act="close">Keep my account</button></div>`,
+  addmine: () => `<div class="t-h" style="margin-bottom:12px">Add to my prayers</div><input type="text" id="mineIn" placeholder="Who or what are you praying for?" aria-label="New prayer"><div style="margin-top:14px"><button class="btn ink" data-act="savemine">Add</button></div>`
+};
+
+/* ---------- render ---------- */
+function render() {
+  let [name, arg] = S.view.split(':');
+  if (name === 'ob') S.obStep = +arg;
+  const v = V[name]();
+  if (['today','pray','library','bible','me'].includes(name)) S.tab = name;
+  $('#sbar').className = 'sbar' + (v.light ? ' light' : '');
+  let html = v.html + (v.tabs ? tabbar() : '');
+  if (S.sheet) { const [k, a] = S.sheet; html += `<div class="sheet-bg" data-act="close"><div class="sheet" data-stop><div class="grab"></div>${SHEETS[k](a)}</div></div>`; }
+  if (S.celebrate) html += `<div class="celebrate" data-act="endcel"><div class="burst"><span class="spark"></span>${Array.from({length:12},(_,k)=>{const a=k/12*Math.PI*2,r=90+(k%3)*25;return `<i style="--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px"></i>`}).join('')}</div><div class="big">Hallelujah!</div><p style="opacity:.85;font-size:17px">You showed up for ${S.streak} days in a row.</p><button class="btn white" style="width:auto;padding:0 26px" data-act="endcel">Amen</button></div>`;
+  if (S.toast) html += `<div class="toast" role="status">${esc(S.toast)}</div>`;
+  const view = $('#view'); const old = view.querySelector('.scr'); const keep = old && old.dataset.v === S.view ? old.scrollTop : 0;
+  view.innerHTML = html;
+  const scr = view.querySelector('.scr'); if (scr) { scr.dataset.v = S.view; scr.scrollTop = keep; }
+  document.querySelectorAll('.feat').forEach(f => f.classList.toggle('on', f.dataset.feat && f.dataset.feat.split(':')[0] === name));
+}
+const go = to => { S.sheet = null; S.view = to; render(); };
+let tt; const toast = m => { S.toast = m; render(); clearTimeout(tt); tt = setTimeout(() => { S.toast = null; render(); }, 1600); };
+let timer; const tick = () => { clearInterval(timer); if (S.playing) timer = setInterval(() => { S.prog = Math.min(100, S.prog + 1); if (S.prog >= 100) S.playing = false; if (S.view === 'player' || S.view === 'today') render(); }, 400); };
+
+/* feature list clicks */
+document.getElementById('groups').addEventListener('click', e => {
+  const f = e.target.closest('.feat'); if (!f || !f.dataset.feat) return;
+  const k = f.dataset.feat; S.sheet = null; S.celebrate = false;
+  if (k === 'celebrate') { S.view = 'today'; S.celebrate = true; S.done = true; render(); }
+  else if (k === 'report') { S.view = 'pray'; S.prayMode = 'wall'; S.sheet = ['report', 1]; render(); }
+  else if (k === 'mine') { S.view = 'pray'; S.prayMode = 'mine'; render(); }
+  else if (k === 'pray') { S.view = 'pray'; S.prayMode = 'wall'; render(); }
+  else go(k);
+  if (innerWidth < 1000) document.getElementById('phone').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+/* phone clicks */
+document.getElementById('screen').addEventListener('click', e => {
+  const t = e.target.closest('[data-go],[data-act],[data-tab],[data-topic],[data-min],[data-remind],[data-ver],[data-ver2],[data-plan],[data-len],[data-voice],[data-sound],[data-prompt],[data-mode],[data-filter],[data-prayed],[data-report],[data-answer],[data-pcat],[data-verse],[data-hl],[data-toggle],[data-sheet],#anon');
+  if (!t) return;
+  if (e.target.closest('[data-stop]') && t.dataset.act === 'close' && t.classList.contains('sheet-bg')) return;
+  const d = t.dataset;
+  if (t.id === 'anon') { t.classList.toggle('on'); return; }
+  if (d.go) { if (d.go === 'pray') S.prayMode = 'wall'; return go(d.go); }
+  if (d.tab) return go(d.tab);
+  if (d.topic) { S.topics.has(d.topic) ? S.topics.delete(d.topic) : S.topics.add(d.topic); return render(); }
+  if (d.min) { S.minutes = +d.min; S.len = +d.min === 3 ? 3 : +d.min; return render(); }
+  if (d.remind) { S.remind = d.remind; return render(); }
+  if (d.ver) { S.version = d.ver; return render(); }
+  if (d.ver2) { S.version = d.ver2; return render(); }
+  if (d.plan) { S.plan = d.plan; return render(); }
+  if (d.len) { S.len = +d.len; return render(); }
+  if (d.voice) { S.voice = d.voice; return render(); }
+  if (d.sound) { S.sound = d.sound; return render(); }
+  if (d.prompt) { const ta = document.getElementById('thx'); ta.value = d.prompt + ': '; ta.focus(); return; }
+  if (d.mode) { S.prayMode = d.mode; return render(); }
+  if (d.filter) { S.filter = d.filter; return render(); }
+  if (d.prayed) { const id = +d.prayed; S.prayed.has(id) ? S.prayed.delete(id) : S.prayed.add(id); return render(); }
+  if (d.report) { S.sheet = ['report', +d.report]; return render(); }
+  if (d.answer) { S.mine[+d.answer].a = true; S.celebrate = true; return render(); }
+  if (d.pcat) { t.parentElement.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === t)); return; }
+  if (d.verse) { S.sel = +d.verse; S.sheet = ['verse', +d.verse]; return render(); }
+  if (d.hl !== undefined) { S.hl[S.sel] = d.hl; S.sheet = null; S.sel = null; return render(); }
+  if (d.toggle) { S.notif[d.toggle] = !S.notif[d.toggle]; return render(); }
+  if (d.sheet) { S.sheet = [d.sheet]; return render(); }
+  const a = d.act || ''; const [cmd, arg] = a.split(':');
+  if (cmd === 'close') { if (e.target !== t && e.target.closest('.sheet')) return; S.sheet = null; S.sel = null; return render(); }
+  if (cmd === 'trial') { S.view = 'today'; return toast('Free week started. We\'ll remind you on day 5.'); }
+  if (cmd === 'restore') return toast('No past purchases found (demo)');
+  if (cmd === 'halle') { if (!S.done) { S.done = true; S.streak++; S.celebrate = true; } return render(); }
+  if (cmd === 'endcel') { S.celebrate = false; return render(); }
+  if (cmd === 'shared') return toast('Opens the share sheet on a real phone');
+  if (cmd === 'dl') return toast('Saved for offline listening');
+  if (cmd === 'play') { S.playing = !S.playing; if (S.prog >= 100) S.prog = 0; tick(); return render(); }
+  if (cmd === 'seek') { S.prog = Math.max(0, Math.min(100, S.prog + (+arg > 0 ? 5 : -5))); return render(); }
+  if (cmd === 'savethx') { const v = document.getElementById('thx').value.trim(); if (v) S.today = v; S.view = 'today'; return toast(v ? 'Saved to your journal' : 'Nothing saved'); }
+  if (cmd === 'postreq') { const v = document.getElementById('req').value.trim(); if (!v) return toast('Write a request first');
+    const cat = (document.querySelector('[data-pcat].on') || {}).dataset?.pcat || 'Other'; const anon = document.getElementById('anon').classList.contains('on');
+    S.wall.unshift({id:Date.now(), n:anon?'Anonymous':'You', c:cat, t:'now', x:v, p:0, av:'#5B6838'}); S.view = 'pray'; S.prayMode = 'wall'; S.filter = 'All'; return toast('Posted. People will start praying.'); }
+  if (cmd === 'hide') { S.hidden.add(+arg); S.sheet = null; return toast('Thanks. Our team will review it.'); }
+  if (cmd === 'addmine') { S.sheet = ['addmine']; return render(); }
+  if (cmd === 'savemine') { const v = document.getElementById('mineIn').value.trim(); if (v) S.mine.unshift({x:v, a:false}); S.sheet = null; return render(); }
+  if (cmd === 'cyclever') { S.version = S.version === 'KJV' ? 'WEB' : 'KJV'; return render(); }
+  if (cmd === 'toast') { S.sheet = null; return toast(arg); }
+});
+document.getElementById('reset').addEventListener('click', () => { clearInterval(timer); S = fresh(); render(); });
+
+/* fit phone on small screens */
+const fit = () => { const s = Math.min(1, (innerWidth - 48) / 390); document.getElementById('phone').style.setProperty('--s', s); };
+addEventListener('resize', fit); fit();
+render();
+}
+</script>
+</body>
+</html>
