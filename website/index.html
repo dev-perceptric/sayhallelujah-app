@@ -6,16 +6,17 @@
 <title>SayHallelujah homepage</title>
 <meta name="claude:search" content="Landing page for SayHallelujah, an iPhone app for daily prayer, praise and gratitude. Visitors scroll a warm, editorial page with a full-bleed hero, a scrolling word strip, a daily rhythm card grid, tabbed features, story cards and a dark download band with the app's Today screen. Soft film-like color fields stand in for photos. Laid out like Glorify's app page.">
 <style>
-@font-face{font-family:Newsreader;font-weight:300;font-style:normal;font-display:swap;src:url(fonts/Newsreader-300-normal.woff2) format("woff2")}
-@font-face{font-family:Newsreader;font-weight:300;font-style:italic;font-display:swap;src:url(fonts/Newsreader-300-italic.woff2) format("woff2")}
-@font-face{font-family:Newsreader;font-weight:400;font-style:normal;font-display:swap;src:url(fonts/Newsreader-400-normal.woff2) format("woff2")}
+@font-face{font-family:Boska;font-weight:300;font-display:swap;src:url(fonts/Boska-300-normal.woff2) format("woff2")}
+@font-face{font-family:Boska;font-weight:300;font-style:italic;font-display:swap;src:url(fonts/Boska-300-italic.woff2) format("woff2")}
+@font-face{font-family:Boska;font-weight:400;font-display:swap;src:url(fonts/Boska-400-normal.woff2) format("woff2")}
+@font-face{font-family:Boska;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/Boska-400-italic.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:400;font-display:swap;src:url(fonts/Switzer-400.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:500;font-display:swap;src:url(fonts/Switzer-500.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:600;font-display:swap;src:url(fonts/Switzer-600.woff2) format("woff2")}
 :root{
   color-scheme:light;
   --cream:#F8F3EA;--peach:#FFE6C7;--ink:#1D1A10;--muted:#5F5648;--sage:#8F9C6A;--sage-text:#5B6838;--sage-soft:#E3E7CF;--halo:#F2B544;--night:#1D1A10;--foot:#26211C;--line:#E6D9C4;
-  --serif:"Newsreader",Georgia,serif;--sans:"Switzer",-apple-system,system-ui,sans-serif;
+  --serif:"Boska",Georgia,serif;--sans:"Switzer",-apple-system,system-ui,sans-serif;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;min-width:0}
@@ -28,9 +29,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .spark{display:inline-block;width:1em;height:1em;background:currentColor;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);flex:none}
 
 /* photo stand-ins: soft film-like fields until the real photos exist */
-.ph{position:relative;overflow:hidden;border-radius:24px;background:var(--m)}
-.ph::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.55}
-.ph::after{content:attr(data-shot);position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);font:500 11px/1.3 var(--sans);color:#fff;background:rgba(29,26,16,.35);backdrop-filter:blur(8px);padding:5px 9px;border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph{position:relative;overflow:hidden;border-radius:24px;--img:none;background:var(--img) center/cover no-repeat,var(--m)}
+.m-meadow{--img:url(img/meadow.webp)}.m-ocean{--img:url(img/ocean.webp)}.m-grass{--img:url(img/grass.webp)}.m-window{--img:url(img/window.webp)}.m-pines{--img:url(img/pines.webp)}.m-rose{--img:url(img/rose.webp)}.m-dusk{--img:url(img/dusk.webp)}.m-candle{--img:url(img/candle.webp)}.m-lake{--img:url(img/lake.webp)}.m-bible{--img:url(img/bible.webp)}.m-night{--img:url(img/night.webp)}
+.ph::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.12;pointer-events:none}
+.ph::after{content:none}
 .m-meadow{--m:radial-gradient(60% 45% at 62% 28%,#FFF6DA 0,#FFE2A6 18%,rgba(255,214,150,0) 55%),linear-gradient(180deg,#F3C98B 0%,#E9B676 38%,#A9A55E 58%,#6E7F43 78%,#4D5E30 100%)}
 .m-ocean{--m:radial-gradient(40% 30% at 50% 44%,#FFF4D1 0,#FFD58E 30%,rgba(255,200,120,0) 70%),linear-gradient(180deg,#F7CFA0 0%,#F1B07E 40%,#D99A76 50%,#7E8DA0 56%,#556A80 80%,#3D4F62 100%)}
 .m-grass{--m:radial-gradient(55% 40% at 30% 20%,#FFF0C8 0,rgba(255,226,160,0) 60%),linear-gradient(170deg,#EBCB8E 0%,#C9B06E 35%,#9C9A58 60%,#6C7A44 100%)}
@@ -44,11 +46,12 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 
 /* nav */
 .nav{position:absolute;top:0;left:0;right:0;z-index:10;color:#fff}
+.links,.logo,.nav .login{text-shadow:0 1px 12px rgba(60,30,10,.45)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:24px}
 .logo{font:400 24px/1 var(--serif);display:flex;align-items:center;gap:8px}
 .logo .spark{color:var(--sage);font-size:15px}
 .links{display:flex;gap:36px;font:500 14px var(--sans)}
-.links a{opacity:.9}
+.links a{opacity:1}
 .links a.on{border-bottom:1.5px solid #fff;padding-bottom:3px}
 .right{display:flex;align-items:center;gap:20px;font:500 14px var(--sans)}
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 20px;border-radius:999px;font:500 14px var(--sans);border:0;cursor:pointer;white-space:nowrap}
@@ -59,9 +62,9 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 /* hero */
 .hero{position:relative;height:100svh;min-height:640px;max-height:960px;border-radius:0 0 40px 40px;overflow:hidden;color:#fff}
 .hero .ph{position:absolute;inset:0;border-radius:0}
-.hero .ph::after{left:auto;right:40px;bottom:auto;top:84px}
+.hero .ph::after{content:"";inset:0;background:linear-gradient(180deg,rgba(29,26,16,.38) 0%,rgba(29,26,16,.2) 45%,rgba(29,26,16,.12) 65%,rgba(29,26,16,.45) 100%);border-radius:0}
 .hero-in{position:relative;z-index:2;height:100%;max-width:1280px;margin:0 auto;padding:0 40px;display:flex;flex-direction:column;justify-content:center}
-.hero h1{font:300 clamp(72px,11vw,150px)/.88 var(--serif);letter-spacing:-.035em;text-shadow:0 2px 30px rgba(60,30,10,.18)}
+.hero h1{font:300 clamp(72px,11vw,150px)/.88 var(--serif);letter-spacing:-.01em;text-shadow:0 2px 30px rgba(60,30,10,.18)}
 .hero .l2{align-self:flex-end;text-align:right;margin-top:.35em}
 .badges{position:absolute;left:40px;bottom:40px;display:flex;gap:10px;z-index:2}
 .badge{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;border-radius:10px;background:#000;color:#fff;border:1px solid rgba(255,255,255,.35)}
@@ -89,7 +92,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 32px}
 .head{display:flex;flex-direction:column;gap:24px}
 .head .spark{color:var(--sage);font-size:56px}
-.head h2{font:300 clamp(56px,6.4vw,96px)/1 var(--serif);letter-spacing:-.025em}
+.head h2{font:300 clamp(56px,6.4vw,96px)/1 var(--serif);letter-spacing:-.01em}
 .card .ic{width:32px;height:32px;border-radius:50%;background:var(--peach);display:grid;place-items:center;margin-bottom:14px}
 .card .ic svg{width:16px;height:16px;fill:none;stroke:var(--sage-text);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card h3{font:400 24px/32px var(--sans)}
@@ -126,7 +129,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 /* dark download band */
 .join{background:var(--night);color:#fff;border-radius:40px;overflow:hidden;margin:0 0 -40px;position:relative;z-index:2}
 .join .wrap{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;padding-top:72px;padding-bottom:72px}
-.join h2{font:300 clamp(52px,6vw,84px)/1 var(--serif);letter-spacing:-.025em;margin:20px 0 32px}
+.join h2{font:300 clamp(52px,6vw,84px)/1 var(--serif);letter-spacing:-.01em;margin:20px 0 32px}
 .join .dove{color:#fff;font-size:44px}
 .stats{display:flex;gap:40px;font:400 15px/1.35 var(--sans);margin-bottom:36px}
 .stats b{display:block;font:500 15px var(--sans)}
@@ -137,7 +140,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .sbar{display:flex;justify-content:space-between;padding:14px 28px 0;font:600 12px var(--sans)}
 .app{flex:1;display:flex;flex-direction:column;gap:10px;padding:18px 15px 0;overflow:hidden}
 .atop{display:flex;justify-content:space-between;align-items:center}
-.atop h4{font:300 30px/1 var(--serif);letter-spacing:-.02em}
+.atop h4{font:300 30px/1 var(--serif);letter-spacing:-.005em}
 .chip{display:flex;align-items:center;gap:5px;background:var(--peach);padding:6px 10px;border-radius:999px;font:600 11px var(--sans)}
 .chip .spark{color:var(--sage);font-size:10px}
 .week{display:flex;justify-content:space-between}
@@ -146,7 +149,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .week .t{background:var(--sage);border-color:var(--sage)}
 .verse{border-radius:18px;padding:14px;color:#fff;min-height:118px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
 .verse::after{display:none}
-.verse::before{opacity:.35}
+.verse::before{background:linear-gradient(180deg,rgba(29,26,16,.15),rgba(29,26,16,.6));opacity:1;mix-blend-mode:normal}
 .verse>*{position:relative}
 .verse .lb{font:600 9px var(--sans);letter-spacing:.08em;opacity:.9}
 .verse p{font:400 17px/1.25 var(--serif);text-shadow:0 1px 10px rgba(40,20,10,.35)}
@@ -227,7 +230,7 @@ footer{background:var(--foot);color:#fff;padding:120px 0 40px}
 </header>
 
 <section class="hero" id="top">
-  <div class="ph m-meadow" data-shot="Photo 1 · arms raised in a golden-hour meadow"></div>
+  <div class="ph m-meadow" style="--img:url(img/hero.webp);background-position:50% 70%" role="img" aria-label="A woman raising her arms to the sky in a golden meadow at sunrise"></div>
   <div class="hero-in">
     <h1>Say<br>Hallelujah.</h1>
     <h1 class="l2"><em>Every<br>day.</em></h1>
@@ -334,7 +337,8 @@ footer{background:var(--foot);color:#fff;padding:120px 0 40px}
     ['heart','Gratitude','Write down one thing you\'re thankful for and watch your list grow.','m-window','Photo 4 · journal and coffee by a window'],
     ['sun','Hallelujah','Finish with praise and keep your streak going.','m-pines','Photo 5 · light through tall pines']
   ];
-  const card = ([i,t,d,m,s]) => `<div class="card"><div class="ic">${svg(I[i])}</div><h3>${t}</h3><p>${d}</p><div class="ph ${m}" data-shot="${s}"></div></div>`;
+  const SHOT={"Photo 6 · praying by a sunny window": "pray-window", "Photo 7 · open Bible in morning light": "bible", "Photo 1b · walking at sunrise": "walk", "Photo 8 · hands joined in prayer": "hands", "Photo 9 · friends on a hill at sunset": "hill", "Photo 3b · small group outdoors": "group", "Photo 10 · a forest path": "path", "Photo 11 · a quiet lake at dawn": "lake", "Photo 2b · waves at golden hour": "waves", "Photo 12 · a candle on a nightstand": "candle", "Photo 13b · dusk sky": "dusk", "Photo 11b · still water at night": "night-lake", "Photo 14 · headphones on a morning walk": "headphones", "Photo 15 · coffee and phone on a table": "coffee", "Photo 16 · a bench in a park": "bench", "Photo 17 · story portrait": "story-1", "Photo 18 · story portrait": "story-2", "Photo 19 · story portrait": "story-3"};const pimg=s=>SHOT[s]?` style="--img:url(img/${SHOT[s]}.webp)"`:"";
+  const card = ([i,t,d,m,s]) => `<div class="card"><div class="ic">${svg(I[i])}</div><h3>${t}</h3><p>${d}</p><div class="ph ${m}" data-shot="${s}"${pimg(s)}></div></div>`;
   document.getElementById('grid').insertAdjacentHTML('beforeend',
     cards.map(card).join('') + `<p class="say">Talk with God, wherever your morning begins.</p>`);
 
@@ -350,7 +354,7 @@ footer{background:var(--foot);color:#fff;padding:120px 0 40px}
   const show = n => {
     const [,h,p,ph] = feats[n];
     [...tabs.children].forEach((b,i) => b.setAttribute('aria-selected', i===n));
-    pane.innerHTML = `<div class="pane" role="tabpanel"><h3>${h}</h3><p>${p}</p><div class="row3">${ph.map(([m,s]) => `<div class="ph ${m}" data-shot="${s}"></div>`).join('')}</div></div>`;
+    pane.innerHTML = `<div class="pane" role="tabpanel"><h3>${h}</h3><p>${p}</p><div class="row3">${ph.map(([m,s]) => `<div class="ph ${m}" data-shot="${s}"${pimg(s)}></div>`).join('')}</div></div>`;
   };
   tabs.addEventListener('click', e => { const b = e.target.closest('.tab'); if (b) show([...tabs.children].indexOf(b)); });
   tabs.addEventListener('keydown', e => {
@@ -366,7 +370,7 @@ footer{background:var(--foot);color:#fff;padding:120px 0 40px}
     ['m-candle','Photo 19 · story portrait','"I fall asleep to the Bible stories most nights. It\'s the most peaceful part of my day."','Sample name','1 year','Sleep stories']
   ];
   const sc = document.getElementById('scroller');
-  sc.innerHTML = stories.map(([m,s,q,w,u,f]) => `<article class="story"><div class="ph ${m}" data-shot="${s}"></div><div class="q"><blockquote>${q}</blockquote><div class="who">— ${w}</div><div class="meta"><div><b>USER FOR</b>${u}</div><div><b>FAVORITE FEATURE</b>${f}</div></div></div></article>`).join('');
+  sc.innerHTML = stories.map(([m,s,q,w,u,f]) => `<article class="story"><div class="ph ${m}" data-shot="${s}"${pimg(s)}></div><div class="q"><blockquote>${q}</blockquote><div class="who">— ${w}</div><div class="meta"><div><b>USER FOR</b>${u}</div><div><b>FAVORITE FEATURE</b>${f}</div></div></div></article>`).join('');
   const step = d => { const c = sc.children[0]; sc.scrollBy({left: d * (c.offsetWidth + 24), behavior:'smooth'}); };
   document.getElementById('prev').addEventListener('click', () => step(-1));
   document.getElementById('next').addEventListener('click', () => step(1));

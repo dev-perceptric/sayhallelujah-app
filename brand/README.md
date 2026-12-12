@@ -35,7 +35,7 @@ Write the way a kind friend talks. Short sentences. Plain words. Speak to "you".
 ## Name and logo
 
 - The name is written **SayHallelujah**: one word, capital S and capital H. In running text, "Say Hallelujah" (two words) is fine for the button and the action.
-- **Wordmark:** "SayHallelujah" set in Newsreader Regular (400), `ink` on light grounds, `on-night` on dark grounds and photos.
+- **Wordmark:** "SayHallelujah" set in Boska Regular (400), `ink` on light grounds, `on-night` on dark grounds and photos.
 - **Brand mark:** the four-point **sparkle** (a star of light) in `sage`. It marks streaks, the Hallelujah moment and the app icon.
 - No final logo has been drawn yet. Until it is, use the plain wordmark and the sparkle. Do not stretch, outline, add shadows to, or recolor the wordmark outside `ink`, `on-night` and `sage`.
 - **App icon (direction):** the sparkle in `sage` on a `surface-soft` peach field, or a cream sparkle on a golden-hour photo crop.
@@ -61,22 +61,22 @@ The palette comes from a morning meadow: cream sky, peach light, soft green gras
 Rules:
 - Text on a `sage` fill is always `on-sage` (dark). White on sage fails contrast.
 - Green text under 24px uses `sage-text`, never `sage`.
-- No gradients in the UI. The only soft blends come from the photos themselves and a dark overlay on photos (`night` at 0–35%) to keep white headlines readable.
+- No gradients in the UI. The only soft blends come from the photos themselves and a dark overlay on photos (`night` at 15–40% behind big headlines, up to 70% behind small text) to keep white text readable.
 - No orange, blue, purple or neon. The palette stays warm and natural.
 
 ## Type
 
 Two families, both free for commercial use and included as font files:
 
-- **Newsreader Light (300)** for the hero, the big section titles and Bible verses. A thin, elegant serif that feels like a printed devotional.
+- **Boska Light (300)** for the hero, the big section titles and app screen titles. A sharp, high-contrast serif that feels like a printed devotional. Use Boska Regular (400) for verses and anything under 40px, or any serif text over a photo.
 - **Switzer** (300–600) for everything else, including section headings at 48px medium and the big statement line: body, buttons, labels, the app's UI.
 
 | Style | Font | Size / line | Use |
 | --- | --- | --- | --- |
-| `hero` | Newsreader 300 | 128 / 0.92 | Homepage hero only |
-| `display` | Newsreader 300 | 88 / 0.96 | Section openers |
-| `h1` | Newsreader 300 | 56 / 1.0 | Page titles, app screen titles at 32px |
-| `verse` | Newsreader 400 | 24 / 1.3 | Bible verses, quotes |
+| `hero` | Boska 300 | 128 / 0.92 | Homepage hero only |
+| `display` | Boska 300 | 88 / 0.96 | Section openers |
+| `h1` | Boska 300 | 56 / 1.0 | Page titles, app screen titles at 32px |
+| `verse` | Boska 400 | 24 / 1.3 | Bible verses, quotes |
 | `statement` | Switzer 500 | 80 / 1.32 | The big statement line with inline photo pills |
 | `h2` | Switzer 500 | 48 / 1.0 | Section headings: "Daily Prayer", "Stories" |
 | `h3` | Switzer 400 | 24 / 32 | Card titles: "Verse", "Prayer" |
@@ -90,7 +90,7 @@ Two families, both free for commercial use and included as font files:
 
 Rules:
 - Headlines are big and light. Let one headline fill the space and keep everything else small and quiet around it.
-- Use *italic* Newsreader for one phrase at most, like the hero's second line: "Say Hallelujah. *Every day.*"
+- Use *italic* Boska for one phrase at most, like the hero's second line: "Say Hallelujah. *Every day.*"
 - All caps only in `label`. Never set headlines in all caps.
 - Keep body lines under 70 characters.
 
@@ -119,7 +119,7 @@ Photos carry this brand. The look is **real, warm and dreamy**: the kind of phot
 
 > 35mm film photo, golden hour, warm backlight, soft haze and lens flare, natural candid moment, honey and peach tones, light film grain, shallow depth of field, no text
 
-Use a low-cost model (such as FLUX.1 [schnell]) for drafts. Re-run only the shots that miss.
+Models we use: FLUX.2 [dev] Turbo on fal (about $0.008 a photo) for scenes, and Seedream 4.5 (about $0.04) for the hero and anything with faces or hands. Re-run only the shots that miss. The first set of 27 photos cost under $0.50 and lives in `website/img/`.
 
 **Homepage shot list:**
 1. Hero: a woman with arms raised in a golden-hour meadow, seen from behind
@@ -150,7 +150,7 @@ Use a low-cost model (such as FLUX.1 [schnell]) for drafts. Re-run only the shot
 - **Primary:** `ink` pill, `surface` text, 48px tall, `button` type. One per view.
 - **On photos and night bands:** white pill with `ink` text.
 - **Secondary:** outline pill, 1.5px border in the current text color.
-- **The Hallelujah button** is the one place `sage` fills a button: full width in the app, 52px tall, `on-sage` text in Newsreader 24px. On tap it turns `night`, the sparkle bursts and the label reads "Hallelujah!".
+- **The Hallelujah button** is the one place `sage` fills a button: full width in the app, 52px tall, `on-sage` text in Boska 24px. On tap it turns `night`, the sparkle bursts and the label reads "Hallelujah!".
 - Button text is a verb in sentence case: "Start 7-day free trial", "Download for iPhone", "Say Hallelujah".
 
 ## Icons
@@ -169,7 +169,7 @@ Use a low-cost model (such as FLUX.1 [schnell]) for drafts. Re-run only the shot
 ## The app
 
 - **Tabs:** Today, Prayer Wall, Library, Profile. Tab bar on `surface-raised` with a `line` top border; the active tab is `ink`, others `ink-muted`.
-- **Screen titles** in Newsreader 300 at 32px, top left: "Good morning".
+- **Screen titles** in Boska 300 at 32px, top left: "Good morning".
 - **Today screen order:** greeting and streak chip, the week row, verse card, audio prayer card, gratitude note, Hallelujah button.
 - **Streak chip:** `surface-soft` pill with a `sage` sparkle and "12 days" in `label` weight.
 - **Week row:** seven 32px circles. Done days `ink` fill, today `sage` fill, future days `surface-raised` with a `line` border.
@@ -189,5 +189,4 @@ The homepage runs top to bottom as: full-bleed photo hero ("Say Hallelujah." lef
 ## Still to do
 
 - Draw the final logo and app icon.
-- Make the 13 homepage photos with the prompt recipe.
 - Collect real testimonials and ratings before adding those sections.

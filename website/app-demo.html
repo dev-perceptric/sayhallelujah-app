@@ -6,9 +6,10 @@
 <title>SayHallelujah app demo</title>
 <meta name="claude:search" content="Clickable iPhone app prototype for SayHallelujah, a daily prayer, praise and gratitude app. A feature list sits beside a phone you can tap through: onboarding quiz, paywall, Today screen with verse, audio prayer and gratitude note, Prayer Wall, answered prayers, prayer library, sleep stories, Bible reader, journal, streaks, widgets and settings. Warm cream and sage design.">
 <style>
-@font-face{font-family:Newsreader;font-weight:300;font-display:swap;src:url(fonts/Newsreader-300-normal.woff2) format("woff2")}
-@font-face{font-family:Newsreader;font-weight:300;font-style:italic;font-display:swap;src:url(fonts/Newsreader-300-italic.woff2) format("woff2")}
-@font-face{font-family:Newsreader;font-weight:400;font-display:swap;src:url(fonts/Newsreader-400-normal.woff2) format("woff2")}
+@font-face{font-family:Boska;font-weight:300;font-display:swap;src:url(fonts/Boska-300-normal.woff2) format("woff2")}
+@font-face{font-family:Boska;font-weight:300;font-style:italic;font-display:swap;src:url(fonts/Boska-300-italic.woff2) format("woff2")}
+@font-face{font-family:Boska;font-weight:400;font-display:swap;src:url(fonts/Boska-400-normal.woff2) format("woff2")}
+@font-face{font-family:Boska;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/Boska-400-italic.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:400;font-display:swap;src:url(fonts/Switzer-400.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:500;font-display:swap;src:url(fonts/Switzer-500.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:600;font-display:swap;src:url(fonts/Switzer-600.woff2) format("woff2")}
@@ -16,7 +17,7 @@
   color-scheme:light;
   --cream:#F8F3EA;--peach:#FFE6C7;--white:#fff;--line:#E6D9C4;--ink:#1D1A10;--muted:#675D4E;
   --sage:#8F9C6A;--sage-text:#5B6838;--sage-soft:#E3E7CF;--halo:#F2B544;--night:#1D1A10;
-  --serif:"Newsreader",Georgia,serif;--sans:"Switzer",-apple-system,system-ui,sans-serif;
+  --serif:"Boska",Georgia,serif;--sans:"Switzer",-apple-system,system-ui,sans-serif;
   --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box;min-width:0}
@@ -28,7 +29,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 
 /* page */
 .page{max-width:1240px;margin:0 auto;padding:40px 24px 64px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:56px;align-items:start}
-.intro h1{font:300 clamp(44px,5vw,68px)/1 var(--serif);letter-spacing:-.025em}
+.intro h1{font:300 clamp(44px,5vw,68px)/1 var(--serif);letter-spacing:-.01em}
 .intro .sub{color:var(--muted);font-size:18px;margin:14px 0 28px;max-width:560px}
 .groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 32px}
 .grp h2{font:600 12px var(--sans);letter-spacing:.08em;color:var(--sage-text);margin-bottom:10px}
@@ -54,8 +55,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .scr.flush{padding:0}
 
 /* shared app parts */
-.ph{position:relative;overflow:hidden;background:var(--m)}
-.ph::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.5;pointer-events:none}
+.ph{position:relative;overflow:hidden;isolation:isolate;--img:none;background:var(--img) center/cover no-repeat,var(--m)}
+.m-meadow{--img:url(img/meadow.webp)}.m-ocean{--img:url(img/ocean.webp)}.m-grass{--img:url(img/grass.webp)}.m-window{--img:url(img/window.webp)}.m-pines{--img:url(img/pines.webp)}.m-rose{--img:url(img/rose.webp)}.m-dusk{--img:url(img/dusk.webp)}.m-candle{--img:url(img/candle.webp)}.m-lake{--img:url(img/lake.webp)}.m-bible{--img:url(img/bible.webp)}.m-night{--img:url(img/night.webp)}
+.ph::before{content:"";position:absolute;inset:0;background:var(--grain);mix-blend-mode:multiply;opacity:.1;pointer-events:none}
+.tile::before,.cat::before{background:linear-gradient(180deg,rgba(29,26,16,0) 40%,rgba(29,26,16,.6));opacity:1;mix-blend-mode:normal}
+.banner::before{background:linear-gradient(90deg,rgba(29,26,16,.6),rgba(29,26,16,.15));opacity:1;mix-blend-mode:normal}
+.shade::before{background:linear-gradient(180deg,rgba(29,26,16,.4),rgba(29,26,16,.38) 50%,rgba(29,26,16,.55));opacity:1;mix-blend-mode:normal}
 .ph>*{position:relative}
 .m-meadow{--m:radial-gradient(60% 45% at 62% 28%,#FFF6DA 0,#FFE2A6 18%,rgba(255,214,150,0) 55%),linear-gradient(180deg,#F3C98B 0%,#E9B676 38%,#A9A55E 58%,#6E7F43 78%,#4D5E30 100%)}
 .m-ocean{--m:radial-gradient(40% 30% at 50% 40%,#FFF4D1 0,#FFD58E 30%,rgba(255,200,120,0) 70%),linear-gradient(180deg,#F7CFA0 0%,#F1B07E 40%,#D99A76 50%,#7E8DA0 56%,#556A80 80%,#3D4F62 100%)}
@@ -69,7 +74,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .m-bible{--m:radial-gradient(50% 45% at 70% 25%,#FFF8E6 0,#F7E6C5 40%,rgba(220,190,150,0) 75%),linear-gradient(170deg,#EEDCC0 0%,#D9BE98 50%,#A88762 100%)}
 .m-night{--m:radial-gradient(40% 30% at 70% 20%,#5B5470 0,rgba(60,50,80,0) 70%),linear-gradient(180deg,#1E1B2A 0%,#2C2638 60%,#3D3040 100%)}
 
-.t-title{font:300 34px/1.05 var(--serif);letter-spacing:-.02em}
+.t-title{font:300 34px/1.05 var(--serif);letter-spacing:-.005em}
 .t-h{font:500 20px/1.25 var(--sans)}
 .t-lb{font:600 11px/1.2 var(--sans);letter-spacing:.08em;color:var(--muted)}
 .t-mut{color:var(--muted);font-size:14px}
@@ -129,7 +134,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;padding:12px 14px;font:16px/1.4 var(--sans);color:var(--ink);resize:none}
 .toast{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:#fff;font:500 14px var(--sans);padding:10px 16px;border-radius:999px;z-index:70;white-space:nowrap;animation:fade .2s}
 .celebrate{position:absolute;inset:0;z-index:65;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:30px;color:#fff;background:var(--night)}
-.celebrate .big{font:300 60px/1 var(--serif);letter-spacing:-.02em}
+.celebrate .big{font:300 60px/1 var(--serif);letter-spacing:-.005em}
 .burst{position:relative;width:120px;height:120px;display:grid;place-items:center;color:var(--halo)}
 .burst .spark{font-size:70px}
 .burst i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;background:var(--sage);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:pop 1s ease-out forwards}
@@ -137,8 +142,8 @@ textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:
 
 /* specific screens */
 .hero-on{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 22px 40px;color:#fff;gap:12px}
-.hero-on::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,0) 40%,rgba(29,26,16,.55));z-index:-1}
-.hero-on h1{font:300 58px/.92 var(--serif);letter-spacing:-.03em}
+.hero-on::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,0) 30%,rgba(29,26,16,.7));z-index:-1}
+.hero-on h1{font:300 58px/.92 var(--serif);letter-spacing:-.005em}
 .steps-dots{display:flex;gap:5px;margin-bottom:18px}
 .steps-dots i{flex:1;height:4px;border-radius:4px;background:var(--line)}
 .steps-dots i.on{background:var(--ink)}
@@ -159,7 +164,7 @@ textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:
 .plan{position:relative}
 .plan .tag{position:absolute;top:-10px;right:14px;background:var(--sage);color:var(--ink);font:600 11px var(--sans);padding:3px 9px;border-radius:999px}
 .verse-card{border-radius:22px;padding:18px;color:#fff;min-height:170px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;border:0;text-align:left;width:100%}
-.verse-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,0) 20%,rgba(29,26,16,.4));z-index:0}
+.verse-card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,.15),rgba(29,26,16,.62));z-index:0}
 .verse-card>*{z-index:1}
 .verse-card p{font:400 21px/1.28 var(--serif)}
 .verse-card small{font-size:12px;opacity:.92}
@@ -174,8 +179,8 @@ textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:
 .banner b{display:block;font:500 15px var(--sans)}
 .banner small{font-size:12px;opacity:.9}
 .player{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;padding:62px 22px 36px}
-.player::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,.15),rgba(29,26,16,.6));z-index:-1}
-.player h2{font:300 36px/1.05 var(--serif);letter-spacing:-.02em}
+.player::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(29,26,16,.2),rgba(29,26,16,.5) 40%,rgba(29,26,16,.72));z-index:-1}
+.player h2{font:400 36px/1.05 var(--serif);letter-spacing:-.005em}
 .ctrl{display:flex;align-items:center;justify-content:center;gap:34px;margin:18px 0}
 .ctrl button{background:none;border:0;color:#fff;display:grid;place-items:center}
 .ctrl .main{width:76px;height:76px;border-radius:50%;background:#fff;color:var(--ink)}
@@ -218,6 +223,7 @@ textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:
 .toggle.on::after{left:21px}
 .home{position:absolute;inset:0;padding:70px 22px 30px;display:flex;flex-direction:column;gap:18px;color:#fff}
 .wid{border-radius:22px;padding:14px;color:#fff;backdrop-filter:blur(10px)}
+.wid.lg::before,.wid.ph::before{background:rgba(29,26,16,.38);opacity:1;mix-blend-mode:normal}
 .wid.lg{min-height:160px;display:flex;flex-direction:column;justify-content:space-between}
 .wid p{font:400 17px/1.3 var(--serif)}
 .apps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 14px;justify-items:center}
@@ -364,7 +370,7 @@ const dots = n => `<div class="steps-dots">${[0,1,2,3].map(i=>`<i class="${i<=n?
 const backBtn = (to, light) => `<button class="back" data-go="${to}" aria-label="Back" style="${light?'':'background:#fff;border:1px solid var(--line)'}">${ic('back')}</button>`;
 
 const V = {
-welcome: () => ({light:true, html:`<div class="scr flush ph m-meadow" style="height:100%"><div class="hero-on">
+welcome: () => ({light:true, html:`<div class="scr flush ph m-meadow" style="height:100%;--img:url(img/hero-close.webp);background-position:50% 50%"><div class="hero-on">
   <span class="spark" style="font-size:26px;color:var(--sage-soft)"></span>
   <h1>Say<br>Hallelujah.<br><em>Every day.</em></h1>
   <p style="font-size:17px;max-width:300px">Five minutes with God to start your day. Read, pray and give thanks.</p>
@@ -433,10 +439,10 @@ today: () => ({tabs:true, html:`<div class="scr">
     <button class="banner ph m-dusk" data-go="sleep"><span><small>TONIGHT · 3 MIN</small><b>Evening reflection</b></span><span>${ic('moon')}</span></button>
   </div></div>`}),
 
-share: () => ({light:true, html:`<div class="scr flush ph m-ocean" style="height:100%;display:flex;flex-direction:column;padding:62px 22px 36px;color:#fff">
+share: () => ({light:true, html:`<div class="scr flush ph m-ocean shade" style="height:100%;display:flex;flex-direction:column;padding:62px 22px 36px;color:#fff">
   <div class="between">${backBtn('today',1)}<span class="t-lb" style="color:#fff">SHARE VERSE</span><span style="width:40px"></span></div>
   <div style="margin:auto 0;display:grid;gap:16px;text-shadow:0 2px 16px rgba(40,20,10,.35)"><span class="spark" style="font-size:22px"></span>
-  <p style="font:300 34px/1.18 var(--serif)">This is the day which the Lord hath made; we will rejoice and be glad in it.</p><small style="font-size:14px">Psalm 118:24 · ${S.version} · SayHallelujah</small></div>
+  <p style="font:400 34px/1.18 var(--serif)">This is the day which the Lord hath made; we will rejoice and be glad in it.</p><small style="font-size:14px">Psalm 118:24 · ${S.version} · SayHallelujah</small></div>
   <div class="row" style="justify-content:center;gap:10px;margin-bottom:14px">${['m-ocean','m-meadow','m-dusk','m-pines'].map(m=>`<span class="sw ph ${m}"></span>`).join('')}</div>
   <button class="btn white" data-act="shared">${ic('share')} Share to Instagram Story</button></div>`}),
 
@@ -497,7 +503,7 @@ library: () => ({tabs:true, html:`<div class="scr">
   <div class="row card" style="margin:14px 0;padding:10px 14px;color:var(--muted)">${ic('search')}<span>Search prayers, stories, plans</span></div>
   <button class="banner ph m-candle" data-go="plan" style="min-height:120px;align-items:flex-end"><span><small>SEASONAL CHALLENGE</small><b style="font:300 26px/1.1 var(--serif)">25 Days of Hallelujah</b><small>Advent · Day 12 of 25</small></span></button>
   <div class="sec-h"><h3>Pray about…</h3></div>
-  <div class="grid2">${[['Peace','m-lake'],['Healing','m-grass'],['Family','m-window'],['Work','m-bible'],['Grief','m-dusk'],['Thankfulness','m-meadow']].map(([t,m])=>`<button class="cat ph ${m}" data-go="player"><span>${t}</span></button>`).join('')}</div>
+  <div class="grid2">${[['Peace','m-lake',''],['Healing','m-grass',''],['Family','m-window','hill'],['Work','m-bible','coffee'],['Grief','m-dusk',''],['Thankfulness','m-meadow','']].map(([t,m,i])=>`<button class="cat ph ${m}" ${i?`style="--img:url(img/${i}.webp)"`:''} data-go="player"><span>${t}</span></button>`).join('')}</div>
   <div class="sec-h"><h3>Sleep</h3><button data-go="sleep">See all</button></div>
   <div class="hscroll">${[['Jesus calms the storm','m-night','18 min'],['The lost sheep','m-candle','22 min'],['Psalm 23 at night','m-dusk','12 min']].map(([t,m,d])=>`<button class="tile ph ${m}" data-go="sleep"><span class="lock">PREMIUM</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>
   <div class="sec-h"><h3>Plans</h3></div>
@@ -508,11 +514,11 @@ library: () => ({tabs:true, html:`<div class="scr">
 sleep: () => ({light:true, html:`<div class="scr flush ph m-night" style="height:100%;color:#fff"><div style="padding:62px 18px 24px">
   <div class="between">${backBtn('library',1)}<span class="t-lb" style="color:#fff">SLEEP</span><span style="width:40px"></span></div>
   <h2 class="t-title" style="margin:20px 0 6px">Rest in His peace</h2><p style="opacity:.8;font-size:15px">Bible stories read slowly, to help you drift off.</p>
-  <div class="stack" style="margin-top:18px">${[['Jesus calms the storm','Mark 4 · 18 min','m-dusk'],['The lost sheep','Luke 15 · 22 min','m-candle'],['Psalm 23 at night','Psalm 23 · 12 min','m-lake'],['Evening reflection','Look back on your day · 3 min','m-pines']].map(([t,d,m])=>`<button class="row" data-go="player" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px;color:#fff;text-align:left"><span class="ph ${m}" style="width:64px;height:64px;border-radius:14px;flex:none"></span><span><b style="font-weight:500;display:block">${t}</b><small style="opacity:.8">${d}</small></span></button>`).join('')}</div>
+  <div class="stack" style="margin-top:18px">${[['Jesus calms the storm','Mark 4 · 18 min','m-dusk'],['The lost sheep','Luke 15 · 22 min','m-candle'],['Psalm 23 at night','Psalm 23 · 12 min','m-lake" style="--img:url(img/night-lake.webp)'],['Evening reflection','Look back on your day · 3 min','m-pines']].map(([t,d,m])=>`<button class="row" data-go="player" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px;color:#fff;text-align:left"><span class="ph ${m}" style="width:64px;height:64px;border-radius:14px;flex:none"></span><span><b style="font-weight:500;display:block">${t}</b><small style="opacity:.8">${d}</small></span></button>`).join('')}</div>
   <div class="card between" style="margin-top:18px;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#fff"><span>Sleep timer</span><div class="pchips">${['15m','30m','60m'].map((t,i)=>`<button class="${i===1?'on':''}">${t}</button>`).join('')}</div></div>
   </div></div>`}),
 
-plan: () => ({light:true, html:`<div class="scr flush" style="height:100%"><div class="ph m-candle" style="height:300px;padding:62px 18px 20px;color:#fff;display:flex;flex-direction:column">
+plan: () => ({light:true, html:`<div class="scr flush" style="height:100%"><div class="ph m-candle shade" style="height:300px;padding:62px 18px 20px;color:#fff;display:flex;flex-direction:column">
   <div>${backBtn('today',1)}</div><div style="margin-top:auto"><div class="t-lb" style="color:#fff">ADVENT CHALLENGE</div><h2 class="t-title" style="margin-top:6px">25 Days of Hallelujah</h2></div></div>
   <div style="padding:18px">
     <div class="between" style="margin-bottom:8px"><span class="t-mut">12 of 25 days</span><span class="t-mut">48%</span></div><div class="progress"><i style="width:48%"></i></div>
@@ -571,7 +577,7 @@ settings: () => ({html:`<div class="scr">
   <button class="set" data-act="toast:Opens sayhallelujah.app/support"><span>Help and support</span><span></span></button>
   <button class="set danger" data-sheet="delete"><span>Delete my account</span><span></span></button></div>`}),
 
-widget: () => ({light:true, html:`<div class="scr flush ph m-lake" style="height:100%"><div class="home">
+widget: () => ({light:true, html:`<div class="scr flush ph m-lake shade" style="height:100%"><div class="home">
   <div class="between"><span></span><button class="back" data-go="me" aria-label="Close">${ic('close')}</button></div>
   <div class="wid lg ph m-ocean"><div class="between"><span class="t-lb" style="color:#fff">SAYHALLELUJAH</span><span class="pill-s" style="background:rgba(255,255,255,.85)"><span class="spark"></span>${S.streak}</span></div><p>This is the day which the Lord hath made; we will rejoice and be glad in it.</p><small style="font-size:12px">Psalm 118:24</small></div>
   <div class="grid2"><div class="wid ph m-dusk" style="min-height:150px;display:flex;flex-direction:column;justify-content:space-between"><span class="spark" style="color:#fff"></span><span><b style="font:300 40px/1 var(--serif)">${S.streak}</b><br><small>day streak</small></span></div>
@@ -579,7 +585,7 @@ widget: () => ({light:true, html:`<div class="scr flush ph m-lake" style="height
   <div class="apps">${'<i></i>'.repeat(8)}</div>
   <p style="text-align:center;font-size:13px;opacity:.9;margin-top:auto">Home screen widgets: verse of the day and your streak</p></div></div>`}),
 
-notif: () => ({light:true, html:`<div class="scr flush ph m-meadow" style="height:100%"><div class="home">
+notif: () => ({light:true, html:`<div class="scr flush ph m-meadow shade" style="height:100%;--img:url(img/walk.webp)"><div class="home">
   <div class="between"><span></span><button class="back" data-go="me" aria-label="Close">${ic('close')}</button></div>
   <div class="lockclock"><small style="font-size:16px">Saturday, December 12</small><b>7:00</b></div>
   <div style="margin-top:auto;display:grid;gap:10px">
