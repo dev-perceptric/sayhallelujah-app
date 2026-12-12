@@ -23,23 +23,22 @@ export const colors = {
   hlPink: '#F6D3C8',
 } as const;
 
-/** Font family names. Loaded in the root layout from assets/fonts. */
+/** Font family names. One family, Plus Jakarta Sans, loaded in the root layout. */
 export const fonts = {
-  serifLight: 'Boska-Light',
-  serif: 'Boska-Regular',
-  sansLight: 'Switzer-Light',
-  sans: 'Switzer-Regular',
-  sansMedium: 'Switzer-Medium',
-  sansSemibold: 'Switzer-Semibold',
+  heading: 'PlusJakartaSans-Bold',
+  reading: 'PlusJakartaSans-Medium',
+  sansLight: 'PlusJakartaSans-Light',
+  sans: 'PlusJakartaSans-Regular',
+  sansMedium: 'PlusJakartaSans-Medium',
+  sansSemibold: 'PlusJakartaSans-SemiBold',
 } as const;
 
 export const fontFiles = {
-  [fonts.serifLight]: require('@/assets/fonts/Boska-Light.ttf'),
-  [fonts.serif]: require('@/assets/fonts/Boska-Regular.ttf'),
-  [fonts.sansLight]: require('@/assets/fonts/Switzer-Light.ttf'),
-  [fonts.sans]: require('@/assets/fonts/Switzer-Regular.ttf'),
-  [fonts.sansMedium]: require('@/assets/fonts/Switzer-Medium.ttf'),
-  [fonts.sansSemibold]: require('@/assets/fonts/Switzer-Semibold.ttf'),
+  [fonts.heading]: require('@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.ttf'),
+  [fonts.sansLight]: require('@expo-google-fonts/plus-jakarta-sans/300Light/PlusJakartaSans_300Light.ttf'),
+  [fonts.sans]: require('@expo-google-fonts/plus-jakarta-sans/400Regular/PlusJakartaSans_400Regular.ttf'),
+  [fonts.sansMedium]: require('@expo-google-fonts/plus-jakarta-sans/500Medium/PlusJakartaSans_500Medium.ttf'),
+  [fonts.sansSemibold]: require('@expo-google-fonts/plus-jakarta-sans/600SemiBold/PlusJakartaSans_600SemiBold.ttf'),
 };
 
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;
@@ -77,33 +76,33 @@ export const alpha = { faint: 0.55, soft: 0.8, pressed: 0.7, glass: 0.16 } as co
 
 /** Text styles. Sizes follow the iOS text style scale and grow with Dynamic Type. */
 export const type = {
-  display: { fontFamily: fonts.serifLight, fontSize: 44, lineHeight: 46 },
-  largeTitle: { fontFamily: fonts.serifLight, fontSize: 34, lineHeight: 38 },
-  title: { fontFamily: fonts.serifLight, fontSize: 28, lineHeight: 32 },
-  verse: { fontFamily: fonts.serif, fontSize: 21, lineHeight: 28 },
-  reading: { fontFamily: fonts.serif, fontSize: 20, lineHeight: 32 },
-  quote: { fontFamily: fonts.serifLight, fontSize: 19, lineHeight: 25 },
-  headline: { fontFamily: fonts.sansMedium, fontSize: 17, lineHeight: 22 },
-  title3: { fontFamily: fonts.sansMedium, fontSize: 20, lineHeight: 25 },
+  display: { fontFamily: fonts.heading, fontSize: 42, lineHeight: 46, letterSpacing: -0.8 },
+  largeTitle: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
+  title: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 32, letterSpacing: -0.4 },
+  verse: { fontFamily: fonts.reading, fontSize: 20, lineHeight: 29 },
+  reading: { fontFamily: fonts.sans, fontSize: 19, lineHeight: 31 },
+  quote: { fontFamily: fonts.sansMedium, fontSize: 18, lineHeight: 26 },
+  headline: { fontFamily: fonts.sansSemibold, fontSize: 17, lineHeight: 22 },
+  title3: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 25 },
   body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 23 },
   callout: { fontFamily: fonts.sans, fontSize: 15, lineHeight: 21 },
   sub: { fontFamily: fonts.sans, fontSize: 14, lineHeight: 19 },
   caption: { fontFamily: fonts.sans, fontSize: 12, lineHeight: 16 },
   label: { fontFamily: fonts.sansSemibold, fontSize: 11, lineHeight: 14, letterSpacing: 0.9, textTransform: 'uppercase' },
-  button: { fontFamily: fonts.sansMedium, fontSize: 16, lineHeight: 20 },
+  button: { fontFamily: fonts.sansSemibold, fontSize: 16, lineHeight: 20 },
 } satisfies Record<string, TextStyle>;
 
 export type TypeVariant = keyof typeof type;
 
-/** Shared native stack header look: cream bar, serif large title. */
+/** Shared native stack header look: cream bar, bold large title. */
 export const stackHeader = {
   headerShadowVisible: false,
   headerLargeTitleShadowVisible: false,
   headerStyle: { backgroundColor: colors.cream },
   headerLargeStyle: { backgroundColor: colors.cream },
   headerTintColor: colors.ink,
-  headerTitleStyle: { fontFamily: fonts.sansMedium, fontSize: 17, color: colors.ink },
-  headerLargeTitleStyle: { fontFamily: fonts.serifLight, fontSize: 36, color: colors.ink },
+  headerTitleStyle: { fontFamily: fonts.sansSemibold, fontSize: 17, color: colors.ink },
+  headerLargeTitleStyle: { fontFamily: fonts.heading, fontSize: 34, color: colors.ink },
   headerBackButtonDisplayMode: 'minimal' as const,
   contentStyle: { backgroundColor: colors.cream },
 };

@@ -37,10 +37,10 @@ const FIVE_PM = 17;
 const MIDNIGHT = 24;
 
 /** The photo and opening line change with the time of day. */
-const MOMENTS: readonly { until: number; photo: PhotoKey; line: string }[] = [
-  { until: NOON, photo: 'walk', line: 'Before the day gets loud, take a few minutes with God.' },
-  { until: FIVE_PM, photo: 'pines', line: 'Halfway through the day. Breathe, and come back to Him.' },
-  { until: MIDNIGHT, photo: 'dusk', line: 'The day is almost done. Hand it back to God.' },
+const MOMENTS: readonly { until: number; photo: PhotoKey; emoji: string; line: string }[] = [
+  { until: NOON, photo: 'walk', emoji: '☀️', line: 'Before the day gets loud, take a few minutes with God.' },
+  { until: FIVE_PM, photo: 'pines', emoji: '🌤️', line: 'Halfway through the day. Breathe, and come back to Him.' },
+  { until: MIDNIGHT, photo: 'dusk', emoji: '🌙', line: 'The day is almost done. Hand it back to God.' },
 ];
 
 const SOUND: Record<Background, string> = {
@@ -129,7 +129,7 @@ export default function Today() {
   };
 
   const dateLabel = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const hello = displayName ? `${greeting(now)}, ${displayName}` : greeting(now);
+  const hello = `${displayName ? `${greeting(now)}, ${displayName}` : greeting(now)} ${moment.emoji}`;
 
   return (
     <ScrollView style={styles.screen} contentInsetAdjustmentBehavior="never" contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}>
@@ -161,7 +161,7 @@ export default function Today() {
           </View>
           <Progress value={doneCount / STEP_ORDER.length} />
 
-          <Dropdown step={1} title="Read today's verse" detail={`${refLabel(verse)} · ${version}`} done={done.verse} open={open === 'verse'} onToggle={() => toggle('verse')}>
+          <Dropdown step={1} emoji="📖" title="Read today's verse" detail={`${refLabel(verse)} · ${version}`} done={done.verse} open={open === 'verse'} onToggle={() => toggle('verse')}>
             <T variant="verse">{verseLines ? passageText(verseLines) : ' '}</T>
             <View style={styles.actions}>
               <PillButton icon="share" label="Share verse" iconOnly onPress={() => router.push({ pathname: '/share', params: { book: verse.book, chapter: verse.chapter, from: verse.from, to: verse.to ?? verse.from } })} />
@@ -173,7 +173,7 @@ export default function Today() {
             </View>
           </Dropdown>
 
-          <Dropdown step={2} title={prayer.title} detail={`${prayer.minutes} min · read by ${voice}${SOUND[background]}`} done={done.prayer} open={open === 'prayer'} onToggle={() => toggle('prayer')}>
+          <Dropdown step={2} emoji="🙏" title={prayer.title} detail={`${prayer.minutes} min · read by ${voice}${SOUND[background]}`} done={done.prayer} open={open === 'prayer'} onToggle={() => toggle('prayer')}>
             {prayer.body?.[0] ? <T variant="quote" color={colors.muted}>{prayer.body[0]}</T> : null}
             <View style={styles.actions}>
               <Button label={`Start · ${prayer.minutes} min`} icon="play" onPress={() => router.push(`/player/${prayer.id}`)} style={styles.grow} />
@@ -181,7 +181,7 @@ export default function Today() {
             </View>
           </Dropdown>
 
-          <Dropdown step={3} title="Give thanks" detail={thanks ? thanks.text : 'Write down one good thing from today'} done={done.thanks} open={open === 'thanks'} onToggle={() => toggle('thanks')} last>
+          <Dropdown step={3} emoji="💛" title="Give thanks" detail={thanks ? thanks.text : 'Write down one good thing from today'} done={done.thanks} open={open === 'thanks'} onToggle={() => toggle('thanks')} last>
             <TextInput
               value={draft}
               onChangeText={setDraft}
@@ -206,7 +206,7 @@ export default function Today() {
         <Animated.View layout={dropdownLayout} style={styles.stack}>
           <DropIn order={6}>
             <Button
-              label={streak.doneToday ? 'Hallelujah! Done for today' : 'Say Hallelujah'}
+              label={streak.doneToday ? '🎉 Hallelujah! Done for today' : '🙌 Say Hallelujah'}
               variant={streak.doneToday ? 'ink' : 'sage'}
               onPress={sayHallelujah}
               accessibilityHint="Marks today as done and keeps your streak going"
@@ -214,7 +214,7 @@ export default function Today() {
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
 
-          <SectionHeader title="For later" />
+          <SectionHeader title="For later ✨" />
           <DropIn order={7}>
             <Pressable accessibilityRole="button" accessibilityLabel={`${plan.title}, open plan`} onPress={() => router.push(`/plan/${plan.id}`)}>
               <Photo name={plan.photo} scrim="left" radius={radius.lg} style={styles.plan}>
@@ -228,12 +228,12 @@ export default function Today() {
             </Pressable>
           </DropIn>
           <DropIn order={8} style={styles.tiles}>
-            <Tile photo="dusk" label="Tonight · 3 min" title="Evening reflection" icon="moon" onPress={() => router.push('/player/evening')} />
-            <Tile photo="nightLake" label="Can't sleep?" title="Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
+            <Tile photo="dusk" label="Tonight · 3 min" title="🌙 Evening reflection" icon="moon" onPress={() => router.push('/player/evening')} />
+            <Tile photo="nightLake" label="Can't sleep?" title="😴 Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
           </DropIn>
           <DropIn order={9}>
             <Pressable accessibilityRole="button" onPress={() => router.push('/pray')} style={({ pressed }) => [styles.wall, { opacity: pressed ? alpha.pressed : 1 }]}>
-              <View style={styles.wallIcon}><Icon name="hands" color={colors.sageText} /></View>
+              <View style={styles.wallIcon}><T style={styles.wallEmoji} accessible={false}>🤝</T></View>
               <View style={styles.flex}>
                 <T variant="headline">Pray for someone today</T>
                 <T variant="sub" color={colors.muted}>Requests from people all over. One tap says you prayed.</T>
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.white, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md, borderWidth: size.hairline, borderColor: colors.line },
   cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
-  input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.cream, padding: space.md, fontFamily: fonts.serifLight, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
+  input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.cream, padding: space.md, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   idea: { minHeight: size.chip - space.xs, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line },
   ideaOn: { backgroundColor: colors.ink, borderColor: colors.ink },
@@ -285,5 +285,6 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', gap: space.md },
   tile: { height: size.tileHeight, padding: space.lg, justifyContent: 'space-between' },
   wall: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
+  wallEmoji: { fontSize: size.icon, lineHeight: size.iconLarge },
   wallIcon: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
 });

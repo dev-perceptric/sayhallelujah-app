@@ -65,5 +65,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.sm,
   },
-  serif: { fontFamily: fonts.serif, fontSize: space.xxl, lineHeight: space.xxxl },
+  serif: { fontFamily: fonts.heading, fontSize: space.xl, lineHeight: space.xxl },
 });

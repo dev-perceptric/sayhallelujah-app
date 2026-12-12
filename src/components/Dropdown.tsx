@@ -33,6 +33,8 @@ export function Chevron({ open, color = colors.muted }: { open: boolean; color?:
 
 type Props = {
   step: number;
+  /** Shown in the badge until the step is done. */
+  emoji?: string;
   title: string;
   detail: string;
   done: boolean;
@@ -43,7 +45,7 @@ type Props = {
 };
 
 /** A row that opens in place to show more. Used for the steps on the Today screen. */
-export function Dropdown({ step, title, detail, done, open, onToggle, last, children }: Props) {
+export function Dropdown({ step, emoji, title, detail, done, open, onToggle, last, children }: Props) {
   const toggle = () => {
     Haptics.selectionAsync();
     onToggle();
@@ -57,8 +59,10 @@ export function Dropdown({ step, title, detail, done, open, onToggle, last, chil
         accessibilityLabel={`${title}. ${detail}${done ? '. Done' : ''}`}
         onPress={toggle}
         style={styles.head}>
-        <View style={[styles.badge, done && styles.badgeDone]}>
-          {done ? <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /> : <T variant="caption" style={styles.badgeText}>{step}</T>}
+        <View style={[styles.badge, emoji && styles.badgeEmoji, done && styles.badgeDone]}>
+          {done ? <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /> : null}
+          {!done && emoji ? <T style={styles.emoji} accessible={false}>{emoji}</T> : null}
+          {!done && !emoji ? <T variant="caption" style={styles.badgeText}>{step}</T> : null}
         </View>
         <View style={styles.flex}>
           <T variant="headline" color={done && !open ? colors.muted : colors.ink}>{title}</T>
@@ -81,6 +85,8 @@ const styles = StyleSheet.create({
   line: { borderBottomWidth: size.hairline, borderBottomColor: colors.line },
   head: { minHeight: size.touch + space.xl, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   badge: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  badgeEmoji: { width: size.touch, height: size.touch, borderWidth: 0, backgroundColor: colors.cream },
+  emoji: { fontSize: size.icon, lineHeight: size.iconLarge },
   badgeDone: { backgroundColor: colors.sage, borderColor: colors.sage },
   badgeText: { fontFamily: fonts.sansSemibold },
   body: { paddingBottom: space.lg, gap: space.md },

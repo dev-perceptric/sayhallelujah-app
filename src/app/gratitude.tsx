@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     borderWidth: size.hairline,
     borderColor: colors.line,
     padding: space.lg,
-    fontFamily: fonts.serifLight,
+    fontFamily: fonts.sans,
     fontSize: type.verse.fontSize,
     color: colors.ink,
     textAlignVertical: 'top',

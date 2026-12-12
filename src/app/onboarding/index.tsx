@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.night },
   content: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space.xl, gap: space.md },
   title: { fontSize: HERO_SIZE, lineHeight: HERO_SIZE },
-  second: { fontFamily: fonts.serifLight, fontSize: HERO_SIZE, lineHeight: HERO_SIZE },
+  second: { fontFamily: fonts.heading, fontSize: HERO_SIZE, lineHeight: HERO_SIZE },
   body: { marginBottom: space.sm },
   ghost: { minHeight: size.touch, justifyContent: 'center' },
 });

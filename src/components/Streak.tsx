@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { fromKey, todayKey, weekOf } from '@/lib/dates';
 import type { StreakInfo } from '@/lib/streak';
 import { alpha, colors, fonts, radius, size, space } from '@/theme';
-import { Icon } from './Icon';
 import { T } from './T';
 
 export function StreakPill({ streak, onPress }: { streak: number; onPress?: () => void }) {
@@ -14,7 +13,7 @@ export function StreakPill({ streak, onPress }: { streak: number; onPress?: () =
       accessibilityLabel={`${streak} day streak`}
       hitSlop={space.sm}
       style={styles.pill}>
-      <Icon name="sparkle" size={size.iconSmall} color={colors.sageText} weight="semibold" />
+      <T variant="caption" accessible={false}>🔥</T>
       <T variant="caption" style={styles.pillText}>{streak} {streak === 1 ? 'day' : 'days'}</T>
     </Pressable>
   );

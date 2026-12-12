@@ -70,6 +70,7 @@ Two families, both free for commercial use and included as font files:
 
 - **Boska Light (300)** for the hero, the big section titles and app screen titles. A sharp, high-contrast serif that feels like a printed devotional. Use Boska Regular (400) for verses and anything under 40px, or any serif text over a photo.
 - **Switzer** (300–600) for everything else, including section headings at 48px medium and the big statement line: body, buttons, labels, the app's UI.
+- **The iPhone app** uses one family, **Plus Jakarta Sans**: Bold (700) for titles, SemiBold (600) for buttons and row titles, Medium (500) for verses, Regular (400) for body text. Emojis sit next to greetings, steps and buttons.
 
 | Style | Font | Size / line | Use |
 | --- | --- | --- | --- |

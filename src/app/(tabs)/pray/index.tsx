@@ -23,8 +23,8 @@ import { alpha, colors, fonts, radius, size, space } from '@/theme';
 
 type Tab = 'wall' | 'mine';
 const TABS = [
-  { value: 'wall', label: 'Prayer Wall' },
-  { value: 'mine', label: 'My prayers' },
+  { value: 'wall', label: '🕊️ Prayer Wall' },
+  { value: 'mine', label: '🙏 My prayers' },
 ] as const;
 
 const HERO_HEIGHT = 360;
@@ -153,7 +153,7 @@ function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolea
               onPress={pray}
               style={[styles.prayBtn, prayed && styles.prayBtnOn]}>
               <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.white : colors.ink} />
-              <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? 'Prayed' : 'I prayed'}</T>
+              <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? '🙏 Prayed' : 'I prayed'}</T>
             </Pressable>
           )}
         </View>
@@ -166,7 +166,7 @@ function Quiet({ topic }: { topic: string | null }) {
   return (
     <DropIn order={FIRST_CARD_ORDER} style={styles.quiet}>
       <View style={styles.quietIcon}><Icon name="hands" color={colors.sageText} size={size.iconLarge} /></View>
-      <T variant="title" center>{topic ? `Nothing about ${topic.toLowerCase()} yet` : 'The wall is quiet right now'}</T>
+      <T variant="title" center>{topic ? `Nothing about ${topic.toLowerCase()} yet` : 'The wall is quiet right now 🕊️'}</T>
       <T variant="sub" color={colors.muted} center>
         Requests show up here after a quick read from our team. Share what you need prayer for, and people will pray with you.
       </T>
@@ -240,7 +240,7 @@ function PrayerRow({ prayer, open, onToggle }: { prayer: MyPrayer; open: boolean
       </Pressable>
       {open ? (
         <Animated.View entering={revealIn} exiting={revealOut} style={styles.prayerActions}>
-          {answered ? null : <PillButton icon="sparkle" label="God answered this" onPress={answer} />}
+          {answered ? null : <PillButton icon="sparkle" label="🙌 God answered this" onPress={answer} />}
           <PillButton icon="trash" label="Delete" onPress={remove} />
         </Animated.View>
       ) : null}
@@ -272,7 +272,7 @@ function Mine() {
         <TextInput
           value={draft}
           onChangeText={setDraft}
-          placeholder="What's on your heart?"
+          placeholder="What's on your heart? 💭"
           placeholderTextColor={colors.muted}
           style={styles.input}
           returnKeyType="done"
@@ -305,7 +305,7 @@ function Mine() {
         <Animated.View layout={dropdownLayout}>
           <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAnswered }} onPress={() => setShowAnswered((value) => !value)} style={styles.answeredHead}>
             <Icon name="sparkle" size={size.iconSmall} color={colors.sageText} />
-            <T variant="headline" style={styles.flex}>Answered prayers · {answered.length}</T>
+            <T variant="headline" style={styles.flex}>🙌 Answered prayers · {answered.length}</T>
             <Chevron open={showAnswered} />
           </Pressable>
         </Animated.View>
@@ -354,7 +354,7 @@ export default function Pray() {
           </DropIn>
         </View>
         <View style={styles.heroBottom}>
-          <DropWords text="Pray for each other" variant="display" color={colors.white} order={1} />
+          <DropWords text="Pray for each other 🙏" variant="display" color={colors.white} order={1} />
           <DropIn order={4}>
             <T variant="callout" color={colors.white} style={styles.heroLine}>{subtitle}</T>
           </DropIn>
@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   quietIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   quietBtn: { alignSelf: 'stretch', marginTop: space.sm },
   composer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.sm },
-  input: { flex: 1, minHeight: size.touch, fontFamily: fonts.serifLight, fontSize: size.icon, color: colors.ink },
+  input: { flex: 1, minHeight: size.touch, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink },
   addBtn: { width: size.touch - space.xs, height: size.touch - space.xs, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   addOff: { opacity: alpha.faint },
   hint: { marginHorizontal: space.xs },
