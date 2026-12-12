@@ -1,0 +1,220 @@
+import Storage from 'expo-sqlite/kv-store';
+import { useSyncExternalStore } from 'react';
+import { Platform } from 'react-native';
+
+import { addDays, monthKey, todayKey, type DayKey } from '@/lib/dates';
+
+export type BibleVersion = 'KJV' | 'WEB';
+export type DailyMinutes = 3 | 5 | 10;
+export type Highlight = 'yellow' | 'green' | 'pink';
+export type Voice = 'Grace' | 'Daniel' | 'Ruth';
+export type Background = 'Piano' | 'Rain' | 'Choir' | 'None';
+export type WallTopic = 'Healing' | 'Family' | 'Work' | 'Thanks' | 'Other';
+
+export type GratitudeEntry = { id: string; day: DayKey; text: string };
+export type MyPrayer = { id: string; text: string; createdAt: string; answeredOn?: DayKey };
+export type WallPost = { id: string; name: string; topic: WallTopic; text: string; createdAt: string; prayers: number; mine: boolean };
+export type Note = { text: string; updatedAt: string };
+
+export type Reminders = { morning: boolean; evening: boolean; wall: boolean; health: boolean };
+
+export type AppState = {
+  onboarded: boolean;
+  topics: string[];
+  minutes: DailyMinutes;
+  reminderTime: string;
+  version: BibleVersion;
+  voice: Voice;
+  background: Background;
+  trialStartedOn: DayKey | null;
+  prayedDays: DayKey[];
+  graceDays: DayKey[];
+  minutesPrayed: number;
+  gratitude: GratitudeEntry[];
+  myPrayers: MyPrayer[];
+  myPosts: WallPost[];
+  prayedFor: string[];
+  hiddenPosts: string[];
+  highlights: Record<string, Highlight>;
+  notes: Record<string, Note>;
+  bookmarks: string[];
+  planDays: Record<string, number[]>;
+  lastRead: { book: number; chapter: number };
+  reminders: Reminders;
+};
+
+const PSALMS = 19;
+const PSALM_23 = 23;
+const STORAGE_KEY = 'sayhallelujah.state.v1';
+const SAVE_DELAY_MS = 250;
+export const GRACE_DAYS_PER_MONTH = 2;
+const DEFAULT_MINUTES: DailyMinutes = 5;
+const ID_RADIX = 36;
+const ID_RANDOM_START = 2;
+
+const initialState: AppState = {
+  onboarded: false,
+  topics: [],
+  minutes: DEFAULT_MINUTES,
+  reminderTime: '7:00 AM',
+  version: 'KJV',
+  voice: 'Grace',
+  background: 'Piano',
+  trialStartedOn: null,
+  prayedDays: [],
+  graceDays: [],
+  minutesPrayed: 0,
+  gratitude: [],
+  myPrayers: [],
+  myPosts: [],
+  prayedFor: [],
+  hiddenPosts: [],
+  highlights: {},
+  notes: {},
+  bookmarks: [],
+  planDays: {},
+  lastRead: { book: PSALMS, chapter: PSALM_23 },
+  reminders: { morning: true, evening: true, wall: true, health: false },
+};
+
+type Backend = { read: () => string | null; write: (value: string) => void; clear: () => void };
+
+const webBackend: Backend = {
+  read: () => globalThis.localStorage?.getItem(STORAGE_KEY) ?? null,
+  write: (value) => globalThis.localStorage?.setItem(STORAGE_KEY, value),
+  clear: () => globalThis.localStorage?.removeItem(STORAGE_KEY),
+};
+
+const nativeBackend: Backend = {
+  read: () => Storage.getItemSync(STORAGE_KEY),
+  write: (value) => Storage.setItemSync(STORAGE_KEY, value),
+  clear: () => {
+    Storage.removeItemSync(STORAGE_KEY);
+  },
+};
+
+const backend = Platform.OS === 'web' ? webBackend : nativeBackend;
+
+const load = (): AppState => {
+  try {
+    const raw = backend.read();
+    return raw ? { ...initialState, ...(JSON.parse(raw) as Partial<AppState>) } : initialState;
+  } catch {
+    return initialState;
+  }
+};
+
+let state: AppState = load();
+const listeners = new Set<() => void>();
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+
+const notify = (): void => listeners.forEach((listener) => listener());
+
+const scheduleSave = (): void => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => backend.write(JSON.stringify(state)), SAVE_DELAY_MS);
+};
+
+export const getState = (): AppState => state;
+
+export const setState = (update: (current: AppState) => Partial<AppState>): void => {
+  state = { ...state, ...update(state) };
+  notify();
+  scheduleSave();
+};
+
+const subscribe = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+
+/** Read a slice of app state. Return stored values, never new arrays or objects, from the selector. */
+export const useApp = <T>(selector: (current: AppState) => T): T =>
+  useSyncExternalStore(subscribe, () => selector(state), () => selector(state));
+
+export const newId = (): string => `${Date.now().toString(ID_RADIX)}${Math.random().toString(ID_RADIX).slice(ID_RANDOM_START)}`;
+
+const toggle = <T>(list: T[], item: T): T[] => (list.includes(item) ? list.filter((value) => value !== item) : [...list, item]);
+
+/* ---------- actions ---------- */
+
+export const actions = {
+  setTopics: (topics: string[]) => setState(() => ({ topics })),
+  toggleTopic: (topic: string) => setState((s) => ({ topics: toggle(s.topics, topic) })),
+  setMinutes: (minutes: DailyMinutes) => setState(() => ({ minutes })),
+  setReminderTime: (reminderTime: string) => setState(() => ({ reminderTime })),
+  setVersion: (version: BibleVersion) => setState(() => ({ version })),
+  setVoice: (voice: Voice) => setState(() => ({ voice })),
+  setBackground: (background: Background) => setState(() => ({ background })),
+  setReminder: (key: keyof Reminders, on: boolean) => setState((s) => ({ reminders: { ...s.reminders, [key]: on } })),
+
+  finishOnboarding: (startTrial: boolean) =>
+    setState((s) => ({ onboarded: true, trialStartedOn: startTrial ? todayKey() : s.trialStartedOn })),
+
+  startTrial: () => setState((s) => ({ trialStartedOn: s.trialStartedOn ?? todayKey() })),
+
+  /** Marks today as prayed. Spends a grace day to cover yesterday when that keeps the streak alive. */
+  sayHallelujah: () =>
+    setState((s) => {
+      const today = todayKey();
+      if (s.prayedDays.includes(today)) return {};
+      const yesterday = addDays(today, -1);
+      const dayBefore = addDays(today, -1 - 1);
+      const covered = new Set([...s.prayedDays, ...s.graceDays]);
+      const graceUsedThisMonth = s.graceDays.filter((day) => monthKey(day) === monthKey(today)).length;
+      const needsGrace = !covered.has(yesterday) && covered.has(dayBefore) && graceUsedThisMonth < GRACE_DAYS_PER_MONTH;
+      return {
+        prayedDays: [...s.prayedDays, today],
+        graceDays: needsGrace ? [...s.graceDays, yesterday] : s.graceDays,
+      };
+    }),
+
+  addMinutes: (minutes: number) => setState((s) => ({ minutesPrayed: s.minutesPrayed + minutes })),
+
+  saveGratitude: (text: string) =>
+    setState((s) => {
+      const today = todayKey();
+      const rest = s.gratitude.filter((entry) => entry.day !== today);
+      return { gratitude: [{ id: newId(), day: today, text }, ...rest] };
+    }),
+
+  addMyPrayer: (text: string) =>
+    setState((s) => ({ myPrayers: [{ id: newId(), text, createdAt: new Date().toISOString() }, ...s.myPrayers] })),
+  answerPrayer: (id: string) =>
+    setState((s) => ({ myPrayers: s.myPrayers.map((p) => (p.id === id ? { ...p, answeredOn: todayKey() } : p)) })),
+  removeMyPrayer: (id: string) => setState((s) => ({ myPrayers: s.myPrayers.filter((p) => p.id !== id) })),
+
+  postRequest: (text: string, topic: WallTopic, anonymous: boolean) =>
+    setState((s) => ({
+      myPosts: [
+        { id: newId(), name: anonymous ? 'Anonymous' : 'You', topic, text, createdAt: new Date().toISOString(), prayers: 0, mine: true },
+        ...s.myPosts,
+      ],
+    })),
+  togglePrayedFor: (postId: string) => setState((s) => ({ prayedFor: toggle(s.prayedFor, postId) })),
+  hidePost: (postId: string) => setState((s) => ({ hiddenPosts: [...s.hiddenPosts, postId] })),
+
+  setHighlight: (key: string, color: Highlight | null) =>
+    setState((s) => {
+      const { [key]: _removed, ...rest } = s.highlights;
+      return { highlights: color ? { ...rest, [key]: color } : rest };
+    }),
+  setNote: (key: string, text: string) =>
+    setState((s) => {
+      const { [key]: _removed, ...rest } = s.notes;
+      return { notes: text.trim() ? { ...rest, [key]: { text: text.trim(), updatedAt: new Date().toISOString() } } : rest };
+    }),
+  toggleBookmark: (key: string) => setState((s) => ({ bookmarks: toggle(s.bookmarks, key) })),
+  setLastRead: (book: number, chapter: number) => setState(() => ({ lastRead: { book, chapter } })),
+
+  togglePlanDay: (planId: string, day: number) =>
+    setState((s) => ({ planDays: { ...s.planDays, [planId]: toggle(s.planDays[planId] ?? [], day) } })),
+
+  /** Deletes everything stored on this phone and returns to onboarding. */
+  deleteEverything: () => {
+    clearTimeout(saveTimer);
+    backend.clear();
+    state = initialState;
+    notify();
+  },
+};

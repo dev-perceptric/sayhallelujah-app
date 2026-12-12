@@ -1,18 +1,63 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { SQLiteProvider } from 'expo-sqlite';
+import { StatusBar } from 'expo-status-bar';
+import { Suspense, useEffect } from 'react';
+import { View } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { BIBLE_DATABASE, bibleAsset } from '@/bible/queries';
+import { useApp } from '@/store/app';
+import { colors, fontFiles, stackHeader } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+const GRATITUDE_SHEET_HEIGHT = 0.75;
+const POST_SHEET_HEIGHT = 0.85;
+const FULL_SHEET = 1;
+
+export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts(fontFiles);
+  const onboarded = useApp((s) => s.onboarded);
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) SplashScreen.hideAsync();
+  }, [fontsLoaded, fontError]);
+
+  if (!fontsLoaded && !fontError) return null;
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Suspense fallback={<View style={{ flex: 1, backgroundColor: colors.cream }} />}>
+      <SQLiteProvider databaseName={BIBLE_DATABASE} assetSource={{ assetId: bibleAsset }} options={{ useNewConnection: false }} useSuspense>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ ...stackHeader, headerShown: false }}>
+          <Stack.Protected guard={!onboarded}>
+            <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={onboarded}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="player/[id]" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="celebrate" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+            <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
+            <Stack.Screen
+              name="gratitude"
+              options={{ presentation: 'formSheet', headerShown: true, title: 'Gratitude', sheetAllowedDetents: [GRATITUDE_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
+            />
+            <Stack.Screen
+              name="post"
+              options={{ presentation: 'formSheet', headerShown: true, title: 'New request', sheetAllowedDetents: [POST_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
+            />
+            <Stack.Screen
+              name="verse"
+              options={{ presentation: 'formSheet', headerShown: true, title: '', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }}
+            />
+            <Stack.Screen name="share" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="plan/[id]/index" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
+            <Stack.Screen name="plan/[id]/[day]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="sleep" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
+          </Stack.Protected>
+        </Stack>
+      </SQLiteProvider>
+    </Suspense>
   );
 }

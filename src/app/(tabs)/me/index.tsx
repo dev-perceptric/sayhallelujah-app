@@ -1,0 +1,117 @@
+import { router, Stack } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { Card, Screen, SectionHeader } from '@/components/Controls';
+import { Icon } from '@/components/Icon';
+import { T } from '@/components/T';
+import { fromKey, monthGrid, monthName, shortDay, todayKey } from '@/lib/dates';
+import { useStreak } from '@/lib/streak';
+import { useApp } from '@/store/app';
+import { colors, fonts, radius, size, space } from '@/theme';
+
+const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const DAYS_PER_WEEK = WEEKDAYS.length;
+const PERCENT = 100;
+const CELL_WIDTH = `${PERCENT / DAYS_PER_WEEK}%` as const;
+const JOURNAL_PREVIEW = 2;
+
+function Stat({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+      <T variant="title">{value}</T>
+      <T variant="caption" color={colors.muted}>{label}</T>
+    </View>
+  );
+}
+
+export default function Me() {
+  const today = todayKey();
+  const streak = useStreak();
+  const minutes = useApp((s) => s.minutesPrayed);
+  const prayedFor = useApp((s) => s.prayedFor.length);
+  const gratitude = useApp((s) => s.gratitude);
+  const grid = monthGrid(today);
+
+  return (
+    <>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/me/settings')} style={styles.headerBtn}>
+              <Icon name="gear" />
+            </Pressable>
+          ),
+        }}
+      />
+      <Screen>
+        <View style={styles.stats}>
+          <Stat value={`${streak.current}`} label="Day streak" />
+          <Stat value={`${streak.longest}`} label="Longest streak" />
+          <Stat value={`${minutes}`} label="Minutes prayed" />
+          <Stat value={`${prayedFor}`} label="People prayed for" />
+        </View>
+
+        <Card style={styles.grace}>
+          <Icon name="heart" color={colors.sageText} />
+          <View style={styles.flex}>
+            <T variant="headline">Grace days left: {streak.graceLeft}</T>
+            <T variant="sub" color={colors.muted}>Miss a day? We cover up to two a month so your streak stays alive.</T>
+          </View>
+        </Card>
+
+        <SectionHeader title={monthName(today)} />
+        <Card>
+          <View style={styles.month}>
+            {WEEKDAYS.map((day, index) => (
+              <View key={`${day}${index}`} style={styles.cell}>
+                <T variant="caption" color={colors.muted}>{day}</T>
+              </View>
+            ))}
+            {grid.map((day, index) => {
+              if (!day) return <View key={`blank${index}`} style={styles.cell} />;
+              const prayed = streak.prayed.has(day);
+              const grace = streak.grace.has(day);
+              const label = `${shortDay(day, today)}${prayed ? ', prayed' : ''}${grace ? ', grace day' : ''}`;
+              return (
+                <View key={day} style={styles.cell} accessible accessibilityLabel={label}>
+                  <View style={[styles.dot, prayed && styles.dotPrayed, grace && styles.dotGrace, day === today && styles.dotToday]}>
+                    <T variant="caption" color={prayed ? colors.white : colors.ink}>{fromKey(day).getDate()}</T>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        </Card>
+
+        <SectionHeader title="Gratitude journal" action="See all" onAction={() => router.push('/me/journal')} />
+        {gratitude.length === 0 ? (
+          <Card onPress={() => router.push('/gratitude')} label="Write your first gratitude entry">
+            <T color={colors.muted}>Nothing yet. Tap to write one thing you are thankful for.</T>
+          </Card>
+        ) : (
+          gratitude.slice(0, JOURNAL_PREVIEW).map((entry) => (
+            <Card key={entry.id}>
+              <T variant="caption" color={colors.muted}>{shortDay(entry.day, today)}</T>
+              <T variant="quote">{entry.text}</T>
+            </Card>
+          ))
+        )}
+      </Screen>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1, gap: space.xxs },
+  headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  stat: { flexGrow: 1, flexBasis: size.tileWidth - space.xxl, backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, padding: space.lg, gap: space.xxs },
+  grace: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.sageSoft, borderColor: colors.sageSoft },
+  month: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.xs },
+  cell: { width: CELL_WIDTH, alignItems: 'center', justifyContent: 'center', minHeight: size.day },
+  dot: { width: size.day - space.xs, height: size.day - space.xs, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  dotPrayed: { backgroundColor: colors.ink },
+  dotGrace: { backgroundColor: colors.sageSoft },
+  dotToday: { borderWidth: size.border, borderColor: colors.sage },
+  semibold: { fontFamily: fonts.sansSemibold },
+});
