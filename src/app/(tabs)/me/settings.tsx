@@ -6,18 +6,28 @@ import { Group, Row, Screen, ToggleRow } from '@/components/Controls';
 import { BACKGROUNDS, MINUTE_CHOICES, REMINDER_TIMES, VOICES } from '@/data/options';
 import { pick } from '@/lib/pick';
 import { LINKS, openLink, restorePurchases, TRIAL_DAYS } from '@/services/purchases';
+import { deleteServerAccount } from '@/services/wall';
 import { actions, useApp, type BibleVersion, type DailyMinutes } from '@/store/app';
 
 const VERSIONS: BibleVersion[] = ['KJV', 'WEB'];
 const minuteLabel = (minutes: DailyMinutes) => `${minutes} minutes`;
 
+const deleteAll = async () => {
+  try {
+    await deleteServerAccount();
+    actions.deleteEverything();
+  } catch {
+    Alert.alert('Could not delete your account', 'Check your connection and try again. Nothing was deleted.');
+  }
+};
+
 const confirmDelete = () =>
   Alert.alert(
-    'Delete everything?',
-    'This removes your streak, prayers, journal, highlights and notes from this phone. You can\'t undo it.',
+    'Delete your account?',
+    "This deletes your account and Prayer Wall posts, plus your streak, prayers, journal, highlights and notes on this phone. You can't undo it.",
     [
       { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: actions.deleteEverything },
+      { text: 'Delete', style: 'destructive', onPress: deleteAll },
     ],
   );
 
@@ -66,8 +76,8 @@ export default function Settings() {
         <Row title="Terms of use" onPress={() => openLink(LINKS.terms)} last />
       </Group>
 
-      <Group footer="Your data lives on this phone. Deleting it can't be undone.">
-        <Row title="Delete everything" danger onPress={confirmDelete} last />
+      <Group footer="Deletes your account, your Prayer Wall posts and everything on this phone.">
+        <Row title="Delete account" danger onPress={confirmDelete} last />
       </Group>
     </Screen>
   );

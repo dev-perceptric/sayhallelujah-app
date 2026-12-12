@@ -11,3 +11,26 @@ export const pick = <T extends string>(title: string, choices: readonly T[], onP
   }
   Alert.alert(title, undefined, [...choices.map((choice) => ({ text: choice, onPress: () => onPick(choice) })), { text: 'Cancel', style: 'cancel' as const }]);
 };
+
+export type MenuItem = { label: string; destructive?: boolean; run: () => void };
+
+/** Shows a native menu of actions, with destructive ones in red. */
+export const showMenu = (title: string | undefined, items: readonly MenuItem[]): void => {
+  if (Platform.OS === 'ios') {
+    const destructive = items.findIndex((item) => item.destructive);
+    ActionSheetIOS.showActionSheetWithOptions(
+      {
+        title,
+        options: [...items.map((item) => item.label), 'Cancel'],
+        cancelButtonIndex: items.length,
+        destructiveButtonIndex: destructive >= 0 ? destructive : undefined,
+      },
+      (index) => items[index]?.run(),
+    );
+    return;
+  }
+  Alert.alert(title ?? '', undefined, [
+    ...items.map((item) => ({ text: item.label, style: item.destructive ? ('destructive' as const) : ('default' as const), onPress: item.run })),
+    { text: 'Cancel', style: 'cancel' as const },
+  ]);
+};

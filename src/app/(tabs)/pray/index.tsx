@@ -1,14 +1,17 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { ActionSheetIOS, Alert, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card, Chip, ChipRow, Empty, Screen, Segmented, SectionHeader } from '@/components/Controls';
 import { Icon } from '@/components/Icon';
 import { T } from '@/components/T';
-import { SAMPLE_POSTS, timeAgo, WALL_TOPICS } from '@/data/wall';
-import { actions, useApp, type MyPrayer, type WallPost, type WallTopic } from '@/store/app';
+import { timeAgo, WALL_TOPICS } from '@/data/wall';
+import { showMenu } from '@/lib/pick';
+import { useWall } from '@/lib/useWall';
+import { blockAuthor, deleteWallPost, reportPost, setPrayed, WallError, type WallPost } from '@/services/wall';
+import { actions, useApp, type MyPrayer, type WallTopic } from '@/store/app';
 import { colors, fonts, radius, size, space } from '@/theme';
 
 type Tab = 'wall' | 'mine';
@@ -17,39 +20,57 @@ const TABS = [
   { value: 'mine', label: 'My prayers' },
 ] as const;
 
-const REPORT = 'Report';
-const HIDE = 'Hide this post';
-const SHEET_OPTIONS = [REPORT, HIDE, 'Cancel'];
-const CANCEL_INDEX = SHEET_OPTIONS.length - 1;
-
-const moderate = (post: WallPost) => {
-  const report = () => {
-    actions.hidePost(post.id);
-    Alert.alert('Thanks for telling us', 'We hid this post. Our team reviews every report.');
-  };
-  if (Platform.OS === 'ios') {
-    ActionSheetIOS.showActionSheetWithOptions(
-      { options: SHEET_OPTIONS, destructiveButtonIndex: 0, cancelButtonIndex: CANCEL_INDEX },
-      (index) => {
-        if (index === 0) report();
-        if (index === 1) actions.hidePost(post.id);
-      },
-    );
-    return;
-  }
-  Alert.alert('This post', undefined, [
-    { text: REPORT, style: 'destructive', onPress: report },
-    { text: HIDE, onPress: () => actions.hidePost(post.id) },
-    { text: 'Cancel', style: 'cancel' },
-  ]);
+const STATUS_NOTE: Record<WallPost['status'], string> = {
+  approved: '',
+  pending: 'Waiting for review. Only you can see it.',
+  hidden: 'Hidden after reports. Only you can see it.',
+  rejected: 'Not shown on the wall. Only you can see it.',
 };
 
-function PostCard({ post, prayed }: { post: WallPost; prayed: boolean }) {
-  const count = post.prayers + (prayed ? 1 : 0);
-  const pray = () => {
-    if (!prayed) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    actions.togglePrayedFor(post.id);
+const showError = (error: unknown) =>
+  Alert.alert('Something went wrong', error instanceof WallError ? error.message : 'Check your connection and try again.');
+
+type WallActions = { updatePost: (id: string, change: (post: WallPost) => WallPost) => void; removePost: (id: string) => void; refresh: () => Promise<void> };
+
+function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolean; mine: boolean; wall: WallActions }) {
+  const waiting = post.status !== 'approved';
+
+  const pray = async () => {
+    const next = !prayed;
+    if (next) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    actions.setPrayed(post.id, next);
+    wall.updatePost(post.id, (current) => ({ ...current, prayers: Math.max(0, current.prayers + (next ? 1 : -1)) }));
+    try {
+      await setPrayed(post.id, next);
+    } catch (error) {
+      actions.setPrayed(post.id, !next);
+      wall.updatePost(post.id, (current) => ({ ...current, prayers: Math.max(0, current.prayers + (next ? -1 : 1)) }));
+      showError(error);
+    }
   };
+
+  const run = (task: () => Promise<void>, done: string) => async () => {
+    try {
+      await task();
+      wall.removePost(post.id);
+      Alert.alert(done);
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const openMenu = () =>
+    showMenu(undefined, [
+      { label: 'Report', destructive: true, run: run(() => reportPost(post.id, 'Reported from the app'), 'Thanks for telling us. We hid this post and will review it.') },
+      { label: `Block ${post.name === 'Anonymous' ? 'this person' : post.name}`, run: run(() => blockAuthor(post.id), 'You won\'t see posts from this person anymore.') },
+    ]);
+
+  const confirmDelete = () =>
+    Alert.alert('Delete your request?', undefined, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Delete', style: 'destructive', onPress: run(() => deleteWallPost(post.id), 'Your request was deleted.') },
+    ]);
+
   return (
     <Card>
       <View style={styles.postHead}>
@@ -58,41 +79,47 @@ function PostCard({ post, prayed }: { post: WallPost; prayed: boolean }) {
         </View>
         <View style={styles.flex}>
           <T variant="callout" style={styles.semibold}>{post.name}</T>
-          <T variant="caption" color={colors.muted}>
-            {post.topic} · {timeAgo(post.createdAt)}
-            {post.mine ? ' · only on this phone' : ''}
-            {post.id.startsWith('sample') ? ' · sample' : ''}
-          </T>
+          <T variant="caption" color={colors.muted}>{post.topic} · {timeAgo(post.createdAt)}</T>
         </View>
-        {post.mine ? null : (
-          <Pressable accessibilityRole="button" accessibilityLabel="Report or hide this post" onPress={() => moderate(post)} style={styles.more}>
-            <Icon name="more" color={colors.muted} />
-          </Pressable>
-        )}
-      </View>
-      <T style={styles.postText}>{post.text}</T>
-      <View style={styles.postFoot}>
-        <T variant="caption" color={colors.muted}>{count} {count === 1 ? 'person' : 'people'} prayed</T>
         <Pressable
           accessibilityRole="button"
-          accessibilityState={{ selected: prayed }}
-          accessibilityLabel={prayed ? 'You prayed. Tap to undo.' : `Pray for ${post.name}`}
-          onPress={pray}
-          style={[styles.prayBtn, prayed && styles.prayBtnOn]}>
-          <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.white : colors.ink} />
-          <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? 'Prayed' : 'I prayed'}</T>
+          accessibilityLabel={mine ? 'Delete your request' : 'Report or block'}
+          onPress={mine ? confirmDelete : openMenu}
+          style={styles.more}>
+          <Icon name={mine ? 'trash' : 'more'} color={colors.muted} size={mine ? size.iconSmall : size.icon} />
         </Pressable>
       </View>
+      <T style={styles.postText}>{post.text}</T>
+      {waiting ? (
+        <View style={styles.pending}>
+          <T variant="caption" color={colors.sageText}>{STATUS_NOTE[post.status]}</T>
+        </View>
+      ) : (
+        <View style={styles.postFoot}>
+          <T variant="caption" color={colors.muted}>{post.prayers} {post.prayers === 1 ? 'person' : 'people'} prayed</T>
+          {mine ? null : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: prayed }}
+            accessibilityLabel={prayed ? 'You prayed. Tap to undo.' : `Pray for ${post.name}`}
+            onPress={pray}
+            style={[styles.prayBtn, prayed && styles.prayBtnOn]}>
+            <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.white : colors.ink} />
+            <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? 'Prayed' : 'I prayed'}</T>
+          </Pressable>
+          )}
+        </View>
+      )}
     </Card>
   );
 }
 
-function Wall() {
-  const myPosts = useApp((s) => s.myPosts);
-  const hidden = useApp((s) => s.hiddenPosts);
+function Wall({ wall, posts, loaded, error }: { wall: WallActions; posts: WallPost[]; loaded: boolean; error: string | null }) {
   const prayedFor = useApp((s) => s.prayedFor);
+  const hidden = useApp((s) => s.hiddenPosts);
+  const myPostIds = useApp((s) => s.myPostIds);
   const [topic, setTopic] = useState<WallTopic | null>(null);
-  const posts = [...myPosts, ...SAMPLE_POSTS].filter((post) => !hidden.includes(post.id) && (!topic || post.topic === topic));
+  const visible = posts.filter((post) => !hidden.includes(post.id) && (!topic || post.topic === topic));
 
   return (
     <>
@@ -102,18 +129,20 @@ function Wall() {
           <Chip key={item} label={item} selected={topic === item} onPress={() => setTopic(item)} />
         ))}
       </ChipRow>
-      <View style={styles.notice}>
-        <T variant="caption" color={colors.sageText}>
-          The shared wall opens soon. For now you see sample posts and your own posts stay on this phone.
-        </T>
-      </View>
-      {posts.length === 0 ? (
-        <Empty title="Nothing here yet" body="No requests in this topic. Be the first to share one.">
+      {!loaded ? <ActivityIndicator color={colors.muted} style={styles.loading} /> : null}
+      {loaded && error && posts.length === 0 ? (
+        <Empty title="Couldn't load the wall" body={error}>
+          <Button label="Try again" variant="outline" onPress={wall.refresh} />
+        </Empty>
+      ) : null}
+      {loaded && !error && visible.length === 0 ? (
+        <Empty title="No requests yet" body={topic ? 'Nothing in this topic yet. Be the first to share one.' : 'Be the first to share a prayer request.'}>
           <Button label="Share a request" variant="outline" onPress={() => router.push('/post')} />
         </Empty>
-      ) : (
-        posts.map((post) => <PostCard key={post.id} post={post} prayed={prayedFor.includes(post.id)} />)
-      )}
+      ) : null}
+      {visible.map((post) => (
+        <PostCard key={post.id} post={post} prayed={prayedFor.includes(post.id)} mine={myPostIds.includes(post.id) || post.status !== 'approved'} wall={wall} />
+      ))}
     </>
   );
 }
@@ -191,6 +220,8 @@ function Mine() {
 
 export default function Pray() {
   const [tab, setTab] = useState<Tab>('wall');
+  const { posts, loaded, error, refreshing, refresh, updatePost, removePost } = useWall();
+  const wall: WallActions = { refresh, updatePost, removePost };
   return (
     <>
       <Stack.Screen
@@ -202,9 +233,9 @@ export default function Pray() {
           ),
         }}
       />
-      <Screen>
+      <Screen refreshControl={tab === 'wall' ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.muted} /> : undefined}>
         <Segmented options={TABS} value={tab} onChange={setTab} />
-        {tab === 'wall' ? <Wall /> : <Mine />}
+        {tab === 'wall' ? <Wall wall={wall} posts={posts} loaded={loaded} error={error} /> : <Mine />}
       </Screen>
     </>
   );
@@ -214,7 +245,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: space.xxs },
   semibold: { fontFamily: fonts.sansSemibold },
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
-  notice: { backgroundColor: colors.sageSoft, borderRadius: radius.sm, padding: space.md },
+  loading: { marginVertical: space.xxl },
+  pending: { backgroundColor: colors.sageSoft, borderRadius: radius.sm, padding: space.md, marginTop: space.md },
   postHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
   more: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center', marginRight: -space.md },

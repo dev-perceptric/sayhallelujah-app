@@ -13,7 +13,6 @@ export type WallTopic = 'Healing' | 'Family' | 'Work' | 'Thanks' | 'Other';
 
 export type GratitudeEntry = { id: string; day: DayKey; text: string };
 export type MyPrayer = { id: string; text: string; createdAt: string; answeredOn?: DayKey };
-export type WallPost = { id: string; name: string; topic: WallTopic; text: string; createdAt: string; prayers: number; mine: boolean };
 export type Note = { text: string; updatedAt: string };
 
 export type Reminders = { morning: boolean; evening: boolean; wall: boolean; health: boolean };
@@ -32,7 +31,8 @@ export type AppState = {
   minutesPrayed: number;
   gratitude: GratitudeEntry[];
   myPrayers: MyPrayer[];
-  myPosts: WallPost[];
+  displayName: string;
+  myPostIds: string[];
   prayedFor: string[];
   hiddenPosts: string[];
   highlights: Record<string, Highlight>;
@@ -66,7 +66,8 @@ const initialState: AppState = {
   minutesPrayed: 0,
   gratitude: [],
   myPrayers: [],
-  myPosts: [],
+  displayName: '',
+  myPostIds: [],
   prayedFor: [],
   hiddenPosts: [],
   highlights: {},
@@ -184,14 +185,11 @@ export const actions = {
     setState((s) => ({ myPrayers: s.myPrayers.map((p) => (p.id === id ? { ...p, answeredOn: todayKey() } : p)) })),
   removeMyPrayer: (id: string) => setState((s) => ({ myPrayers: s.myPrayers.filter((p) => p.id !== id) })),
 
-  postRequest: (text: string, topic: WallTopic, anonymous: boolean) =>
-    setState((s) => ({
-      myPosts: [
-        { id: newId(), name: anonymous ? 'Anonymous' : 'You', topic, text, createdAt: new Date().toISOString(), prayers: 0, mine: true },
-        ...s.myPosts,
-      ],
-    })),
-  togglePrayedFor: (postId: string) => setState((s) => ({ prayedFor: toggle(s.prayedFor, postId) })),
+  setDisplayName: (displayName: string) => setState(() => ({ displayName })),
+  addMyPost: (postId: string) => setState((s) => ({ myPostIds: [...s.myPostIds, postId] })),
+  setPrayedFor: (prayedFor: string[]) => setState(() => ({ prayedFor })),
+  setPrayed: (postId: string, prayed: boolean) =>
+    setState((s) => ({ prayedFor: prayed ? [...new Set([...s.prayedFor, postId])] : s.prayedFor.filter((id) => id !== postId) })),
   hidePost: (postId: string) => setState((s) => ({ hiddenPosts: [...s.hiddenPosts, postId] })),
 
   setHighlight: (key: string, color: Highlight | null) =>

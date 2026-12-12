@@ -1,31 +1,46 @@
 import * as Haptics from 'expo-haptics';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Alert, StyleSheet, TextInput } from 'react-native';
+import { ActivityIndicator, Alert, StyleSheet, TextInput } from 'react-native';
 
 import { Chip, ChipRow, Group, Screen, ToggleRow } from '@/components/Controls';
 import { HeaderText } from '@/components/HeaderText';
 import { T } from '@/components/T';
 import { containsBlockedWord, WALL_TOPICS } from '@/data/wall';
-import { actions, type WallTopic } from '@/store/app';
+import { shareRequest, WallError } from '@/services/wall';
+import { actions, useApp, type WallTopic } from '@/store/app';
 import { colors, fonts, radius, size, space, type } from '@/theme';
 
 const MAX_LENGTH = 400;
+const MAX_NAME = 40;
 
 export default function Post() {
+  const savedName = useApp((s) => s.displayName);
   const [text, setText] = useState('');
   const [topic, setTopic] = useState<WallTopic>('Other');
-  const [anonymous, setAnonymous] = useState(false);
+  const [anonymous, setAnonymous] = useState(!savedName);
+  const [name, setName] = useState(savedName);
+  const [sending, setSending] = useState(false);
+  const body = text.trim();
+  const shownName = anonymous ? 'Anonymous' : name.trim();
+  const ready = Boolean(body) && Boolean(shownName) && !sending;
 
-  const share = () => {
-    const body = text.trim();
-    if (containsBlockedWord(body)) {
+  const share = async () => {
+    if (containsBlockedWord(body) || containsBlockedWord(shownName)) {
       Alert.alert('Please reword your request', 'Keep the wall kind and safe for everyone.');
       return;
     }
-    actions.postRequest(body, topic, anonymous);
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    router.back();
+    setSending(true);
+    try {
+      if (!anonymous) actions.setDisplayName(shownName);
+      const post = await shareRequest(body, topic, shownName);
+      actions.addMyPost(post.id);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      router.back();
+    } catch (error) {
+      setSending(false);
+      Alert.alert('Could not share', error instanceof WallError ? error.message : 'Check your connection and try again.');
+    }
   };
 
   return (
@@ -33,7 +48,7 @@ export default function Post() {
       <Stack.Screen
         options={{
           headerLeft: () => <HeaderText label="Cancel" onPress={() => router.back()} />,
-          headerRight: () => <HeaderText label="Share" strong disabled={!text.trim()} onPress={share} />,
+          headerRight: () => (sending ? <ActivityIndicator color={colors.muted} /> : <HeaderText label="Share" strong disabled={!ready} onPress={share} />),
         }}
       />
       <Screen>
@@ -55,8 +70,21 @@ export default function Post() {
             <Chip key={item} label={item} selected={topic === item} onPress={() => setTopic(item)} />
           ))}
         </ChipRow>
-        <Group footer="Posts stay on this phone until the shared wall opens. Every post will be reviewed before others see it.">
-          <ToggleRow title="Post anonymously" value={anonymous} onChange={setAnonymous} last />
+        <Group footer="We read every request before it goes on the wall. It usually shows up within a few hours.">
+          <ToggleRow title="Post anonymously" value={anonymous} onChange={setAnonymous} last={anonymous} />
+          {anonymous ? null : (
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              placeholder="Your first name"
+              placeholderTextColor={colors.muted}
+              maxLength={MAX_NAME}
+              autoComplete="given-name"
+              textContentType="givenName"
+              style={styles.name}
+              accessibilityLabel="Your first name"
+            />
+          )}
         </Group>
       </Screen>
     </>
@@ -76,4 +104,5 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlignVertical: 'top',
   },
+  name: { minHeight: size.touch + space.sm, paddingHorizontal: space.lg, fontFamily: fonts.sans, fontSize: type.body.fontSize, color: colors.ink },
 });
