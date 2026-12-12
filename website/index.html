@@ -7,9 +7,7 @@
 <meta name="claude:search" content="Landing page for SayHallelujah, an iPhone app for daily prayer, praise and gratitude. Visitors scroll a warm, editorial page with a full-bleed hero, a scrolling word strip, a daily rhythm card grid, tabbed features, story cards and a dark download band with the app's Today screen. Soft film-like color fields stand in for photos. Laid out like Glorify's app page.">
 <style>
 @font-face{font-family:Boska;font-weight:300;font-display:swap;src:url(fonts/Boska-300-normal.woff2) format("woff2")}
-@font-face{font-family:Boska;font-weight:300;font-style:italic;font-display:swap;src:url(fonts/Boska-300-italic.woff2) format("woff2")}
 @font-face{font-family:Boska;font-weight:400;font-display:swap;src:url(fonts/Boska-400-normal.woff2) format("woff2")}
-@font-face{font-family:Boska;font-weight:400;font-style:italic;font-display:swap;src:url(fonts/Boska-400-italic.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:400;font-display:swap;src:url(fonts/Switzer-400.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:500;font-display:swap;src:url(fonts/Switzer-500.woff2) format("woff2")}
 @font-face{font-family:Switzer;font-weight:600;font-display:swap;src:url(fonts/Switzer-600.woff2) format("woff2")}
@@ -164,7 +162,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(-
 .play{width:36px;height:36px;border-radius:50%;background:var(--ink);border:0;display:grid;place-items:center;flex:none;margin-left:auto}
 .play svg{width:12px;height:12px;fill:#fff}
 .thx .lb{font:600 9px var(--sans);letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
-.thx div:last-child{font:italic 300 17px/1.25 var(--serif)}
+.thx div:last-child{font:300 17px/1.25 var(--serif)}
 .halle{margin-top:auto;margin-bottom:8px;height:50px;border:0;border-radius:999px;background:var(--sage);color:var(--ink);font:400 22px/1 var(--serif);cursor:pointer;transition:background .5s,color .5s}
 .halle.done{background:var(--ink);color:#fff}
 .tabbar{display:flex;justify-content:space-around;padding:9px 6px 22px;border-top:1px solid var(--line);background:#fff;font:500 9px var(--sans);color:var(--muted)}
@@ -217,6 +215,7 @@ footer{background:var(--foot);color:#fff;padding:120px 0 40px}
   .stories{padding:72px 0}
 }
 @media (prefers-reduced-motion:reduce){.track{animation:none}html{scroll-behavior:auto}}
+em{font-style:normal}
 </style>
 </head>
 <body>

@@ -397,7 +397,7 @@ const styles = StyleSheet.create({
   quietIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   quietBtn: { alignSelf: 'stretch', marginTop: space.sm },
   composer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.sm },
-  input: { flex: 1, minHeight: size.touch, fontFamily: fonts.serifLightItalic, fontSize: size.icon, color: colors.ink },
+  input: { flex: 1, minHeight: size.touch, fontFamily: fonts.serifLight, fontSize: size.icon, color: colors.ink },
   addBtn: { width: size.touch - space.xs, height: size.touch - space.xs, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   addOff: { opacity: alpha.faint },
   hint: { marginHorizontal: space.xs },

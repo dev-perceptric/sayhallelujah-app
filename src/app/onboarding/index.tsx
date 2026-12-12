@@ -17,7 +17,7 @@ export default function Welcome() {
         <Icon name="sparkle" size={size.iconLarge} color={colors.sageSoft} />
         <T variant="display" color={colors.white} style={styles.title} accessibilityRole="header">
           Say Hallelujah.{'\n'}
-          <T variant="display" color={colors.white} style={styles.italic}>Every day.</T>
+          <T variant="display" color={colors.white} style={styles.second}>Every day.</T>
         </T>
         <T variant="body" color={colors.white} style={styles.body}>
           Five minutes with God to start your day. Read, pray and give thanks.
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.night },
   content: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space.xl, gap: space.md },
   title: { fontSize: HERO_SIZE, lineHeight: HERO_SIZE },
-  italic: { fontFamily: fonts.serifLightItalic, fontSize: HERO_SIZE, lineHeight: HERO_SIZE },
+  second: { fontFamily: fonts.serifLight, fontSize: HERO_SIZE, lineHeight: HERO_SIZE },
   body: { marginBottom: space.sm },
   ghost: { minHeight: size.touch, justifyContent: 'center' },
 });

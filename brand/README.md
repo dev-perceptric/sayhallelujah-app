@@ -90,7 +90,7 @@ Two families, both free for commercial use and included as font files:
 
 Rules:
 - Headlines are big and light. Let one headline fill the space and keep everything else small and quiet around it.
-- Use *italic* Boska for one phrase at most, like the hero's second line: "Say Hallelujah. *Every day.*"
+- No italics, anywhere. Set every line upright.
 - All caps only in `label`. Never set headlines in all caps.
 - Keep body lines under 70 characters.
 

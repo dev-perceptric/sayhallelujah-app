@@ -26,9 +26,7 @@ export const colors = {
 /** Font family names. Loaded in the root layout from assets/fonts. */
 export const fonts = {
   serifLight: 'Boska-Light',
-  serifLightItalic: 'Boska-LightItalic',
   serif: 'Boska-Regular',
-  serifItalic: 'Boska-Italic',
   sansLight: 'Switzer-Light',
   sans: 'Switzer-Regular',
   sansMedium: 'Switzer-Medium',
@@ -37,9 +35,7 @@ export const fonts = {
 
 export const fontFiles = {
   [fonts.serifLight]: require('@/assets/fonts/Boska-Light.ttf'),
-  [fonts.serifLightItalic]: require('@/assets/fonts/Boska-LightItalic.ttf'),
   [fonts.serif]: require('@/assets/fonts/Boska-Regular.ttf'),
-  [fonts.serifItalic]: require('@/assets/fonts/Boska-Italic.ttf'),
   [fonts.sansLight]: require('@/assets/fonts/Switzer-Light.ttf'),
   [fonts.sans]: require('@/assets/fonts/Switzer-Regular.ttf'),
   [fonts.sansMedium]: require('@/assets/fonts/Switzer-Medium.ttf'),
@@ -86,7 +82,7 @@ export const type = {
   title: { fontFamily: fonts.serifLight, fontSize: 28, lineHeight: 32 },
   verse: { fontFamily: fonts.serif, fontSize: 21, lineHeight: 28 },
   reading: { fontFamily: fonts.serif, fontSize: 20, lineHeight: 32 },
-  quote: { fontFamily: fonts.serifLightItalic, fontSize: 19, lineHeight: 25 },
+  quote: { fontFamily: fonts.serifLight, fontSize: 19, lineHeight: 25 },
   headline: { fontFamily: fonts.sansMedium, fontSize: 17, lineHeight: 22 },
   title3: { fontFamily: fonts.sansMedium, fontSize: 20, lineHeight: 25 },
   body: { fontFamily: fonts.sans, fontSize: 16, lineHeight: 23 },
