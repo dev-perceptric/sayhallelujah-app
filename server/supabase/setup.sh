@@ -173,25 +173,33 @@ cp "$HERE"/email-templates/*.html volumes/email-templates/
 set_env ENABLE_EMAIL_SIGNUP true
 set_env ENABLE_EMAIL_AUTOCONFIRM false
 
-# Codes are sent through Resend. The key is typed here, on the server, and only kept in .env.
-if [ "$(get_env SMTP_HOST)" != "smtp.resend.com" ]; then
+# Codes are sent through Amazon SES. The SMTP login is typed here, on the server, and only kept in .env.
+# Run with SES_SMTP_RESET=1 to type a new one.
+case "$(get_env SMTP_HOST)" in
+  email-smtp.*.amazonaws.com) ses_ready=${SES_SMTP_RESET:-0} ;;
+  *) ses_ready=1 ;;
+esac
+if [ "$ses_ready" = 1 ]; then
   if [ -t 0 ]; then
-    printf '   Paste your Resend API key (starts with re_), or press Enter to skip: '
-    read -rs resend_key
+    echo "   Email codes go out through Amazon SES. Press Enter at any question to skip."
+    read -rp "   SES region (like us-east-1): " ses_region
+    read -rp "   SES SMTP username: " ses_user
+    printf '   SES SMTP password (hidden): '
+    read -rs ses_pass
     echo
-    if [ -n "$resend_key" ]; then
-      set_env SMTP_HOST smtp.resend.com
-      set_env SMTP_PORT 465
-      set_env SMTP_USER resend
-      set_env SMTP_PASS "$resend_key"
+    if [ -n "$ses_region" ] && [ -n "$ses_user" ] && [ -n "$ses_pass" ]; then
+      set_env SMTP_HOST "email-smtp.$ses_region.amazonaws.com"
+      set_env SMTP_PORT 587
+      set_env SMTP_USER "$ses_user"
+      set_env SMTP_PASS "$ses_pass"
       set_env SMTP_ADMIN_EMAIL "$MAIL_FROM"
       set_env SMTP_SENDER_NAME SayHallelujah
-      echo "   saved. Codes come from $MAIL_FROM"
+      echo "   saved. Codes come from $MAIL_FROM through SES in $ses_region"
     else
-      warn "Skipped. Email codes won't send until you run this again with a Resend key."
+      warn "Skipped. Email codes won't send until you run this again with your SES SMTP login."
     fi
   else
-    warn "Email codes need a Resend API key. Run again with 'ssh -t' so the script can ask for it."
+    warn "Email codes need your SES SMTP login. Run again with 'ssh -t' so the script can ask for it."
   fi
 fi
 

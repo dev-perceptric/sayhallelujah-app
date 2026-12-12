@@ -58,18 +58,22 @@ update public.wall_posts set status = 'rejected' where id = '...';
 The script turns on:
 
 - **Sign in with Apple** for the app (`app.sayhallelujah`) and for Expo Go (`host.exp.Exponent`). The app uses Apple's native sheet, so no Apple secret key is needed.
-- **Email codes**: a 6-digit code instead of a link, sent through Resend from `hello@sayhallelujah.app`. The template is `email-templates/code.html`, served to Auth by a small `email-templates` container.
+- **Email codes**: a 6-digit code instead of a link, sent through Amazon SES from `hello@sayhallelujah.app`. The template is `email-templates/code.html`, served to Auth by a small `email-templates` container.
 - **Linking**, so a guest account can be saved with Apple or email and keep its posts.
 
 Before email codes work:
 
-1. In Resend, add the domain `sayhallelujah.app` and add its DNS records in Namecheap. Wait until Resend shows it as verified.
-2. Make a Resend API key with "Sending access".
-3. Run the setup with `ssh -t` so it can ask for the key. Type the key only into that prompt:
+1. In the SES console, pick the region you already use. Under **Identities**, create an identity for the domain `sayhallelujah.app` with Easy DKIM.
+2. Add the 3 DKIM CNAME records SES shows you in Namecheap. Wait until SES shows the domain as verified.
+3. Check that the region is out of the SES sandbox (**Account dashboard**). In the sandbox, SES only sends to addresses you verified yourself.
+4. Under **SMTP settings**, create SMTP credentials. These are a special username and password for SMTP, not your AWS access keys.
+5. Run the setup with `ssh -t` so it can ask for the region and the SMTP login. Type them only into that prompt:
 
 ```bash
 ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
 ```
+
+To change the SMTP login later, run it with `SES_SMTP_RESET=1` in front of `bash`.
 
 ## Still to do
 
