@@ -21,6 +21,7 @@ const ICONS = {
   share: { ios: 'square.and.arrow.up', other: 'share' },
   chevronRight: { ios: 'chevron.right', other: 'chevron_right' },
   chevronLeft: { ios: 'chevron.left', other: 'chevron_left' },
+  chevronDown: { ios: 'chevron.down', other: 'expand_more' },
   more: { ios: 'ellipsis', other: 'more_horiz' },
   heart: { ios: 'heart', other: 'favorite' },
   moon: { ios: 'moon.stars', other: 'bedtime' },

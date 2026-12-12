@@ -17,6 +17,7 @@ export const colors = {
   night: '#1D1A10',
   danger: '#A33A2A',
   scrim: 'rgba(29,26,16,0.45)',
+  glass: 'rgba(255,255,255,0.16)',
   hlYellow: '#FBE7A8',
   hlGreen: '#DCE3C2',
   hlPink: '#F6D3C8',

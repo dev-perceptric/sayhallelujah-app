@@ -47,6 +47,7 @@ export default function Player() {
     if (!finished || counted.current || !session) return;
     counted.current = true;
     actions.addMinutes(session.minutes);
+    if (session.kind === 'prayer') actions.markStep('prayer');
   }, [finished, session]);
 
   if (!session) return <Redirect href="/library" />;

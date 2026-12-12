@@ -15,6 +15,9 @@ export type GratitudeEntry = { id: string; day: DayKey; text: string };
 export type MyPrayer = { id: string; text: string; createdAt: string; answeredOn?: DayKey };
 export type Note = { text: string; updatedAt: string };
 
+/** Home screen steps. Each holds the last day it was done. */
+export type DayStep = 'verse' | 'prayer';
+
 export type Reminders = { morning: boolean; evening: boolean; wall: boolean; health: boolean };
 
 export type AppState = {
@@ -41,6 +44,7 @@ export type AppState = {
   planDays: Record<string, number[]>;
   lastRead: { book: number; chapter: number };
   reminders: Reminders;
+  steps: Partial<Record<DayStep, DayKey>>;
 };
 
 const PSALMS = 19;
@@ -76,6 +80,7 @@ const initialState: AppState = {
   planDays: {},
   lastRead: { book: PSALMS, chapter: PSALM_23 },
   reminders: { morning: true, evening: true, wall: true, health: false },
+  steps: {},
 };
 
 type Backend = { read: () => string | null; write: (value: string) => void; clear: () => void };
@@ -169,6 +174,8 @@ export const actions = {
         graceDays: needsGrace ? [...s.graceDays, yesterday] : s.graceDays,
       };
     }),
+
+  markStep: (step: DayStep) => setState((s) => ({ steps: { ...s.steps, [step]: todayKey() } })),
 
   addMinutes: (minutes: number) => setState((s) => ({ minutesPrayed: s.minutesPrayed + minutes })),
 
