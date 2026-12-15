@@ -15,6 +15,8 @@ export type WallTopic = 'Healing' | 'Family' | 'Work' | 'Thanks' | 'Other';
 export type GratitudeEntry = { id: string; day: DayKey; text: string };
 export type MyPrayer = { id: string; text: string; createdAt: string; answeredOn?: DayKey };
 export type Note = { text: string; updatedAt: string };
+/** One finished session, for the weekly recap. */
+export type PrayerLogEntry = { day: DayKey; sessionId: string; minutes: number };
 
 /** Home screen steps. Each holds the last day it was done. */
 export type DayStep = 'verse' | 'prayer';
@@ -54,6 +56,9 @@ export type AppState = {
   steps: Partial<Record<DayStep, DayKey>>;
   /** True once we have asked the person to save their account. */
   askedToSave: boolean;
+  prayerLog: PrayerLogEntry[];
+  /** The saved account this phone last synced with. Stays on the phone. */
+  syncedUserId: string | null;
 };
 
 const PSALMS = 19;
@@ -99,6 +104,8 @@ const initialState: AppState = {
   bookmarks: [],
   planDays: {},
   askedToSave: false,
+  prayerLog: [],
+  syncedUserId: null,
   lastRead: { book: PSALMS, chapter: PSALM_23 },
   reminders: { morning: true, evening: true, wall: true, health: false },
   steps: {},
@@ -158,7 +165,7 @@ export const setState = (update: (current: AppState) => Partial<AppState>): void
   scheduleSave();
 };
 
-const subscribe = (listener: () => void): (() => void) => {
+export const subscribe = (listener: () => void): (() => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);
 };
@@ -221,6 +228,14 @@ export const actions = {
   markStep: (step: DayStep) => setState((s) => ({ steps: { ...s.steps, [step]: todayKey() } })),
 
   addMinutes: (minutes: number) => setState((s) => ({ minutesPrayed: s.minutesPrayed + minutes })),
+
+  /** Records a finished session once per day, adds its minutes and counts it for the recap. */
+  logSession: (sessionId: string, minutes: number) =>
+    setState((s) => {
+      const day = todayKey();
+      if (s.prayerLog.some((entry) => entry.day === day && entry.sessionId === sessionId)) return { minutesPrayed: s.minutesPrayed + minutes };
+      return { minutesPrayed: s.minutesPrayed + minutes, prayerLog: [...s.prayerLog, { day, sessionId, minutes }] };
+    }),
 
   saveGratitude: (text: string) =>
     setState((s) => {

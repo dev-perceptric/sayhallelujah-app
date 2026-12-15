@@ -46,7 +46,7 @@ export default function Player() {
   useEffect(() => {
     if (!finished || counted.current || !session) return;
     counted.current = true;
-    actions.addMinutes(session.minutes);
+    actions.logSession(session.id, session.minutes);
     if (session.kind === 'prayer') actions.markStep('prayer');
   }, [finished, session]);
 

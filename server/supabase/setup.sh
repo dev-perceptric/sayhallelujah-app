@@ -150,6 +150,23 @@ for file in "$HERE"/migrations/*.sql; do
   echo "   applied: $name"
 done
 
+# Moderators approve new Prayer Wall requests from the Review screen in the app.
+moderators=$(psql_db -tA -c "select count(*) from app_private.moderators")
+if [ "$moderators" = "0" ]; then
+  if [ -t 0 ]; then
+    printf '   Email you will sign in with to review Prayer Wall posts (Enter to skip): '
+    read -r MODERATOR_EMAIL
+  fi
+  if [ -n "${MODERATOR_EMAIL:-}" ]; then
+    printf "insert into app_private.moderators (email) values (lower(btrim(:'email'))) on conflict do nothing;\n" |
+      psql_db -v email="$MODERATOR_EMAIL" -f -
+    echo "   moderator added: $MODERATOR_EMAIL"
+  else
+    warn "No moderator yet. New Prayer Wall posts wait for review. Add one later with:
+   docker compose exec db psql -U postgres -c \"insert into app_private.moderators (email) values ('you@example.com');\""
+  fi
+fi
+
 use_compose_file() {
   local current
   current=$(get_env COMPOSE_FILE)
