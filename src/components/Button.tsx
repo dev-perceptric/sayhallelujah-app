@@ -14,6 +14,8 @@ type Props = {
   onPress: () => void;
   variant?: Variant;
   icon?: IconName;
+  /** Puts the icon after the label, as for a Next button. */
+  trailing?: boolean;
   haptic?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -32,7 +34,7 @@ const FILL: Record<Variant, { bg: string; fg: string; border?: string }> = {
   glass: { bg: colors.glass, fg: colors.white },
 };
 
-export function Button({ label, onPress, variant = 'ink', icon, haptic, disabled, style, accessibilityHint, glow }: Props) {
+export function Button({ label, onPress, variant = 'ink', icon, trailing, haptic, disabled, style, accessibilityHint, glow }: Props) {
   const fill = FILL[variant];
   const press = () => {
     if (haptic) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -48,10 +50,11 @@ export function Button({ label, onPress, variant = 'ink', icon, haptic, disabled
       onPress={press}
       style={[styles.base, { backgroundColor: fill.bg, borderColor: fill.border ?? 'transparent', opacity: disabled ? alpha.pressed : 1 }, style]}>
       <Shine active={Boolean(glow) && !disabled} />
-      {icon ? <Icon name={icon} color={fill.fg} size={size.icon} /> : null}
+      {icon && !trailing ? <Icon name={icon} color={fill.fg} size={size.icon} /> : null}
       <T variant="button" color={fill.fg} style={variant === 'sage' && styles.serif}>
         {label}
       </T>
+      {icon && trailing ? <Icon name={icon} color={fill.fg} size={size.icon} /> : null}
     </Press>
   );
 }

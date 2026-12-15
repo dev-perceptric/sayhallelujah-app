@@ -79,8 +79,8 @@ export default function Bible() {
           </Text>
         ) : null}
         <View style={styles.nav}>
-          <Button label="Previous" variant="outline" icon="chevronLeft" disabled={!hasPrev} onPress={() => go(-1)} style={styles.flex} />
-          <Button label="Next" variant="ink" icon="chevronRight" disabled={!hasNext} onPress={() => go(1)} style={styles.flex} />
+          <Button label="Previous" variant="white" icon="chevronLeft" disabled={!hasPrev} onPress={() => go(-1)} style={styles.flex} />
+          <Button label="Next" variant="ink" icon="chevronRight" trailing disabled={!hasNext} onPress={() => go(1)} style={styles.flex} />
         </View>
         <T variant="caption" color={colors.muted} center>{VERSION_NAMES[version]} · public domain</T>
       </Screen>
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.xl },
   semibold: { fontFamily: fonts.sansSemibold },
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
-  versionBtn: { minWidth: size.touch, minHeight: size.chip - space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
+  versionBtn: { minWidth: size.touch, minHeight: size.chip - space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fieldBg },
   loading: { marginTop: space.huge },
   reading: { ...type.reading, color: colors.ink },
   num: { fontFamily: fonts.sansSemibold, fontSize: type.caption.fontSize, color: colors.sageText },

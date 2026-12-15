@@ -16,9 +16,9 @@ const PERCENT = 100;
 const CELL_WIDTH = `${PERCENT / DAYS_PER_WEEK}%` as const;
 const JOURNAL_PREVIEW = 2;
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label, right, bottom }: { value: string; label: string; right?: boolean; bottom?: boolean }) {
   return (
-    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+    <View style={[styles.stat, !right && styles.statRight, !bottom && styles.statBottom]} accessible accessibilityLabel={`${label}: ${value}`}>
       <T variant="title">{value}</T>
       <T variant="caption" color={colors.muted}>{label}</T>
     </View>
@@ -58,9 +58,9 @@ export default function Me() {
         ) : null}
         <View style={styles.stats}>
           <Stat value={`${streak.current}`} label="Day streak" />
-          <Stat value={`${streak.longest}`} label="Longest streak" />
-          <Stat value={`${minutes}`} label="Minutes prayed" />
-          <Stat value={`${prayedFor}`} label="People prayed for" />
+          <Stat value={`${streak.longest}`} label="Longest streak" right />
+          <Stat value={`${minutes}`} label="Minutes prayed" bottom />
+          <Stat value={`${prayedFor}`} label="People prayed for" right bottom />
         </View>
 
         <Card style={styles.grace}>
@@ -101,12 +101,14 @@ export default function Me() {
             <T color={colors.muted}>Nothing yet. Tap to write one thing you are thankful for.</T>
           </Card>
         ) : (
-          gratitude.slice(0, JOURNAL_PREVIEW).map((entry) => (
-            <Card key={entry.id}>
-              <T variant="caption" color={colors.muted}>{shortDay(entry.day, today)}</T>
-              <T variant="quote">{entry.text}</T>
-            </Card>
-          ))
+          <Card style={styles.journal}>
+            {gratitude.slice(0, JOURNAL_PREVIEW).map((entry, index) => (
+              <View key={entry.id} style={[styles.entry, index > 0 && styles.entryLine]}>
+                <T variant="caption" color={colors.muted}>{shortDay(entry.day, today)}</T>
+                <T variant="quote">{entry.text}</T>
+              </View>
+            ))}
+          </Card>
         )}
       </Screen>
     </>
@@ -116,8 +118,13 @@ export default function Me() {
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: space.xxs },
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  stat: { flexGrow: 1, flexBasis: size.tileWidth - space.xxl, backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg, gap: space.xxs },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.white, borderRadius: radius.md, overflow: 'hidden' },
+  stat: { width: '50%', padding: space.lg, gap: space.xxs },
+  statRight: { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.line },
+  statBottom: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },
+  journal: { paddingVertical: 0 },
+  entry: { gap: space.xxs, paddingVertical: space.lg },
+  entryLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   save: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.peach, borderColor: colors.peach },
   saveEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
   grace: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.sageSoft, borderColor: colors.sageSoft },

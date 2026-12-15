@@ -1,10 +1,11 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Empty, Screen, SectionHeader } from '@/components/Controls';
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { featuredPlan, PLANS, type Plan } from '@/data/plans';
 import { SESSIONS, SLEEP_SESSIONS, TOPIC_TILES, type Session } from '@/data/prayers';
@@ -16,25 +17,25 @@ const PERCENT = 100;
 
 function Tile({ title, detail, photo, onPress }: { title: string; detail: string; photo: Session['photo']; onPress: () => void }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${detail}`} onPress={onPress}>
+    <Press accessibilityRole="button" accessibilityLabel={`${title}, ${detail}`} onPress={onPress}>
       <Photo name={photo} scrim="bottom" radius={radius.md} style={styles.tile}>
         <T variant="headline" color={colors.white}>{title}</T>
         <T variant="caption" color={colors.white}>{detail}</T>
       </Photo>
-    </Pressable>
+    </Press>
   );
 }
 
 function SessionRow({ session }: { session: Session }) {
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push(`/player/${session.id}`)} style={styles.row}>
+    <Press accessibilityRole="button" onPress={() => router.push(`/player/${session.id}`)} style={styles.row}>
       <Photo name={session.photo} radius={radius.sm} style={styles.thumb} />
       <View style={styles.flex}>
         <T variant="headline">{session.title}</T>
         <T variant="sub" color={colors.muted}>{session.minutes} min · {session.subtitle}</T>
       </View>
       <Icon name="chevronRight" color={colors.muted} size={size.iconSmall} />
-    </Pressable>
+    </Press>
   );
 }
 
@@ -65,31 +66,31 @@ export default function Library() {
           <>
             {sessionHits.map((session) => <SessionRow key={session.id} session={session} />)}
             {planHits.map((plan) => (
-              <Pressable key={plan.id} accessibilityRole="button" onPress={() => router.push(`/plan/${plan.id}`)} style={styles.row}>
+              <Press key={plan.id} accessibilityRole="button" onPress={() => router.push(`/plan/${plan.id}`)} style={styles.row}>
                 <Photo name={plan.photo} radius={radius.sm} style={styles.thumb} />
                 <View style={styles.flex}>
                   <T variant="headline">{plan.title}</T>
                   <T variant="sub" color={colors.muted}>Plan · {planDetail(plan, planDays[plan.id]?.length ?? 0)}</T>
                 </View>
                 <Icon name="chevronRight" color={colors.muted} size={size.iconSmall} />
-              </Pressable>
+              </Press>
             ))}
             {sessionHits.length + planHits.length === 0 ? <Empty title="No matches" body={`Nothing found for "${query.trim()}". Try a topic like peace or sleep.`} /> : null}
           </>
         ) : (
           <>
-            <Pressable accessibilityRole="button" onPress={() => router.push(`/plan/${featured.id}`)}>
+            <Press accessibilityRole="button" onPress={() => router.push(`/plan/${featured.id}`)}>
               <Photo name={featured.photo} scrim="full" radius={radius.lg} style={styles.featured}>
                 <T variant="label" color={colors.white}>{featured.label}</T>
                 <T variant="title" color={colors.white}>{featured.title}</T>
                 <T variant="sub" color={colors.white}>{planDetail(featured, planDays[featured.id]?.length ?? 0)}</T>
               </Photo>
-            </Pressable>
+            </Press>
 
             <SectionHeader title="Pray about" />
             <View style={styles.grid}>
               {TOPIC_TILES.map((tile) => (
-                <Pressable
+                <Press
                   key={tile.title}
                   accessibilityRole="button"
                   accessibilityLabel={`Pray about ${tile.title}`}
@@ -98,7 +99,7 @@ export default function Library() {
                   <Photo name={tile.photo} scrim="bottom" radius={radius.md} style={styles.category}>
                     <T variant="headline" color={colors.white}>{tile.title}</T>
                   </Photo>
-                </Pressable>
+                </Press>
               ))}
             </View>
 
