@@ -25,6 +25,13 @@ const longestRun = (covered: ReadonlySet<DayKey>): number => {
   return best;
 };
 
+/** The streak as it stands on the given day, before or after that day's prayer. */
+export const streakOn = (prayedDays: readonly DayKey[], graceDays: readonly DayKey[], day: DayKey): { current: number; doneToday: boolean } => {
+  const covered = new Set([...prayedDays, ...graceDays]);
+  const doneToday = prayedDays.includes(day);
+  return { current: runFrom(covered, doneToday ? day : addDays(day, -1)), doneToday };
+};
+
 export type StreakInfo = {
   current: number;
   longest: number;

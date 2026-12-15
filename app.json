@@ -51,6 +51,42 @@
           "NSHealthUpdateUsageDescription": "SayHallelujah saves your prayer time to Apple Health as Mindful Minutes.",
           "background": false
         }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.app.sayhallelujah",
+          "widgets": [
+            {
+              "name": "VerseWidget",
+              "displayName": "Verse of the day",
+              "description": "Today's Bible verse, picked for your topics.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "src/widgets/VerseWidget.tsx"
+              },
+              "android": null
+            },
+            {
+              "name": "StreakWidget",
+              "displayName": "Prayer streak",
+              "description": "Your streak and whether you've prayed today.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "accessoryCircular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "src/widgets/StreakWidget.tsx"
+              },
+              "android": null
+            }
+          ]
+        }
       ]
     ],
     "experiments": {

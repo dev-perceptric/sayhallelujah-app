@@ -11,6 +11,7 @@ import { usePlusSync } from '@/services/purchases';
 import { usePushAlerts } from '@/services/push';
 import { useReminders } from '@/services/reminders';
 import { useAccountSync } from '@/services/sync';
+import { WidgetSync } from '@/services/widgets';
 import { useApp } from '@/store/app';
 import { colors, fontFiles, stackHeader } from '@/theme';
 
@@ -39,6 +40,7 @@ export default function RootLayout() {
     <Suspense fallback={<View style={{ flex: 1, backgroundColor: colors.cream }} />}>
       <SQLiteProvider databaseName={BIBLE_DATABASE} assetSource={{ assetId: bibleAsset }} options={{ useNewConnection: false }} useSuspense>
         <StatusBar style="dark" />
+        <WidgetSync />
         <Stack screenOptions={{ ...stackHeader, headerShown: false }}>
           <Stack.Protected guard={!onboarded}>
             <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
