@@ -67,7 +67,7 @@ $$;
 create function public.moderation_queue()
 returns table (
   id uuid, display_name text, topic public.wall_topic, body text, status public.post_status,
-  report_count integer, prayer_count integer, created_at timestamptz
+  report_count integer, prayer_count integer, created_at timestamptz, reasons text[]
 )
 language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -75,7 +75,8 @@ begin
     raise exception 'not_moderator';
   end if;
   return query
-    select p.id, p.display_name, p.topic, p.body, p.status, p.report_count, p.prayer_count, p.created_at
+    select p.id, p.display_name, p.topic, p.body, p.status, p.report_count, p.prayer_count, p.created_at,
+      array(select distinct r.reason from public.wall_reports r where r.post_id = p.id and r.reason is not null)
     from public.wall_posts p
     where p.status in ('pending', 'hidden')
     order by p.created_at
@@ -262,3 +263,26 @@ $$;
 
 create trigger send_review_alert after insert on public.wall_posts
   for each row execute function app_private.send_review_alert();
+
+-- Blocked people ---------------------------------------------------------------------
+
+-- Keep the name the person used, so the Blocked list can show who it is.
+alter table public.user_blocks
+  add column display_name text check (char_length(display_name) between 1 and 40);
+
+create or replace function public.block_author(post_id uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+declare
+  author uuid;
+  author_name text;
+begin
+  select p.user_id, p.display_name into author, author_name
+  from public.wall_posts p where p.id = block_author.post_id;
+  if author is null or author = auth.uid() then
+    return;
+  end if;
+  insert into public.user_blocks (blocker_id, blocked_id, display_name)
+  values (auth.uid(), author, author_name)
+  on conflict on constraint user_blocks_pkey do update set display_name = excluded.display_name;
+end;
+$$;

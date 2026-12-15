@@ -16,6 +16,7 @@ export type ModerationRow = {
   report_count: number;
   prayer_count: number;
   created_at: string;
+  reasons: string[];
 };
 
 export type Database = {
@@ -46,6 +47,12 @@ export type Database = {
       wall_reports: {
         Row: { post_id: string; reporter_id: string; reason: string | null; created_at: string };
         Insert: { post_id: string; reason?: string | null };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      user_blocks: {
+        Row: { blocker_id: string; blocked_id: string; created_at: string; display_name: string | null };
+        Insert: { blocked_id: string };
         Update: Record<string, never>;
         Relationships: [];
       };

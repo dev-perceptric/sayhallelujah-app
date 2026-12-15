@@ -6,6 +6,7 @@ import { Group, Row, Screen } from '@/components/Controls';
 import { BACKGROUNDS, MINUTE_CHOICES, VOICES } from '@/data/options';
 import { clockLabel } from '@/lib/clock';
 import { pick } from '@/lib/pick';
+import { useIsModerator } from '@/lib/useModerator';
 import { useAccount } from '@/services/account';
 import { LINKS, openLink, restorePurchases, TRIAL_DAYS } from '@/services/purchases';
 import { deleteServerAccount } from '@/services/wall';
@@ -47,6 +48,7 @@ export default function Settings() {
   const subscribed = Boolean(state.trialStartedOn);
   const account = useAccount();
   const accountLabel = account.provider === 'apple' ? 'Apple' : (account.email ?? 'Email');
+  const moderator = useIsModerator();
 
   return (
     <Screen>
@@ -72,6 +74,11 @@ export default function Settings() {
         <Row title="Voice" value={state.voice} onPress={() => pick('Voice', VOICES, actions.setVoice)} />
         <Row title="Background sound" value={state.background} onPress={() => pick('Background sound', BACKGROUNDS, actions.setBackground)} />
         <Row title="My topics" value={`${state.topics.length}`} onPress={() => router.push('/me/topics')} last />
+      </Group>
+
+      <Group title="Prayer Wall" footer="People you block are never told.">
+        <Row title="Blocked people" onPress={() => router.push('/me/blocked')} last={!moderator} />
+        {moderator ? <Row title="Review requests 🕊️" onPress={() => router.push('/me/review')} last /> : null}
       </Group>
 
       <Group title="Bible" footer={VERSION_NAMES[state.version]}>

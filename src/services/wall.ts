@@ -1,6 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 
-import type { PostStatus, WallTopicDb } from './database.types';
+import type { ModerationRow, PostStatus, WallTopicDb } from './database.types';
 import { ensureSignedIn, supabase } from './supabase';
 
 export type WallPost = {
@@ -11,6 +11,8 @@ export type WallPost = {
   status: PostStatus;
   prayers: number;
   createdAt: string;
+  answeredAt: string | null;
+  answerNote: string | null;
 };
 
 const FEED_SIZE = 50;
@@ -22,12 +24,13 @@ export const onWallChange = (listener: () => void): (() => void) => {
   return () => listeners.delete(listener);
 };
 const notifyWallChange = (): void => listeners.forEach((listener) => listener());
-const POST_COLUMNS = 'id, display_name, topic, body, status, prayer_count, created_at';
+const POST_COLUMNS = 'id, display_name, topic, body, status, prayer_count, created_at, answered_at, answer_note';
 
 /** Friendly text for the errors the database raises on purpose. */
 const SERVER_MESSAGES: Record<string, string> = {
   post_blocked: 'Please reword your request. Keep the wall kind and safe for everyone.',
   post_limit: 'You can share up to 5 requests a day. Try again tomorrow.',
+  not_moderator: 'Only moderators can do that.',
 };
 
 export class WallError extends Error {}
@@ -45,6 +48,8 @@ const toPost = (row: {
   status: PostStatus;
   prayer_count: number;
   created_at: string;
+  answered_at?: string | null;
+  answer_note?: string | null;
 }): WallPost => ({
   id: row.id,
   name: row.display_name,
@@ -53,6 +58,8 @@ const toPost = (row: {
   status: row.status,
   prayers: row.prayer_count,
   createdAt: row.created_at,
+  answeredAt: row.answered_at ?? null,
+  answerNote: row.answer_note ?? null,
 });
 
 /** Approved posts plus this person's own posts still waiting for review, newest first. */
@@ -99,6 +106,53 @@ export const blockAuthor = async (postId: string): Promise<void> => {
 export const deleteWallPost = async (postId: string): Promise<void> => {
   const { error } = await supabase.from('wall_posts').delete().eq('id', postId);
   if (error) fail(error);
+};
+
+/** Marks the person's own request answered. Everyone who prayed gets a thank-you alert. */
+export const markAnswered = async (postId: string, note: string): Promise<void> => {
+  const { error } = await supabase.rpc('mark_answered', { post_id: postId, note: note.trim() || null });
+  if (error) fail(error);
+  notifyWallChange();
+};
+
+/* ---------- Blocked people ---------- */
+
+export type BlockedPerson = { id: string; name: string; since: string };
+
+export const fetchBlocked = async (): Promise<BlockedPerson[]> => {
+  await ensureSignedIn();
+  const { data, error } = await supabase.from('user_blocks').select('blocked_id, display_name, created_at').order('created_at', { ascending: false });
+  if (error) return fail(error);
+  return data.map((row) => ({ id: row.blocked_id, name: row.display_name ?? 'Someone', since: row.created_at }));
+};
+
+export const unblock = async (personId: string): Promise<void> => {
+  const { error } = await supabase.from('user_blocks').delete().eq('blocked_id', personId);
+  if (error) fail(error);
+  notifyWallChange();
+};
+
+/* ---------- Moderators ---------- */
+
+export const isModerator = async (): Promise<boolean> => {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session || data.session.user.is_anonymous) return false;
+  const result = await supabase.rpc('is_moderator');
+  return result.data === true;
+};
+
+export type ReviewPost = WallPost & { reports: number; reasons: string[] };
+
+export const fetchReviewQueue = async (): Promise<ReviewPost[]> => {
+  const { data, error } = await supabase.rpc('moderation_queue');
+  if (error) return fail(error);
+  return data.map((row: ModerationRow) => ({ ...toPost(row), reports: row.report_count, reasons: row.reasons ?? [] }));
+};
+
+export const moderatePost = async (postId: string, status: PostStatus): Promise<void> => {
+  const { error } = await supabase.rpc('moderate_post', { post_id: postId, new_status: status });
+  if (error) fail(error);
+  notifyWallChange();
 };
 
 /** Removes the person's account and everything they posted, then signs out. */

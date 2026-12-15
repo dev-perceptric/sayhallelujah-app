@@ -10,6 +10,8 @@ export default function MeStack() {
       <Stack.Screen name="reminders" options={{ title: 'Reminders' }} />
       <Stack.Screen name="journal" options={{ title: 'Gratitude journal' }} />
       <Stack.Screen name="topics" options={{ title: 'My topics' }} />
+      <Stack.Screen name="blocked" options={{ title: 'Blocked people' }} />
+      <Stack.Screen name="review" options={{ title: 'Review requests' }} />
     </Stack>
   );
 }

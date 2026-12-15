@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -18,8 +18,9 @@ import { T } from '@/components/T';
 import { timeAgo, WALL_TOPICS } from '@/data/wall';
 import { fromKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
+import { useIsModerator } from '@/lib/useModerator';
 import { useWall } from '@/lib/useWall';
-import { blockAuthor, deleteWallPost, reportPost, setPrayed, WallError, type WallPost } from '@/services/wall';
+import { blockAuthor, deleteWallPost, markAnswered, moderatePost, reportPost, setPrayed, WallError, type WallPost } from '@/services/wall';
 import { actions, useApp, type MyPrayer, type WallTopic } from '@/store/app';
 import { alpha, colors, fonts, radius, size, space } from '@/theme';
 
@@ -48,6 +49,11 @@ const STATUS_NOTE: Record<WallPost['status'], string> = {
   rejected: "This one didn't go on the wall. Only you can see it.",
 };
 
+/** Reasons people can give when reporting a post. The danger reason also shows crisis numbers right away. */
+const REPORT_REASONS = ['Spam or selling', 'Hurtful or hateful', 'Not a prayer request', 'Someone may be in danger'] as const;
+const DANGER = REPORT_REASONS[3];
+const CRISIS_NOTE = 'If someone is in danger right now, call 911. In the US you can also call or text 988, the Suicide & Crisis Lifeline, any time.';
+
 const showError = (error: unknown) =>
   Alert.alert('Something went wrong', error instanceof WallError ? error.message : 'Check your connection and try again.');
 
@@ -71,7 +77,7 @@ type WallActions = { updatePost: (id: string, change: (post: WallPost) => WallPo
 
 /* ---------- Prayer Wall ---------- */
 
-function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolean; mine: boolean; wall: WallActions }) {
+function PostCard({ post, prayed, mine, wall, moderator }: { post: WallPost; prayed: boolean; mine: boolean; wall: WallActions; moderator: boolean }) {
   const [expanded, setExpanded] = useState(false);
   const [floats, setFloats] = useState(0);
   const waiting = post.status !== 'approved';
@@ -104,16 +110,60 @@ function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolea
     }
   };
 
+  const report = (reason: string) => {
+    run(() => reportPost(post.id, reason), 'Thanks for telling us. We hid this post for you and will look at it.')();
+    if (reason === DANGER) Alert.alert('Get help now', CRISIS_NOTE);
+  };
+
+  const hideForMe = () => {
+    actions.hidePost(post.id);
+    wall.removePost(post.id);
+  };
+
   const openMenu = () =>
     showMenu(undefined, [
-      { label: 'Report', destructive: true, run: run(() => reportPost(post.id, 'Reported from the app'), 'Thanks for telling us. We hid this post and will look at it.') },
+      { label: 'Hide this post', run: hideForMe },
+      { label: 'Report…', destructive: true, run: () => pick('Why are you reporting this?', REPORT_REASONS, report) },
       { label: `Block ${post.name === 'Anonymous' ? 'this person' : post.name}`, run: run(() => blockAuthor(post.id), "You won't see posts from this person anymore.") },
+      ...(moderator ? [{ label: 'Hide for everyone (moderator)', destructive: true, run: run(() => moderatePost(post.id, 'hidden'), 'Hidden from the wall.') }] : []),
     ]);
+
+  const saveAnswer = async (note: string) => {
+    try {
+      await markAnswered(post.id, note);
+      wall.updatePost(post.id, (current) => ({ ...current, answeredAt: new Date().toISOString(), answerNote: note.trim() || null }));
+      router.push({ pathname: '/celebrate', params: { kind: 'answered' } });
+    } catch (error) {
+      showError(error);
+    }
+  };
+
+  const answer = () => {
+    if (Platform.OS !== 'ios') {
+      saveAnswer('');
+      return;
+    }
+    Alert.prompt(
+      'God answered this 🙌',
+      'Add a short thank-you for everyone who prayed. They will get a note.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Share', onPress: (note?: string) => saveAnswer(note ?? '') },
+      ],
+      'plain-text',
+    );
+  };
 
   const confirmDelete = () =>
     Alert.alert('Delete your request?', 'It comes off the wall for everyone.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: run(() => deleteWallPost(post.id), 'Your request was deleted.') },
+    ]);
+
+  const openMyMenu = () =>
+    showMenu(undefined, [
+      ...(post.status === 'approved' && !post.answeredAt ? [{ label: '🙌 God answered this', run: answer }] : []),
+      { label: 'Delete', destructive: true, run: confirmDelete },
     ]);
 
   return (
@@ -128,10 +178,10 @@ function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolea
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={mine ? 'Delete your request' : 'Report or block'}
-          onPress={mine ? confirmDelete : openMenu}
+          accessibilityLabel={mine ? 'Options for your request' : 'Hide, report or block'}
+          onPress={mine ? openMyMenu : openMenu}
           style={styles.more}>
-          <Icon name={mine ? 'trash' : 'more'} color={colors.muted} size={mine ? size.iconSmall : size.icon} />
+          <Icon name="more" color={colors.muted} size={size.icon} />
         </Pressable>
       </View>
 
@@ -141,6 +191,13 @@ function PostCard({ post, prayed, mine, wall }: { post: WallPost; prayed: boolea
           <T variant="sub" color={colors.sageText} style={styles.semibold}>{expanded ? 'Show less' : 'Read more'}</T>
           <Chevron open={expanded} color={colors.sageText} />
         </Pressable>
+      ) : null}
+
+      {post.answeredAt ? (
+        <View style={styles.answeredNote}>
+          <T variant="sub" color={colors.sageText} style={styles.semibold}>🙌 God answered this</T>
+          {post.answerNote ? <T variant="callout">{post.answerNote}</T> : null}
+        </View>
       ) : null}
 
       {waiting ? (
@@ -189,6 +246,7 @@ function Wall({ wall, posts, loaded, error }: { wall: WallActions; posts: WallPo
   const prayedFor = useApp((s) => s.prayedFor);
   const hidden = useApp((s) => s.hiddenPosts);
   const myPostIds = useApp((s) => s.myPostIds);
+  const moderator = useIsModerator();
   const [topic, setTopic] = useState<WallTopic | null>(null);
   const visible = posts.filter((post) => !hidden.includes(post.id) && (!topic || post.topic === topic));
 
@@ -212,7 +270,7 @@ function Wall({ wall, posts, loaded, error }: { wall: WallActions; posts: WallPo
       {loaded && !error && visible.length === 0 ? <Quiet topic={topic} /> : null}
       {visible.map((post, index) => (
         <DropIn key={post.id} order={FIRST_CARD_ORDER + Math.min(index, MAX_STAGGER)}>
-          <PostCard post={post} prayed={prayedFor.includes(post.id)} mine={myPostIds.includes(post.id) || post.status !== 'approved'} wall={wall} />
+          <PostCard post={post} prayed={prayedFor.includes(post.id)} mine={myPostIds.includes(post.id) || post.status !== 'approved'} wall={wall} moderator={moderator} />
         </DropIn>
       ))}
     </>
@@ -417,5 +475,6 @@ const styles = StyleSheet.create({
   prayerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingBottom: space.lg, paddingLeft: size.icon + space.md },
   dot: { width: size.icon, height: size.icon, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   dotDone: { backgroundColor: colors.sage, borderColor: colors.sage },
+  answeredNote: { gap: space.xxs, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.peach },
   answeredHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch, marginTop: space.sm, paddingHorizontal: space.xs },
 });

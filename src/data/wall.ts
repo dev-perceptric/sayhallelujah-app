@@ -18,7 +18,12 @@ export const timeAgo = (iso: string): string => {
 /** Words that block a post before it reaches the wall. Expand with the server-side filter. */
 const BLOCKED_WORDS = ['fuck', 'shit', 'bitch', 'cunt', 'nigger', 'faggot', 'retard'];
 
-export const containsBlockedWord = (text: string): boolean => {
-  const lower = text.toLowerCase();
-  return BLOCKED_WORDS.some((word) => lower.includes(word));
-};
+/**
+ * Matches a blocked word only at the start of a word, like the server's `\m` check,
+ * so "Scunthorpe" or "shitake" spellings inside longer words do not trip it.
+ * Pattern: (?:^|[^a-z0-9])(?:fuck|shit|…) — a word start, then a blocked word.
+ * Test it: https://regex101.com/?regex=%28%3F%3A%5E%7C%5B%5Ea-z0-9%5D%29%28%3F%3Afuck%7Cshit%29&flags=gi&testString=what+the+shit%0Abullshit%0AScunthorpe
+ */
+const BLOCKED_PATTERN = new RegExp(`(?:^|[^a-z0-9])(?:${BLOCKED_WORDS.join('|')})`, 'i');
+
+export const containsBlockedWord = (text: string): boolean => BLOCKED_PATTERN.test(text);
