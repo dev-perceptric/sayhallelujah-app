@@ -11,6 +11,7 @@ import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
 import { BACKGROUNDS, VOICES } from '@/data/options';
 import { sessionById } from '@/data/prayers';
+import { logMindfulMinutes } from '@/services/health';
 import { useHasPlus } from '@/services/purchases';
 import { actions, useApp } from '@/store/app';
 import { alpha, colors, radius, size, space } from '@/theme';
@@ -48,6 +49,7 @@ export default function Player() {
     if (!finished || counted.current || !session) return;
     counted.current = true;
     actions.logSession(session.id, session.minutes);
+    logMindfulMinutes(session.minutes);
     if (session.kind === 'prayer') actions.markStep('prayer');
   }, [finished, session]);
 

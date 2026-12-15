@@ -1,13 +1,14 @@
 import { router } from 'expo-router';
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { VERSION_NAMES } from '@/bible/queries';
-import { Group, Row, Screen } from '@/components/Controls';
+import { Group, Row, Screen, ToggleRow } from '@/components/Controls';
 import { BACKGROUNDS, MINUTE_CHOICES, VOICES } from '@/data/options';
 import { clockLabel } from '@/lib/clock';
 import { pick } from '@/lib/pick';
 import { useIsModerator } from '@/lib/useModerator';
 import { useAccount } from '@/services/account';
+import { connectHealth } from '@/services/health';
 import { LINKS, manageSubscription, openLink, planStatus, type PlanStatus, restorePurchases, TRIAL_DAYS, TRIAL_WARNING_DAYS } from '@/services/purchases';
 import { trialEndLabel } from '@/lib/trial';
 import { deleteServerAccount } from '@/services/wall';
@@ -37,6 +38,21 @@ const planFooter = (plan: PlanStatus): string | undefined => {
   }
   if (plan.trialEnds) return `Your trial ends ${trialEndLabel(plan.trialEnds)}. It won't renew.`;
   return plan.renews ? 'Renews until you cancel. Cancel anytime in two taps.' : "Your plan is cancelled and won't renew.";
+};
+
+const toggleHealth = async (on: boolean) => {
+  if (!on) {
+    actions.setReminder('health', false);
+    return;
+  }
+  if (await connectHealth()) {
+    actions.setReminder('health', true);
+    return;
+  }
+  Alert.alert(
+    'Apple Health is not connected',
+    'Open the Health app, tap your picture, then Apps, SayHallelujah, and turn on Mindful Minutes. Apple Health also needs the App Store version of SayHallelujah.',
+  );
 };
 
 const deleteAll = async () => {
@@ -90,6 +106,12 @@ export default function Settings() {
         <Row title="Background sound" value={state.background} onPress={() => pick('Background sound', BACKGROUNDS, actions.setBackground)} />
         <Row title="My topics" value={`${state.topics.length}`} onPress={() => router.push('/me/topics')} last />
       </Group>
+
+      {Platform.OS === 'ios' ? (
+        <Group title="Apple Health" footer="Saves your prayer time as Mindful Minutes. SayHallelujah never reads your health data.">
+          <ToggleRow title="Save Mindful Minutes ❤️" value={state.reminders.health} onChange={toggleHealth} last />
+        </Group>
+      ) : null}
 
       <Group title="Prayer Wall" footer="People you block are never told.">
         <Row title="Blocked people" onPress={() => router.push('/me/blocked')} last={!moderator} />

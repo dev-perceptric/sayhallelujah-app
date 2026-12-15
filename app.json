@@ -43,7 +43,15 @@
       ],
       "expo-sqlite",
       "expo-apple-authentication",
-      "expo-notifications"
+      "expo-notifications",
+      [
+        "@kingstinct/react-native-healthkit",
+        {
+          "NSHealthShareUsageDescription": "SayHallelujah does not read your health data. It only saves your prayer time as Mindful Minutes.",
+          "NSHealthUpdateUsageDescription": "SayHallelujah saves your prayer time to Apple Health as Mindful Minutes.",
+          "background": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
