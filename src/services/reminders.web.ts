@@ -10,6 +10,8 @@ export const openNotificationSettings = (): void => undefined;
 
 export const syncReminders = async (): Promise<void> => undefined;
 
+export const syncTrialWarning = async (_trialEnds: Date | null): Promise<void> => undefined;
+
 export const useReminders = (): void => undefined;
 
 export const useReminderPermission = (): [ReminderPermission, () => Promise<ReminderPermission>] => ['unsupported', askForReminders];

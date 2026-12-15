@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { LINKS, PLAN_PRICES, TRIAL_DAYS, openLink, restorePurchases, startTrial, type PlanId } from '@/services/purchases';
+import { LINKS, TRIAL_DAYS, TRIAL_WARNING_DAYS, openLink, restorePurchases, startTrial, usePlans, type PlanId } from '@/services/purchases';
 import { colors, radius, size, space } from '@/theme';
 import { Button } from './Button';
 import { Screen } from './Controls';
 import { Icon, type IconName } from './Icon';
 import { T } from './T';
 
-const REMINDER_DAY = 5;
+const REMINDER_DAY = TRIAL_DAYS - TRIAL_WARNING_DAYS;
+const PLAN_ORDER: PlanId[] = ['yearly', 'monthly'];
 
 const STEPS: { icon: IconName; title: string; body: string }[] = [
   { icon: 'check', title: 'Today', body: 'Full access starts. Pray, listen and rest.' },
@@ -23,10 +24,16 @@ type Props = { onDone: () => void; onClose: () => void; closeLabel?: string };
 
 export function PaywallView({ onDone, onClose, closeLabel = 'Not now' }: Props) {
   const [plan, setPlan] = useState<PlanId>('yearly');
+  const [busy, setBusy] = useState(false);
   const insets = useSafeAreaInsets();
+  const { plans, savings } = usePlans();
+  const chosen = plans[plan];
 
   const start = async () => {
-    if (await startTrial(plan)) onDone();
+    setBusy(true);
+    const started = await startTrial(plan);
+    setBusy(false);
+    if (started) onDone();
   };
 
   return (
@@ -60,12 +67,12 @@ export function PaywallView({ onDone, onClose, closeLabel = 'Not now' }: Props) 
         ))}
       </View>
 
-      {(Object.keys(PLAN_PRICES) as PlanId[]).map((id) => {
-        const info = PLAN_PRICES[id];
+      {PLAN_ORDER.map((id) => {
+        const info = plans[id];
         const on = plan === id;
         return (
           <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setPlan(id)} style={[styles.plan, on && styles.planOn]}>
-            {id === 'yearly' ? <View style={styles.tag}><T variant="label" color={colors.ink}>Save 58%</T></View> : null}
+            {id === 'yearly' && savings > 0 ? <View style={styles.tag}><T variant="label" color={colors.ink}>Save {savings}%</T></View> : null}
             <View style={styles.flex}>
               <T variant="headline">{info.title} · {info.price}</T>
               <T variant="sub" color={colors.muted}>{info.detail}</T>
@@ -75,9 +82,9 @@ export function PaywallView({ onDone, onClose, closeLabel = 'Not now' }: Props) 
         );
       })}
 
-      <Button label="Start my free week" onPress={start} haptic />
+      <Button label={busy ? 'One moment…' : 'Start my free week'} onPress={start} disabled={busy} haptic />
       <T variant="caption" color={colors.muted} center>
-        {TRIAL_DAYS} days free, then {PLAN_PRICES[plan].price} per {plan === 'yearly' ? 'year' : 'month'}. Renews until you cancel.
+        {TRIAL_DAYS} days free, then {chosen.price} per {chosen.per}. Renews until you cancel. Cancel anytime in Settings at least a day before it renews.
       </T>
       <View style={styles.links}>
         <Pressable onPress={restorePurchases} hitSlop={space.sm}><T variant="caption" color={colors.muted} style={styles.underline}>Restore purchases</T></Pressable>

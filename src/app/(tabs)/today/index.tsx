@@ -28,6 +28,7 @@ import { verseForDay } from '@/data/verses';
 import { greeting, todayKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
+import { useHasPlus } from '@/services/purchases';
 import { actions, useApp, type Background, type BibleVersion, type DayStep } from '@/store/app';
 import { alpha, colors, fonts, motion, radius, size, space } from '@/theme';
 
@@ -86,7 +87,7 @@ export default function Today() {
   const background = useApp((s) => s.background);
   const displayName = useApp((s) => s.displayName);
   const steps = useApp((s) => s.steps);
-  const subscribed = useApp((s) => Boolean(s.trialStartedOn));
+  const subscribed = useHasPlus();
   const thanks = useApp((s) => s.gratitude.find((entry) => entry.day === today));
   const planDays = useApp((s) => s.planDays);
   const streak = useStreak();

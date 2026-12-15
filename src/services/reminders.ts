@@ -5,6 +5,7 @@ import { AppState as PhoneState, Linking } from 'react-native';
 
 import { reminderMessage } from '@/lib/reminderCopy';
 import { planReminders, REMINDER_ID_PREFIX, reminderSignature, type ReminderPermission } from '@/lib/reminderPlan';
+import { trialEndLabel, trialWarningAt, TRIAL_WARNING_DAYS } from '@/lib/trial';
 import { getState, useApp } from '@/store/app';
 
 const REMINDER_DATA = { kind: 'reminder' } as const;
@@ -69,6 +70,32 @@ export const syncReminders = (): Promise<void> => {
   return queue;
 };
 
+/* ---------- Trial heads-up ---------- */
+
+const TRIAL_WARNING_ID = 'sayhallelujah-trial-warning';
+const TRIAL_DATA = { kind: 'trial' } as const;
+
+/** Schedules one note two days before the free trial ends, or clears it when there is no trial to warn about. */
+export const syncTrialWarning = async (trialEnds: Date | null): Promise<void> => {
+  try {
+    await Notifications.cancelScheduledNotificationAsync(TRIAL_WARNING_ID);
+    const at = trialEnds ? trialWarningAt(trialEnds) : null;
+    if (!trialEnds || !at || (await reminderPermission()) !== 'granted') return;
+    await Notifications.scheduleNotificationAsync({
+      identifier: TRIAL_WARNING_ID,
+      content: {
+        title: `Your free trial ends in ${TRIAL_WARNING_DAYS} days`,
+        body: `SayHallelujah Plus starts on ${trialEndLabel(trialEnds)}. To cancel, tap here and choose Manage or cancel. You won't be charged if you cancel before then.`,
+        sound: true,
+        data: TRIAL_DATA,
+      },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at },
+    });
+  } catch (error) {
+    console.warn('Could not schedule the trial note', error);
+  }
+};
+
 /**
  * Keeps reminders in step with the app. Runs once at the root of the app.
  * Rebuilds when settings change, when today's prayer is done, and when the app comes back to the front.
@@ -95,6 +122,11 @@ export const useReminders = (): void => {
     if (data?.kind === 'recap') {
       Notifications.clearLastNotificationResponse();
       router.navigate({ pathname: '/recap', params: { week: typeof data.week === 'string' ? data.week : '' } });
+      return;
+    }
+    if (data?.kind === TRIAL_DATA.kind) {
+      Notifications.clearLastNotificationResponse();
+      router.navigate('/me/settings');
       return;
     }
     if (data?.kind !== REMINDER_DATA.kind) return;

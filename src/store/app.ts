@@ -23,6 +23,9 @@ export type DayStep = 'verse' | 'prayer';
 
 export type Reminders = { morning: boolean; evening: boolean; wall: boolean; health: boolean };
 
+/** The App Store subscription as RevenueCat last reported it. */
+export type PlusStatus = { active: boolean; trial: boolean; expiresAt: string | null; willRenew: boolean };
+
 export type AppState = {
   onboarded: boolean;
   topics: string[];
@@ -61,6 +64,8 @@ export type AppState = {
   prayerLog: PrayerLogEntry[];
   /** The saved account this phone last synced with. Stays on the phone. */
   syncedUserId: string | null;
+  /** Subscription from the App Store. Stays on the phone; RevenueCat restores it on a new one. */
+  plus: PlusStatus | null;
 };
 
 const PSALMS = 19;
@@ -108,6 +113,7 @@ const initialState: AppState = {
   askedToSave: false,
   prayerLog: [],
   syncedUserId: null,
+  plus: null,
   lastRead: { book: PSALMS, chapter: PSALM_23 },
   reminders: { morning: true, evening: true, wall: true, health: false },
   weeklyRecap: true,
@@ -207,6 +213,7 @@ export const actions = {
   setBackground: (background: Background) => setState(() => ({ background })),
   setReminder: (key: keyof Reminders, on: boolean) => setState((s) => ({ reminders: { ...s.reminders, [key]: on } })),
   setWeeklyRecap: (on: boolean) => setState(() => ({ weeklyRecap: on })),
+  setPlus: (plus: PlusStatus) => setState(() => ({ plus })),
 
   finishOnboarding: (startTrial: boolean) =>
     setState((s) => ({ onboarded: true, trialStartedOn: startTrial ? todayKey() : s.trialStartedOn })),

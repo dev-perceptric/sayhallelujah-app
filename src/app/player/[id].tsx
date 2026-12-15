@@ -11,6 +11,7 @@ import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
 import { BACKGROUNDS, VOICES } from '@/data/options';
 import { sessionById } from '@/data/prayers';
+import { useHasPlus } from '@/services/purchases';
 import { actions, useApp } from '@/store/app';
 import { alpha, colors, radius, size, space } from '@/theme';
 
@@ -28,7 +29,7 @@ export default function Player() {
   const version = useApp((s) => s.version);
   const voice = useApp((s) => s.voice);
   const background = useApp((s) => s.background);
-  const subscribed = useApp((s) => Boolean(s.trialStartedOn));
+  const subscribed = useHasPlus();
   const { data: passage } = usePassage(version, session?.passage);
   const [elapsed, setElapsed] = useState(0);
   const [playing, setPlaying] = useState(true);

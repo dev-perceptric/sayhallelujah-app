@@ -7,6 +7,7 @@ import { Suspense, useEffect } from 'react';
 import { View } from 'react-native';
 
 import { BIBLE_DATABASE, bibleAsset } from '@/bible/queries';
+import { usePlusSync } from '@/services/purchases';
 import { usePushAlerts } from '@/services/push';
 import { useReminders } from '@/services/reminders';
 import { useAccountSync } from '@/services/sync';
@@ -26,6 +27,7 @@ export default function RootLayout() {
   useReminders();
   useAccountSync();
   usePushAlerts();
+  usePlusSync();
 
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync();

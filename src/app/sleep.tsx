@@ -6,12 +6,12 @@ import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
 import { T } from '@/components/T';
 import { SLEEP_SESSIONS } from '@/data/prayers';
-import { useApp } from '@/store/app';
+import { useHasPlus } from '@/services/purchases';
 import { alpha, colors, radius, size, space } from '@/theme';
 
 export default function Sleep() {
   const insets = useSafeAreaInsets();
-  const subscribed = useApp((s) => Boolean(s.trialStartedOn));
+  const subscribed = useHasPlus();
   return (
     <Photo name="nightLake" scrim="full" style={styles.root}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + size.touch + space.lg, paddingBottom: insets.bottom + space.xl }]}>

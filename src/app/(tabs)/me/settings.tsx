@@ -8,7 +8,8 @@ import { clockLabel } from '@/lib/clock';
 import { pick } from '@/lib/pick';
 import { useIsModerator } from '@/lib/useModerator';
 import { useAccount } from '@/services/account';
-import { LINKS, openLink, restorePurchases, TRIAL_DAYS } from '@/services/purchases';
+import { LINKS, manageSubscription, openLink, planStatus, type PlanStatus, restorePurchases, TRIAL_DAYS, TRIAL_WARNING_DAYS } from '@/services/purchases';
+import { trialEndLabel } from '@/lib/trial';
 import { deleteServerAccount } from '@/services/wall';
 import { actions, DEFAULT_PRAYER_TIME, useApp, type AppState, type BibleVersion, type DailyMinutes } from '@/store/app';
 
@@ -22,6 +23,20 @@ const reminderSummary = (s: AppState): string => {
   const first = s.prayerTimes[Math.max(s.prayerDays.findIndex(Boolean), 0)] ?? DEFAULT_PRAYER_TIME;
   const time = s.sameTime ? clockLabel(first) : 'Custom times';
   return days === WEEKDAYS ? time : `${time}, ${days} days`;
+};
+
+const planValue = (plan: PlanStatus): string => {
+  if (!plan.active) return `${TRIAL_DAYS}-day free trial`;
+  return plan.trialEnds ? 'Free trial' : 'Active';
+};
+
+const planFooter = (plan: PlanStatus): string | undefined => {
+  if (!plan.active) return undefined;
+  if (plan.trialEnds && plan.renews) {
+    return `Your trial ends ${trialEndLabel(plan.trialEnds)}. Cancel before then and you won't be charged. We'll remind you ${TRIAL_WARNING_DAYS} days before.`;
+  }
+  if (plan.trialEnds) return `Your trial ends ${trialEndLabel(plan.trialEnds)}. It won't renew.`;
+  return plan.renews ? 'Renews until you cancel. Cancel anytime in two taps.' : "Your plan is cancelled and won't renew.";
 };
 
 const deleteAll = async () => {
@@ -45,7 +60,7 @@ const confirmDelete = () =>
 
 export default function Settings() {
   const state = useApp((s) => s);
-  const subscribed = Boolean(state.trialStartedOn);
+  const plan = planStatus(state);
   const account = useAccount();
   const accountLabel = account.provider === 'apple' ? 'Apple' : (account.email ?? 'Email');
   const moderator = useIsModerator();
@@ -85,8 +100,9 @@ export default function Settings() {
         <Row title="Version" value={state.version} onPress={() => pick('Bible version', VERSIONS, actions.setVersion)} last />
       </Group>
 
-      <Group title="Subscription">
-        <Row title="SayHallelujah Plus" value={subscribed ? 'Active' : `${TRIAL_DAYS}-day free trial`} onPress={() => router.push('/paywall')} />
+      <Group title="Subscription" footer={planFooter(plan)}>
+        <Row title="SayHallelujah Plus" value={planValue(plan)} onPress={plan.active ? manageSubscription : () => router.push('/paywall')} />
+        {plan.active ? <Row title="Manage or cancel" onPress={manageSubscription} /> : null}
         <Row title="Restore purchases" onPress={restorePurchases} last />
       </Group>
 
