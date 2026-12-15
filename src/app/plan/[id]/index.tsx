@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { minHeight: size.planHeader, padding: space.xl, paddingTop: size.planHeader / space.xxs, justifyContent: 'flex-end', gap: space.sm },
   list: { padding: space.lg, gap: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.white, borderWidth: size.hairline, borderColor: colors.line, minHeight: size.touch },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.white, minHeight: size.touch },
   rowNext: { borderColor: colors.sage, borderWidth: size.border },
   badge: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.fieldBg, alignItems: 'center', justifyContent: 'center' },
   badgeDone: { backgroundColor: colors.sageText },

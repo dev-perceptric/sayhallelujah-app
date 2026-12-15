@@ -182,19 +182,21 @@ export function Group({ title, children, footer }: { title?: string; children: R
 
 export function Row({ title, value, onPress, danger, last }: { title: string; value?: string; onPress?: () => void; danger?: boolean; last?: boolean }) {
   return (
-    <Pressable disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} onPress={onPress} style={({ pressed }) => [styles.row, !last && styles.rowLine, { opacity: pressed ? alpha.pressed : 1 }]}>
+    <Pressable disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined} onPress={onPress} style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
       <T variant="body" color={danger ? colors.danger : colors.ink} style={styles.flex}>{title}</T>
-      {value ? <T variant="callout" color={colors.muted}>{value}</T> : null}
-      {onPress && !danger ? <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} /> : null}
+      {value ? <T variant="body" color={colors.muted}>{value}</T> : null}
+      {onPress && !danger ? <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} weight="semibold" /> : null}
+      {last ? null : <View style={styles.rowLine} />}
     </Pressable>
   );
 }
 
 export function ToggleRow({ title, value, onChange, last }: { title: string; value: boolean; onChange: (on: boolean) => void; last?: boolean }) {
   return (
-    <View style={[styles.row, !last && styles.rowLine]}>
+    <View style={styles.row}>
       <T variant="body" style={styles.flex}>{title}</T>
       <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.sage, false: colors.line }} thumbColor={colors.white} accessibilityLabel={title} />
+      {last ? null : <View style={styles.rowLine} />}
     </View>
   );
 }
@@ -215,7 +217,7 @@ export const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.cream },
   screenContent: { padding: space.lg, paddingBottom: space.huge, gap: space.md },
-  card: { backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, padding: space.lg },
+  card: { backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg },
   chip: { minHeight: size.chip, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.white, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontFamily: fonts.sansMedium },
@@ -237,9 +239,10 @@ export const styles = StyleSheet.create({
   section: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: space.lg },
   group: { gap: space.sm, marginTop: space.sm },
   groupTitle: { marginLeft: space.lg },
-  groupBody: { backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, overflow: 'hidden' },
+  groupBody: { backgroundColor: colors.white, borderRadius: radius.md, overflow: 'hidden' },
   groupFooter: { marginHorizontal: space.lg },
-  row: { minHeight: size.touch + space.sm, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg },
-  rowLine: { borderBottomWidth: size.hairline, borderBottomColor: colors.line },
+  row: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
+  rowPressed: { backgroundColor: colors.fieldBg },
+  rowLine: { position: 'absolute', left: space.lg, right: 0, bottom: 0, height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   empty: { alignItems: 'center', gap: space.sm, padding: space.xxl },
 });

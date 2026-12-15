@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: space.xxs },
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  stat: { flexGrow: 1, flexBasis: size.tileWidth - space.xxl, backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, padding: space.lg, gap: space.xxs },
+  stat: { flexGrow: 1, flexBasis: size.tileWidth - space.xxl, backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg, gap: space.xxs },
   save: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.peach, borderColor: colors.peach },
   saveEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
   grace: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.sageSoft, borderColor: colors.sageSoft },

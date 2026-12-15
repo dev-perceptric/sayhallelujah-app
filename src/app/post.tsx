@@ -74,7 +74,7 @@ export default function Post() {
           style={styles.input}
           accessibilityLabel="Prayer request"
         />
-        <T variant="caption" color={colors.muted}>{text.length}/{MAX_LENGTH}</T>
+        <T variant="caption" color={colors.muted} style={styles.count}>{text.length}/{MAX_LENGTH}</T>
         <T variant="label" color={colors.muted}>Topic</T>
         <ChipRow>
           {WALL_TOPICS.map((item) => (
@@ -115,5 +115,6 @@ const styles = StyleSheet.create({
     color: colors.ink,
     textAlignVertical: 'top',
   },
+  count: { alignSelf: 'flex-end' },
   name: { minHeight: size.touch + space.sm, paddingHorizontal: space.lg, fontFamily: fonts.sans, fontSize: type.body.fontSize, color: colors.ink },
 });

@@ -246,7 +246,7 @@ const styles = StyleSheet.create({
   center: { alignItems: 'center', gap: space.sm },
   badge: { width: size.thumb + space.lg, height: size.thumb + space.lg, borderRadius: radius.pill, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
   badgeEmoji: { fontSize: size.iconLarge + space.sm, lineHeight: size.thumb },
-  benefits: { backgroundColor: colors.white, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, padding: space.lg, gap: space.md },
+  benefits: { backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg, gap: space.md },
   benefit: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   benefitEmoji: { fontSize: size.icon, lineHeight: size.iconLarge },
   apple: { height: size.button, width: '100%' },
