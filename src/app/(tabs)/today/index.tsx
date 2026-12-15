@@ -286,7 +286,7 @@ export default function Today() {
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
           <RecapCard />
 
-          <SectionHeader title="For later ✨" />
+          <SectionHeader title="For later" />
           <DropIn order={7}>
             <Press accessibilityRole="button" accessibilityLabel={`${plan.title}, open plan`} onPress={() => router.push(`/plan/${plan.id}`)}>
               <Photo name={plan.photo} scrim="left" radius={radius.lg} style={styles.plan}>
@@ -300,8 +300,8 @@ export default function Today() {
             </Press>
           </DropIn>
           <DropIn order={8} style={styles.tiles}>
-            <Tile photo="dusk" label="Tonight · 3 min" title="🌙 Evening reflection" icon="moon" onPress={() => router.push('/player/evening')} />
-            <Tile photo="nightLake" label="Can't sleep?" title="😴 Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
+            <Tile photo="dusk" label="Tonight · 3 min" title="Evening reflection" icon="sparkle" onPress={() => router.push('/player/evening')} />
+            <Tile photo="nightLake" label="Can't sleep?" title="Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
           </DropIn>
           <DropIn order={9}>
             <Press accessibilityRole="button" onPress={() => router.push('/pray')} style={styles.wall}>
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
   heroLine: { opacity: alpha.soft, maxWidth: size.verseCard + size.tileWidth },
   weekGlass: { marginTop: space.sm, padding: space.sm, borderRadius: radius.pill, backgroundColor: colors.glass },
   sheet: { marginTop: -space.xxl, paddingHorizontal: space.lg, gap: space.md },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md, borderWidth: size.hairline, borderColor: colors.line },
+  card: { backgroundColor: colors.white, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md },
   count: { flexDirection: 'row', alignItems: 'baseline' },
   allDone: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.sageSoft },
   allDoneEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },

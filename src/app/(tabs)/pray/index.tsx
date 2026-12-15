@@ -26,8 +26,8 @@ import { alpha, colors, fonts, radius, size, space } from '@/theme';
 
 type Tab = 'wall' | 'mine';
 const TABS = [
-  { value: 'wall', label: '🕊️ Prayer Wall' },
-  { value: 'mine', label: '🙏 My prayers' },
+  { value: 'wall', label: 'Prayer Wall' },
+  { value: 'mine', label: 'My prayers' },
 ] as const;
 
 const HERO_HEIGHT = 360;
@@ -431,7 +431,7 @@ export default function Pray() {
       </Photo>
 
       <View style={styles.sheet}>
-        <DropIn order={4} style={styles.tabs}>
+        <DropIn order={4}>
           <Segmented options={TABS} value={tab} onChange={setTab} />
         </DropIn>
         {tab === 'wall' ? <Wall wall={wall} posts={posts} loaded={loaded} error={error} /> : <Mine />}
@@ -449,8 +449,7 @@ const styles = StyleSheet.create({
   heroBottom: { gap: space.sm },
   heroLine: { opacity: alpha.soft },
   glassBtn: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.glass, alignItems: 'center', justifyContent: 'center' },
-  sheet: { marginTop: -space.xxl, paddingHorizontal: space.lg, gap: space.md },
-  tabs: { backgroundColor: colors.white, borderRadius: radius.lg, padding: space.sm },
+  sheet: { marginTop: -space.xxl, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.md, backgroundColor: colors.cream, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   loading: { marginVertical: space.xxl },
   post: { backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg, gap: space.md },
