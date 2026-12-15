@@ -32,7 +32,7 @@ export default function Sleep() {
                 <T variant="headline" color={colors.white}>{session.title}</T>
                 <T variant="sub" color={colors.white} style={styles.faint}>{session.subtitle} · {session.minutes} min</T>
               </View>
-              <View style={styles.action}><Icon name={locked ? 'lock' : 'play'} size={size.iconSmall} color={colors.ink} /></View>
+              <View style={styles.action}><Icon name={locked ? 'lock' : 'play'} size={size.iconSmall} color={colors.night} /></View>
             </Press>
           );
         })}

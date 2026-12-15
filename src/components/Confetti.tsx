@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions, type ColorValue } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { colors, motion, size } from '@/theme';
@@ -35,7 +35,7 @@ type Bit = {
   spin: number;
   flutter: number;
   size: number;
-  color: string;
+  color: ColorValue;
   emoji: string | null;
   delay: number;
 };

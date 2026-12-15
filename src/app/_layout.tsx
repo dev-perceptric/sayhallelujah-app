@@ -11,7 +11,9 @@ import { usePlusSync } from '@/services/purchases';
 import { usePushAlerts } from '@/services/push';
 import { useReminders } from '@/services/reminders';
 import { useAccountSync } from '@/services/sync';
+import { applyAppearance } from '@/services/appearance';
 import { WidgetSync } from '@/services/widgets';
+import { useScheme } from '@/lib/useScheme';
 import { useApp } from '@/store/app';
 import { colors, fontFiles, stackHeader } from '@/theme';
 
@@ -26,10 +28,14 @@ const FULL_SHEET = 1;
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(fontFiles);
   const onboarded = useApp((s) => s.onboarded);
+  const appearance = useApp((s) => s.appearance);
+  const scheme = useScheme();
   useReminders();
   useAccountSync();
   usePushAlerts();
   usePlusSync();
+
+  useEffect(() => applyAppearance(appearance), [appearance]);
 
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync();
@@ -40,7 +46,7 @@ export default function RootLayout() {
   return (
     <Suspense fallback={<View style={{ flex: 1, backgroundColor: colors.cream }} />}>
       <SQLiteProvider databaseName={BIBLE_DATABASE} assetSource={{ assetId: bibleAsset }} options={{ useNewConnection: false }} useSuspense>
-        <StatusBar style="dark" />
+        <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <WidgetSync />
         <Stack screenOptions={{ ...stackHeader, headerShown: false }}>
           <Stack.Protected guard={!onboarded}>

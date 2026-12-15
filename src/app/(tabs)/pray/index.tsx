@@ -217,8 +217,8 @@ function PostCard({ post, prayed, mine, wall, moderator }: { post: WallPost; pra
                 accessibilityLabel={prayed ? 'You prayed. Tap to undo.' : `Pray for ${post.name}`}
                 onPress={pray}
                 style={[styles.prayBtn, prayed && styles.prayBtnOn]}>
-                <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.white : colors.ink} />
-                <T variant="sub" color={prayed ? colors.white : colors.ink} style={styles.semibold}>{prayed ? '🙏 Prayed' : 'I prayed'}</T>
+                <Icon name={prayed ? 'check' : 'hands'} size={size.iconSmall} color={prayed ? colors.onInk : colors.ink} />
+                <T variant="sub" color={prayed ? colors.onInk : colors.ink} style={styles.semibold}>{prayed ? '🙏 Prayed' : 'I prayed'}</T>
               </Press>
               <FloatUp trigger={floats} emoji="🙏" />
             </View>
@@ -348,7 +348,7 @@ function Mine() {
           accessibilityLabel="New prayer"
         />
         <Press haptic accessibilityRole="button" accessibilityLabel="Add prayer" onPress={add} disabled={!draft.trim()} style={[styles.addBtn, !draft.trim() && styles.addOff]}>
-          <Icon name="plus" color={colors.white} size={size.iconSmall} />
+          <Icon name="plus" color={colors.onInk} size={size.iconSmall} />
         </Press>
       </DropIn>
       <T variant="caption" color={colors.muted} style={styles.hint}>Only you can see this list. Tap a prayer when God answers it.</T>
@@ -452,7 +452,7 @@ const styles = StyleSheet.create({
   sheet: { marginTop: -space.xxl, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.md, backgroundColor: colors.cream, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   loading: { marginVertical: space.xxl },
-  post: { backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg, gap: space.md },
+  post: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg, gap: space.md },
   postHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
   more: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center', marginRight: -space.md },
@@ -461,15 +461,15 @@ const styles = StyleSheet.create({
   postFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   prayBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.chip, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line },
   prayBtnOn: { backgroundColor: colors.sageText, borderColor: colors.sageText },
-  quiet: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl, paddingHorizontal: space.lg, backgroundColor: colors.white, borderRadius: radius.lg },
+  quiet: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl, paddingHorizontal: space.lg, backgroundColor: colors.card, borderRadius: radius.lg },
   quietIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   quietBtn: { alignSelf: 'stretch', marginTop: space.sm },
-  composer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.white, borderRadius: radius.md, paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.sm },
+  composer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.card, borderRadius: radius.md, paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.sm },
   input: { flex: 1, minHeight: size.touch, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink },
   addBtn: { width: size.touch - space.xs, height: size.touch - space.xs, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   addOff: { opacity: alpha.faint },
   hint: { marginHorizontal: space.xs },
-  prayer: { backgroundColor: colors.white, borderRadius: radius.md, paddingHorizontal: space.lg, overflow: 'hidden' },
+  prayer: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: space.lg, overflow: 'hidden' },
   prayerHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg },
   prayerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingBottom: space.lg, paddingLeft: size.icon + space.md },
   dot: { width: size.icon, height: size.icon, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },

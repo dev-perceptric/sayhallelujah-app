@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontFamily: fonts.sansSemibold },
   loading: { marginTop: space.xxl },
-  card: { backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg, gap: space.md },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg, gap: space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
   badge: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.xxs, backgroundColor: colors.sageSoft },

@@ -264,7 +264,7 @@ export default function Today() {
                     setQuestion(idea.question);
                   }}
                   style={[styles.idea, question === idea.question && styles.ideaOn]}>
-                  <T variant="caption" color={question === idea.question ? colors.white : colors.ink} style={styles.bold}>{idea.label}</T>
+                  <T variant="caption" color={question === idea.question ? colors.onInk : colors.ink} style={styles.bold}>{idea.label}</T>
                 </Press>
               ))}
             </View>
@@ -347,7 +347,7 @@ const styles = StyleSheet.create({
   heroLine: { opacity: alpha.soft, maxWidth: size.verseCard + size.tileWidth },
   weekGlass: { marginTop: space.sm, padding: space.sm, borderRadius: radius.pill, backgroundColor: colors.glass },
   sheet: { marginTop: -space.xxl, paddingHorizontal: space.lg, gap: space.md },
-  card: { backgroundColor: colors.white, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md },
+  card: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md },
   count: { flexDirection: 'row', alignItems: 'baseline' },
   allDone: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.sageSoft },
   allDoneEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
@@ -364,5 +364,5 @@ const styles = StyleSheet.create({
   tile: { height: size.tileHeight, padding: space.lg, justifyContent: 'space-between' },
   wall: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
   wallEmoji: { fontSize: size.icon, lineHeight: size.iconLarge },
-  wallIcon: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  wallIcon: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
 });

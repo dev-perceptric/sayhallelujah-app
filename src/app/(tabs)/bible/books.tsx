@@ -28,7 +28,7 @@ function Chapters({ book }: { book: number }) {
             accessibilityLabel={`Chapter ${chapter}`}
             onPress={() => open(chapter)}
             style={[styles.cell, on && styles.cellOn]}>
-            <T variant="callout" color={on ? colors.white : colors.ink} style={styles.semibold}>{chapter}</T>
+            <T variant="callout" color={on ? colors.onInk : colors.ink} style={styles.semibold}>{chapter}</T>
           </Pressable>
         );
       })}
@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
   semibold: { fontFamily: fonts.sansSemibold },
   headerBtn: { minWidth: size.touch, height: size.touch, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  cell: { width: size.touch + space.sm, height: size.touch + space.sm, borderRadius: radius.sm, backgroundColor: colors.white, borderWidth: size.hairline, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  cell: { width: size.touch + space.sm, height: size.touch + space.sm, borderRadius: radius.sm, backgroundColor: colors.card, borderWidth: size.hairline, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   cellOn: { backgroundColor: colors.ink, borderColor: colors.ink },
 });

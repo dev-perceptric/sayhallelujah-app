@@ -113,11 +113,11 @@ const styles = StyleSheet.create({
   stepIcon: { width: size.icon + space.sm, height: size.icon + space.sm, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' },
   included: { gap: space.sm, padding: space.lg, backgroundColor: colors.peach, borderRadius: radius.md },
   includedRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
-  plan: { flexDirection: 'row', alignItems: 'center', padding: space.lg, borderRadius: radius.md, backgroundColor: colors.white, borderWidth: size.border, borderColor: colors.line },
+  plan: { flexDirection: 'row', alignItems: 'center', padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: size.border, borderColor: colors.line },
   planOn: { borderColor: colors.ink },
   tag: { position: 'absolute', top: -space.md, right: space.lg, backgroundColor: colors.sage, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.xxs },
   radio: { width: size.icon + space.xxs, height: size.icon + space.xxs, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   radioOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  radioDot: { width: space.sm, height: space.sm, borderRadius: radius.pill, backgroundColor: colors.white },
+  radioDot: { width: space.sm, height: space.sm, borderRadius: radius.pill, backgroundColor: colors.onInk },
   links: { flexDirection: 'row', justifyContent: 'center', gap: space.xl },
 });

@@ -1,4 +1,5 @@
 import { SymbolView, type AndroidSymbol } from 'expo-symbols';
+import type { ColorValue } from 'react-native';
 import type { SFSymbol } from 'sf-symbols-typescript';
 
 import { colors, size } from '@/theme';
@@ -42,7 +43,7 @@ const ICONS = {
 
 export type IconName = keyof typeof ICONS;
 
-type Props = { name: IconName; size?: number; color?: string; weight?: 'regular' | 'medium' | 'semibold' };
+type Props = { name: IconName; size?: number; color?: ColorValue; weight?: 'regular' | 'medium' | 'semibold' };
 
 export function Icon({ name, size: iconSize = size.icon, color = colors.ink, weight = 'regular' }: Props) {
   const icon = ICONS[name];

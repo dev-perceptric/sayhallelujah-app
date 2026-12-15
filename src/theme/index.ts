@@ -1,29 +1,34 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- design tokens: this file is where the app's named sizes live */
 import type { TextStyle } from 'react-native';
 
-/** Brand colors. Matches brand/tokens.json. */
+import { toneColor } from './dynamic';
+import { fixedColors } from './palette';
+
+export { palette, type Scheme } from './palette';
+
+/**
+ * App colors. Most follow light and dark mode. `white`, `sage`, `night` and the glass and scrim
+ * colors stay the same, for text on photos and for the dark player screens.
+ */
 export const colors = {
-  cream: '#F8F3EA',
-  peach: '#FFE6C7',
-  white: '#FFFFFF',
-  line: '#E6D9C4',
-  fieldBg: '#EFE6D6',
-  ink: '#1D1A10',
-  muted: '#675D4E',
-  sage: '#8F9C6A',
-  sageText: '#5B6838',
-  sageSoft: '#E3E7CF',
-  halo: '#F2B544',
-  night: '#1D1A10',
-  danger: '#A33A2A',
-  scrim: 'rgba(29,26,16,0.45)',
-  glass: 'rgba(255,255,255,0.16)',
-  moteCore: 'rgba(255,250,236,0.95)',
-  moteGlow: 'rgba(255,228,170,0.85)',
-  hlYellow: '#FBE7A8',
-  hlGreen: '#DCE3C2',
-  hlPink: '#F6D3C8',
-} as const;
+  ...fixedColors,
+  cream: toneColor('cream'),
+  /** Raised surfaces such as cards and sheets: white in light mode. */
+  card: toneColor('card'),
+  peach: toneColor('peach'),
+  line: toneColor('line'),
+  fieldBg: toneColor('fieldBg'),
+  ink: toneColor('ink'),
+  /** Text and icons on an ink or sage-text fill. */
+  onInk: toneColor('onInk'),
+  muted: toneColor('muted'),
+  sageText: toneColor('sageText'),
+  sageSoft: toneColor('sageSoft'),
+  danger: toneColor('danger'),
+  hlYellow: toneColor('hlYellow'),
+  hlGreen: toneColor('hlGreen'),
+  hlPink: toneColor('hlPink'),
+};
 
 /** Font family names. One family, Plus Jakarta Sans, loaded in the root layout. */
 export const fonts = {

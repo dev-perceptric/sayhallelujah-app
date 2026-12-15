@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle, type ColorValue } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { colors, size, type as typeScale, type TypeVariant } from '@/theme';
@@ -21,7 +21,7 @@ export function DropIn({ order = 0, children, style }: { order?: number; childre
 }
 
 /** Short text that settles in word by word. Use for headlines only; long text should use DropIn. */
-export function DropWords({ text, variant = 'display', color = colors.ink, order = 0 }: { text: string; variant?: TypeVariant; color?: string; order?: number }) {
+export function DropWords({ text, variant = 'display', color = colors.ink, order = 0 }: { text: string; variant?: TypeVariant; color?: ColorValue; order?: number }) {
   const words = text.split(' ');
   const start = START_MS + order * STEP_MS;
   return (

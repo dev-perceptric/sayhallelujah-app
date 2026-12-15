@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   swatches: { flexDirection: 'row', gap: space.md },
   swatch: { width: size.touch, height: size.touch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: size.border, borderColor: 'transparent' },
   swatchOn: { borderColor: colors.ink },
-  bookmark: { backgroundColor: colors.white, marginLeft: 'auto' },
-  note: { minHeight: size.thumb, backgroundColor: colors.white, borderRadius: radius.sm, borderWidth: size.hairline, borderColor: colors.line, padding: space.md, fontFamily: fonts.sans, fontSize: type.body.fontSize, color: colors.ink },
+  bookmark: { backgroundColor: colors.card, marginLeft: 'auto' },
+  note: { minHeight: size.thumb, backgroundColor: colors.card, borderRadius: radius.sm, borderWidth: size.hairline, borderColor: colors.line, padding: space.md, fontFamily: fonts.sans, fontSize: type.body.fontSize, color: colors.ink },
   actions: { flexDirection: 'row', gap: space.md },
 });

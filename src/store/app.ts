@@ -10,6 +10,7 @@ export type DailyMinutes = 3 | 5 | 10;
 export type Highlight = 'yellow' | 'green' | 'pink';
 export type Voice = 'Grace' | 'Daniel' | 'Ruth';
 export type Background = 'Piano' | 'Rain' | 'Choir' | 'None';
+export type Appearance = 'system' | 'light' | 'dark';
 export type WallTopic = 'Healing' | 'Family' | 'Work' | 'Thanks' | 'Other';
 
 export type GratitudeEntry = { id: string; day: DayKey; text: string };
@@ -40,6 +41,8 @@ export type AppState = {
   version: BibleVersion;
   voice: Voice;
   background: Background;
+  /** Light, dark, or follow the phone. Kept on this phone only. */
+  appearance: Appearance;
   trialStartedOn: DayKey | null;
   prayedDays: DayKey[];
   graceDays: DayKey[];
@@ -96,6 +99,7 @@ const initialState: AppState = {
   version: 'KJV',
   voice: 'Grace',
   background: 'Piano',
+  appearance: 'system',
   trialStartedOn: null,
   prayedDays: [],
   graceDays: [],
@@ -211,6 +215,7 @@ export const actions = {
   setVersion: (version: BibleVersion) => setState(() => ({ version })),
   setVoice: (voice: Voice) => setState(() => ({ voice })),
   setBackground: (background: Background) => setState(() => ({ background })),
+  setAppearance: (appearance: Appearance) => setState(() => ({ appearance })),
   setReminder: (key: keyof Reminders, on: boolean) => setState((s) => ({ reminders: { ...s.reminders, [key]: on } })),
   setWeeklyRecap: (on: boolean) => setState(() => ({ weeklyRecap: on })),
   setPlus: (plus: PlusStatus) => setState(() => ({ plus })),

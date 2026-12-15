@@ -41,7 +41,7 @@ export default function PlanScreen() {
               onPress={() => router.push(`/plan/${plan.id}/${number}`)}
               style={[styles.row, next && styles.rowNext]}>
               <View style={[styles.badge, complete && styles.badgeDone]}>
-                {complete ? <Icon name="check" size={size.iconSmall} color={colors.white} /> : <T variant="caption" style={styles.semibold}>{number}</T>}
+                {complete ? <Icon name="check" size={size.iconSmall} color={colors.onInk} /> : <T variant="caption" style={styles.semibold}>{number}</T>}
               </View>
               <View style={styles.flex}>
                 <T variant="headline">{day.title}</T>
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { minHeight: size.planHeader, padding: space.xl, paddingTop: size.planHeader / space.xxs, justifyContent: 'flex-end', gap: space.sm },
   list: { padding: space.lg, gap: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.white, minHeight: size.touch },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.card, minHeight: size.touch },
   rowNext: { borderColor: colors.sage, borderWidth: size.border },
   badge: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.fieldBg, alignItems: 'center', justifyContent: 'center' },
   badgeDone: { backgroundColor: colors.sageText },

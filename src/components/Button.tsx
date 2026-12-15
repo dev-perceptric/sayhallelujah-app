@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type ColorValue, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, fonts, radius, size, space, alpha } from '@/theme';
 import { Icon, type IconName } from './Icon';
@@ -7,7 +7,7 @@ import { Shine } from './Motion';
 import { Press } from './Press';
 import { T } from './T';
 
-type Variant = 'ink' | 'white' | 'sage' | 'outline' | 'danger' | 'ghost' | 'glass';
+type Variant = 'ink' | 'white' | 'card' | 'sage' | 'outline' | 'danger' | 'ghost' | 'glass';
 
 type Props = {
   label: string;
@@ -24,10 +24,11 @@ type Props = {
   glow?: boolean;
 };
 
-const FILL: Record<Variant, { bg: string; fg: string; border?: string }> = {
-  ink: { bg: colors.ink, fg: colors.white },
-  white: { bg: colors.white, fg: colors.ink },
-  sage: { bg: colors.sage, fg: colors.ink },
+const FILL: Record<Variant, { bg: ColorValue; fg: ColorValue; border?: ColorValue }> = {
+  ink: { bg: colors.ink, fg: colors.onInk },
+  white: { bg: colors.white, fg: colors.night },
+  card: { bg: colors.card, fg: colors.ink },
+  sage: { bg: colors.sage, fg: colors.night },
   outline: { bg: 'transparent', fg: colors.ink, border: colors.ink },
   danger: { bg: colors.danger, fg: colors.white },
   ghost: { bg: 'transparent', fg: colors.muted },

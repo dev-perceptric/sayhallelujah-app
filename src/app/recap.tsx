@@ -75,7 +75,7 @@ export default function Recap() {
                 accessibilityState={{ selected: on }}
                 onPress={() => choose(option.value)}
                 style={[styles.toggleItem, on && styles.toggleOn]}>
-                <T variant="sub" color={on ? colors.ink : colors.white} style={styles.bold}>{option.label}</T>
+                <T variant="sub" color={on ? colors.night : colors.white} style={styles.bold}>{option.label}</T>
               </Pressable>
             );
           })}
@@ -87,7 +87,7 @@ export default function Recap() {
             {recap.days.map((key, index) => (
               <View key={key} style={styles.dayWrap} accessible accessibilityLabel={`${DAY_NAMES[index]}: ${recap.prayed[index] ? 'prayed' : 'no prayer'}`}>
                 <View style={[styles.day, recap.prayed[index] && styles.dayDone]}>
-                  {recap.prayed[index] ? <T variant="caption" color={colors.ink} style={styles.bold}>✓</T> : null}
+                  {recap.prayed[index] ? <T variant="caption" color={colors.night} style={styles.bold}>✓</T> : null}
                 </View>
                 <T variant="caption" color={colors.white}>{DAY_LETTERS[index]}</T>
               </View>

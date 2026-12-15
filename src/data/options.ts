@@ -1,6 +1,6 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- the daily goal and reminder choices are the values themselves */
 import { clock, type Clock } from '@/lib/clock';
-import type { Background, DailyMinutes, Voice } from '@/store/app';
+import type { Appearance, Background, DailyMinutes, Voice } from '@/store/app';
 
 export const MINUTE_CHOICES: { minutes: DailyMinutes; detail: string }[] = [
   { minutes: 3, detail: 'A quick verse and prayer' },
@@ -17,3 +17,7 @@ export const REMINDER_TIMES: { time: Clock; detail: string }[] = [
 
 export const VOICES: Voice[] = ['Grace', 'Daniel', 'Ruth'];
 export const BACKGROUNDS: Background[] = ['Piano', 'Rain', 'Choir', 'None'];
+
+/** Appearance choices in Settings, in the order they are shown. */
+export const APPEARANCE_LABELS: Record<Appearance, string> = { system: 'Match phone', light: 'Light', dark: 'Dark' };
+export const APPEARANCES: readonly Appearance[] = ['system', 'light', 'dark'];

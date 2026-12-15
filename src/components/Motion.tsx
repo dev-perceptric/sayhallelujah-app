@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle, type ColorValue } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -35,7 +35,7 @@ const HALF = 0.5;
 const ONE_AND_HALF = 1.5;
 
 /** A ring that grows out and fades each time `trigger` changes. Sits behind a round control. */
-export function PulseRing({ trigger, color = colors.sage, grow = RING_GROW, style }: { trigger: unknown; color?: string; grow?: number; style?: StyleProp<ViewStyle> }) {
+export function PulseRing({ trigger, color = colors.sage, grow = RING_GROW, style }: { trigger: unknown; color?: ColorValue; grow?: number; style?: StyleProp<ViewStyle> }) {
   const reduce = useReducedMotion();
   const t = useSharedValue(1);
   const mounted = useRef(false);

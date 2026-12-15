@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   bold: { fontFamily: fonts.sansSemibold },
   loading: { marginTop: space.xxl },
-  group: { backgroundColor: colors.white, borderRadius: radius.md, paddingHorizontal: space.lg },
+  group: { backgroundColor: colors.card, borderRadius: radius.md, paddingHorizontal: space.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: size.touch, paddingVertical: space.md },
   line: { borderBottomWidth: size.hairline, borderBottomColor: colors.line },
   avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },

@@ -105,7 +105,7 @@ export default function Post() {
 const styles = StyleSheet.create({
   input: {
     minHeight: size.verseCard - size.thumb,
-    backgroundColor: colors.white,
+    backgroundColor: colors.card,
     borderRadius: radius.md,
     borderWidth: size.hairline,
     borderColor: colors.line,

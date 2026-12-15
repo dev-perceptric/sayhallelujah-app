@@ -3,7 +3,7 @@ import { Alert, Platform } from 'react-native';
 
 import { VERSION_NAMES } from '@/bible/queries';
 import { Group, Row, Screen, ToggleRow } from '@/components/Controls';
-import { BACKGROUNDS, MINUTE_CHOICES } from '@/data/options';
+import { APPEARANCE_LABELS, APPEARANCES, BACKGROUNDS, MINUTE_CHOICES } from '@/data/options';
 import { READY_VOICES, useVoice } from '@/lib/voice';
 import { clockLabel } from '@/lib/clock';
 import { pick } from '@/lib/pick';
@@ -55,6 +55,16 @@ const toggleHealth = async (on: boolean) => {
     'Open the Health app, tap your picture, then Apps, SayHallelujah, and turn on Mindful Minutes. Apple Health also needs the App Store version of SayHallelujah.',
   );
 };
+
+const chooseAppearance = () =>
+  pick(
+    'Appearance',
+    APPEARANCES.map((choice) => APPEARANCE_LABELS[choice]),
+    (label) => {
+      const match = APPEARANCES.find((choice) => APPEARANCE_LABELS[choice] === label);
+      if (match) actions.setAppearance(match);
+    },
+  );
 
 const deleteAll = async () => {
   try {
@@ -118,6 +128,10 @@ export default function Settings() {
       <Group title="Prayer Wall" footer="People you block are never told.">
         <Row title="Blocked people" onPress={() => router.push('/me/blocked')} last={!moderator} />
         {moderator ? <Row title="Review requests 🕊️" onPress={() => router.push('/me/review')} last /> : null}
+      </Group>
+
+      <Group title="Display" footer="Match phone follows your iPhone's light and dark setting.">
+        <Row title="Appearance" value={APPEARANCE_LABELS[state.appearance]} onPress={chooseAppearance} last />
       </Group>
 
       <Group title="Bible" footer={VERSION_NAMES[state.version]}>

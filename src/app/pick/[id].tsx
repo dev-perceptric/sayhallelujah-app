@@ -66,13 +66,13 @@ function Detail({ pick }: { pick: Pick }) {
       {isSong ? (
         <View style={styles.actions}>
           <Button label="Listen on Apple Music" icon="music" onPress={() => open(pick.appleUrl)} />
-          <Button label="Open in Spotify" variant="white" onPress={() => open(spotifyUrl(pick))} />
+          <Button label="Open in Spotify" variant="card" onPress={() => open(spotifyUrl(pick))} />
           <T variant="caption" color={colors.muted} center>Preview courtesy of Apple Music.</T>
         </View>
       ) : (
         <View style={styles.actions}>
           <Button label="Watch the trailer" icon="play" onPress={() => open(trailerUrl(pick))} />
-          <Button label="Find where to watch" variant="white" onPress={() => open(whereToWatchUrl(pick))} />
+          <Button label="Find where to watch" variant="card" onPress={() => open(whereToWatchUrl(pick))} />
         </View>
       )}
     </>
@@ -102,7 +102,7 @@ function Preview({ uri, title }: { uri: string; title: string }) {
   return (
     <View style={styles.preview}>
       <Press haptic accessibilityRole="button" accessibilityLabel={status.playing ? `Pause preview of ${title}` : `Play preview of ${title}`} onPress={toggle} style={styles.play}>
-        <Icon name={status.playing ? 'pause' : 'play'} color={colors.white} />
+        <Icon name={status.playing ? 'pause' : 'play'} color={colors.onInk} />
       </Press>
       <View style={styles.previewBody}>
         <T variant="sub" style={styles.semibold}>{status.playing ? 'Playing preview' : 'Play a preview'}</T>
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   heading: { gap: space.xs },
   why: { paddingHorizontal: space.lg },
   semibold: { fontFamily: fonts.sansSemibold },
-  preview: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.white },
+  preview: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.card },
   play: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   previewBody: { flex: 1, gap: space.sm },
   actions: { gap: space.sm },

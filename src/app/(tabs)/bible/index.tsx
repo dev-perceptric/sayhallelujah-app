@@ -79,7 +79,7 @@ export default function Bible() {
           </Text>
         ) : null}
         <View style={styles.nav}>
-          <Button label="Previous" variant="white" icon="chevronLeft" disabled={!hasPrev} onPress={() => go(-1)} style={styles.flex} />
+          <Button label="Previous" variant="card" icon="chevronLeft" disabled={!hasPrev} onPress={() => go(-1)} style={styles.flex} />
           <Button label="Next" variant="ink" icon="chevronRight" trailing disabled={!hasNext} onPress={() => go(1)} style={styles.flex} />
         </View>
         <T variant="caption" color={colors.muted} center>{VERSION_NAMES[version]} · public domain</T>

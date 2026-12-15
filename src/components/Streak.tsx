@@ -70,7 +70,7 @@ export function WeekRow({ streak }: { streak: StreakInfo }) {
             key={day}
             active={isToday && !done}
             style={[styles.day, done && styles.dayDone, isToday && !done && styles.dayToday, fromKey(day) > fromKey(today) && styles.dayFuture]}>
-            <T variant="caption" color={done ? colors.white : colors.ink} style={styles.dayText}>
+            <T variant="caption" color={done ? colors.onInk : colors.ink} style={styles.dayText}>
               {DAY_LETTERS[index]}
             </T>
           </Breathe>
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.peach, paddingHorizontal: space.md, minHeight: size.chip - space.sm, borderRadius: radius.pill },
   pillText: { fontFamily: fonts.sansSemibold },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { width: size.day, height: size.day, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white, borderWidth: size.hairline, borderColor: colors.line },
+  day: { width: size.day, height: size.day, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card, borderWidth: size.hairline, borderColor: colors.line },
   dayDone: { backgroundColor: colors.ink, borderColor: colors.ink },
   dayToday: { backgroundColor: colors.sage, borderColor: colors.sage },
   dayFuture: { opacity: alpha.faint },

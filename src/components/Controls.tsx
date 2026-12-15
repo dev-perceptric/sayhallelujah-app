@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
+import { usePalette } from '@/lib/useScheme';
 import { alpha, colors, fonts, motion, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
 import { Press } from './Press';
@@ -47,7 +48,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       }}
       hitSlop={space.xs}
       style={[styles.chip, selected && styles.chipOn]}>
-      <T variant="sub" color={selected ? colors.white : colors.ink} style={styles.chipText}>
+      <T variant="sub" color={selected ? colors.onInk : colors.ink} style={styles.chipText}>
         {label}
       </T>
     </Press>
@@ -136,6 +137,7 @@ const FULL_FROM = 0.99;
 export function Progress({ value, light }: { value: number; light?: boolean }) {
   const clamped = Math.min(1, Math.max(0, value));
   const fill = useSharedValue(clamped);
+  const ink = usePalette().ink;
 
   useEffect(() => {
     fill.value = withTiming(clamped, { duration: motion.slow });
@@ -143,7 +145,7 @@ export function Progress({ value, light }: { value: number; light?: boolean }) {
 
   const bar = useAnimatedStyle(() => ({
     width: `${fill.value * PERCENT}%`,
-    backgroundColor: light ? colors.white : interpolateColor(fill.value, [0, FULL_FROM, 1], [colors.ink, colors.ink, colors.sage]),
+    backgroundColor: light ? colors.white : interpolateColor(fill.value, [0, FULL_FROM, 1], [ink, ink, colors.sage]),
   }));
 
   return (
@@ -217,8 +219,8 @@ export const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, backgroundColor: colors.cream },
   screenContent: { padding: space.lg, paddingBottom: space.huge, gap: space.md },
-  card: { backgroundColor: colors.white, borderRadius: radius.md, padding: space.lg },
-  chip: { minHeight: size.chip, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.white, justifyContent: 'center' },
+  card: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg },
+  chip: { minHeight: size.chip, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.card, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontFamily: fonts.sansMedium },
   chipRow: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
@@ -226,20 +228,20 @@ export const styles = StyleSheet.create({
   bleed: { marginHorizontal: -space.lg, flexGrow: 0 },
   seg: { backgroundColor: colors.fieldBg, borderRadius: radius.pill, padding: space.xs },
   segTrack: { flexDirection: 'row' },
-  segThumb: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill, backgroundColor: colors.white, shadowColor: colors.ink, shadowOpacity: alpha.shadow, shadowRadius: space.sm, shadowOffset: { width: 0, height: space.xxs } },
+  segThumb: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill, backgroundColor: colors.card, shadowColor: colors.night, shadowOpacity: alpha.shadow, shadowRadius: space.sm, shadowOffset: { width: 0, height: space.xxs } },
   segItem: { flex: 1, minHeight: size.chip, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  option: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.white, borderWidth: size.border, borderColor: colors.line },
+  option: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: size.border, borderColor: colors.line },
   optionOn: { borderColor: colors.ink },
   radio: { width: size.icon + space.xxs, height: size.icon + space.xxs, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   radioOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  radioDot: { width: space.sm, height: space.sm, borderRadius: radius.pill, backgroundColor: colors.white },
+  radioDot: { width: space.sm, height: space.sm, borderRadius: radius.pill, backgroundColor: colors.onInk },
   track: { height: size.progress, borderRadius: size.progress, backgroundColor: colors.line, overflow: 'hidden' },
   trackLight: { backgroundColor: 'rgba(255,255,255,0.3)' },
   fill: { height: '100%', backgroundColor: colors.ink },
   section: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: space.lg },
   group: { gap: space.sm, marginTop: space.sm },
   groupTitle: { marginLeft: space.lg },
-  groupBody: { backgroundColor: colors.white, borderRadius: radius.md, overflow: 'hidden' },
+  groupBody: { backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   groupFooter: { marginHorizontal: space.lg },
   row: { minHeight: size.touch, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
   rowPressed: { backgroundColor: colors.fieldBg },

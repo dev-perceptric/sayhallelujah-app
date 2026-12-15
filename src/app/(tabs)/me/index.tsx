@@ -87,7 +87,7 @@ export default function Me() {
               return (
                 <View key={day} style={styles.cell} accessible accessibilityLabel={label}>
                   <View style={[styles.dot, prayed && styles.dotPrayed, grace && styles.dotGrace, day === today && styles.dotToday]}>
-                    <T variant="caption" color={prayed ? colors.white : colors.ink}>{fromKey(day).getDate()}</T>
+                    <T variant="caption" color={prayed ? colors.onInk : colors.ink}>{fromKey(day).getDate()}</T>
                   </View>
                 </View>
               );
@@ -118,7 +118,7 @@ export default function Me() {
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: space.xxs },
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
-  stats: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.white, borderRadius: radius.md, overflow: 'hidden' },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', backgroundColor: colors.card, borderRadius: radius.md, overflow: 'hidden' },
   stat: { width: '50%', padding: space.lg, gap: space.xxs },
   statRight: { borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.line },
   statBottom: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.line },

@@ -34,7 +34,7 @@ export function PillButton({ icon, label, onPress, trailing, iconOnly, onWhite }
 
 const styles = StyleSheet.create({
   pill: { minHeight: size.chip, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.cream },
-  onWhite: { backgroundColor: colors.white },
+  onWhite: { backgroundColor: colors.card },
   trailing: { flexDirection: 'row-reverse' },
   round: { width: size.chip, paddingHorizontal: 0, justifyContent: 'center' },
   label: { fontFamily: fonts.sansSemibold },

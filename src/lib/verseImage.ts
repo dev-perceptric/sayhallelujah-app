@@ -1,6 +1,9 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- image sizes and text scales for the shared picture are fixed design data */
 import type { PhotoKey } from '@/data/photos';
-import { colors } from '@/theme';
+import { colors, palette } from '@/theme';
+
+/** The shared picture always uses light colors, whatever mode the phone is in. */
+const light = palette.light;
 
 export type ImageFormat = 'story' | 'square';
 
@@ -63,9 +66,9 @@ export type Backdrop = PhotoKey | Plain;
 
 /** Plain color cards and the text color that reads on each. */
 export const PLAIN_BACKDROPS: Record<Plain, { background: string; text: string; soft: string }> = {
-  cream: { background: colors.cream, text: colors.ink, soft: colors.muted },
+  cream: { background: light.cream, text: light.ink, soft: light.muted },
   sage: { background: colors.sage, text: colors.white, soft: colors.white },
-  ink: { background: colors.ink, text: colors.cream, soft: colors.cream },
+  ink: { background: colors.night, text: light.cream, soft: light.cream },
 };
 
 export const BACKDROPS: readonly Backdrop[] = ['ocean', 'meadow', 'dusk', 'lake', 'rose', 'night', 'cream', 'sage', 'ink'];

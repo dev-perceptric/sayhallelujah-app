@@ -8,7 +8,7 @@ export default function TabsLayout() {
       tintColor={colors.ink}
       iconColor={{ default: colors.muted, selected: colors.ink }}
       labelStyle={{ default: { fontFamily: fonts.sansMedium, color: colors.muted }, selected: { fontFamily: fonts.sansMedium, color: colors.ink } }}
-      backgroundColor={colors.white}
+      backgroundColor={colors.card}
       minimizeBehavior="never">
       <NativeTabs.Trigger name="today">
         <NativeTabs.Trigger.Label>Today</NativeTabs.Trigger.Label>

@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition, LayoutAnimationConfig, ZoomIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { colors, fonts, motion, radius, size, space } from '@/theme';
@@ -19,7 +19,7 @@ export const revealIn = FadeIn.duration(FADE_IN_MS);
 export const revealOut = FadeOut.duration(FADE_OUT_MS);
 
 /** A chevron that turns to point up while its section is open. */
-export function Chevron({ open, color = colors.muted }: { open: boolean; color?: string }) {
+export function Chevron({ open, color = colors.muted }: { open: boolean; color?: ColorValue }) {
   const turn = useSharedValue(open ? 1 : 0);
   useEffect(() => {
     turn.value = withTiming(open ? 1 : 0, { duration: TURN_MS });
