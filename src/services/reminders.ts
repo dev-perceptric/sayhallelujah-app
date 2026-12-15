@@ -46,7 +46,7 @@ const applyReminders = async (): Promise<void> => {
     planReminders(state).map((reminder) =>
       Notifications.scheduleNotificationAsync({
         identifier: reminder.id,
-        content: { ...reminderMessage(reminder.kind, reminder.day, state), sound: true, data: REMINDER_DATA },
+        content: { ...reminderMessage(reminder.kind, reminder.day, state), sound: true, data: reminder.kind === 'recap' ? { kind: 'recap', week: reminder.day } : REMINDER_DATA },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
       }),
     ),
@@ -91,7 +91,13 @@ export const useReminders = (): void => {
 
   useEffect(() => {
     const tapped = response?.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER;
-    if (!tapped || response.notification.request.content.data?.kind !== REMINDER_DATA.kind) return;
+    const data = tapped ? response.notification.request.content.data : undefined;
+    if (data?.kind === 'recap') {
+      Notifications.clearLastNotificationResponse();
+      router.navigate({ pathname: '/recap', params: { week: typeof data.week === 'string' ? data.week : '' } });
+      return;
+    }
+    if (data?.kind !== REMINDER_DATA.kind) return;
     Notifications.clearLastNotificationResponse();
     router.navigate('/today');
   }, [response]);

@@ -14,6 +14,7 @@ import { Dropdown, dropdownLayout } from '@/components/Dropdown';
 import { Icon, type IconName } from '@/components/Icon';
 import { Breathe, Tick } from '@/components/Motion';
 import { PillButton } from '@/components/PillButton';
+import { RecapCard } from '@/components/RecapCard';
 import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
 import { Motes, SkyTint } from '@/components/Sky';
@@ -282,6 +283,7 @@ export default function Today() {
             </Breathe>
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
+          <RecapCard />
 
           <SectionHeader title="For later ✨" />
           <DropIn order={7}>

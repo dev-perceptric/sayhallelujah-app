@@ -53,6 +53,8 @@ export type AppState = {
   planDays: Record<string, number[]>;
   lastRead: { book: number; chapter: number };
   reminders: Reminders;
+  /** Sunday evening note with the week's recap. */
+  weeklyRecap: boolean;
   steps: Partial<Record<DayStep, DayKey>>;
   /** True once we have asked the person to save their account. */
   askedToSave: boolean;
@@ -108,6 +110,7 @@ const initialState: AppState = {
   syncedUserId: null,
   lastRead: { book: PSALMS, chapter: PSALM_23 },
   reminders: { morning: true, evening: true, wall: true, health: false },
+  weeklyRecap: true,
   steps: {},
 };
 
@@ -203,6 +206,7 @@ export const actions = {
   setVoice: (voice: Voice) => setState(() => ({ voice })),
   setBackground: (background: Background) => setState(() => ({ background })),
   setReminder: (key: keyof Reminders, on: boolean) => setState((s) => ({ reminders: { ...s.reminders, [key]: on } })),
+  setWeeklyRecap: (on: boolean) => setState(() => ({ weeklyRecap: on })),
 
   finishOnboarding: (startTrial: boolean) =>
     setState((s) => ({ onboarded: true, trialStartedOn: startTrial ? todayKey() : s.trialStartedOn })),

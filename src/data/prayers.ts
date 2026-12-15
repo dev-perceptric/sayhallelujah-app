@@ -11,6 +11,8 @@ export type Session = {
   title: string;
   subtitle: string;
   minutes: number;
+  /** One word for what the session is about, used in the weekly recap ("Your top topic was peace"). */
+  theme: string;
   photo: PhotoKey;
   premium: boolean;
   /** Prayer text, read along now and voiced later. */
@@ -23,6 +25,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'morning-peace',
     kind: 'prayer',
+    theme: 'peace',
     title: 'Morning prayer for peace',
     subtitle: 'Start the day still',
     minutes: 5,
@@ -39,6 +42,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'anxiety',
     kind: 'prayer',
+    theme: 'peace',
     title: 'When you feel anxious',
     subtitle: 'Peace',
     minutes: 5,
@@ -55,6 +59,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'healing',
     kind: 'prayer',
+    theme: 'healing',
     title: 'A prayer for healing',
     subtitle: 'Healing',
     minutes: 5,
@@ -70,6 +75,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'family',
     kind: 'prayer',
+    theme: 'family',
     title: 'Pray for your family',
     subtitle: 'Family',
     minutes: 5,
@@ -85,6 +91,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'work',
     kind: 'prayer',
+    theme: 'work',
     title: 'Before work',
     subtitle: 'Work',
     minutes: 3,
@@ -100,6 +107,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'grief',
     kind: 'prayer',
+    theme: 'comfort',
     title: 'When you are grieving',
     subtitle: 'Grief',
     minutes: 5,
@@ -115,6 +123,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'thanks',
     kind: 'prayer',
+    theme: 'thankfulness',
     title: 'Give thanks',
     subtitle: 'Thankfulness',
     minutes: 3,
@@ -130,6 +139,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'evening',
     kind: 'reflection',
+    theme: 'reflection',
     title: 'Evening reflection',
     subtitle: 'Look back on your day',
     minutes: 3,
@@ -146,6 +156,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'storm',
     kind: 'sleep',
+    theme: 'rest',
     title: 'Jesus calms the storm',
     subtitle: 'Mark 4',
     minutes: 18,
@@ -156,6 +167,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'lost-sheep',
     kind: 'sleep',
+    theme: 'rest',
     title: 'The lost sheep',
     subtitle: 'Luke 15',
     minutes: 22,
@@ -166,6 +178,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'psalm-23',
     kind: 'sleep',
+    theme: 'rest',
     title: 'Psalm 23 at night',
     subtitle: 'Psalm 23',
     minutes: 12,
@@ -176,6 +189,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'psalm-121',
     kind: 'sleep',
+    theme: 'rest',
     title: 'He who keeps you',
     subtitle: 'Psalm 121',
     minutes: 10,

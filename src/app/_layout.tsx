@@ -63,6 +63,7 @@ export default function RootLayout() {
               options={{ presentation: 'formSheet', headerShown: true, title: '', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }}
             />
             <Stack.Screen name="share" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="plan/[id]/index" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
             <Stack.Screen name="plan/[id]/[day]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="sleep" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />

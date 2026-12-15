@@ -3,7 +3,7 @@ import type { AppState, GratitudeEntry, MyPrayer, Note, PrayerLogEntry } from '@
 /** Settings follow one side as a whole. Lists and journals combine both sides. */
 const SETTING_KEYS = [
   'onboarded', 'topics', 'minutes', 'version', 'voice', 'background', 'displayName', 'lastRead',
-  'reminders', 'prayerDays', 'prayerTimes', 'sameTime', 'eveningTime',
+  'reminders', 'prayerDays', 'prayerTimes', 'sameTime', 'eveningTime', 'weeklyRecap',
 ] as const satisfies readonly (keyof AppState)[];
 
 const LIST_KEYS = [

@@ -50,7 +50,7 @@ function DayPicker({ days, last }: { days: boolean[]; last?: boolean }) {
 
 export default function Reminders() {
   const state = useApp((s) => s);
-  const { reminders, prayerDays, prayerTimes, sameTime, eveningTime } = state;
+  const { reminders, prayerDays, prayerTimes, sameTime, eveningTime, weeklyRecap } = state;
   const [permission, ask] = useReminderPermission();
   const daily = reminders.morning;
   const activeDays = WEEK_ORDER.filter((weekday) => prayerDays[weekday]);
@@ -97,6 +97,18 @@ export default function Reminders() {
 
       <Group title="Prayer Wall 🕊️" footer="Get a note when someone prays for your request, and when a request you prayed for is answered.">
         <ToggleRow title="Prayer Wall alerts" value={reminders.wall} onChange={(on) => turn('wall', on)} last />
+      </Group>
+
+      <Group title="Weekly recap 📊" footer="A short look back at your week, Sundays at 7:00 PM.">
+        <ToggleRow
+          title="Sunday recap"
+          value={weeklyRecap}
+          onChange={async (on) => {
+            actions.setWeeklyRecap(on);
+            if (on && permission === 'undetermined') await ask();
+          }}
+          last
+        />
       </Group>
 
       {permission === 'unsupported' ? (

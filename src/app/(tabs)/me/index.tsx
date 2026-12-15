@@ -71,7 +71,7 @@ export default function Me() {
           </View>
         </Card>
 
-        <SectionHeader title={monthName(today)} />
+        <SectionHeader title={monthName(today)} action="Weekly recap" onAction={() => router.push('/recap')} />
         <Card>
           <View style={styles.month}>
             {WEEKDAYS.map((day, index) => (
