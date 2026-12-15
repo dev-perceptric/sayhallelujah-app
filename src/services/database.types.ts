@@ -56,6 +56,26 @@ export type Database = {
         Update: Record<string, never>;
         Relationships: [];
       };
+      picks: {
+        Row: {
+          id: string;
+          kind: string;
+          topic: string;
+          title: string;
+          artist: string | null;
+          year: string | null;
+          why: string;
+          art: string | null;
+          preview: string | null;
+          apple_url: string | null;
+          photo: string | null;
+          sort: number;
+          active: boolean;
+        };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
       user_state: {
         Row: { user_id: string; data: Json; updated_at: string };
         Insert: { data: Json };

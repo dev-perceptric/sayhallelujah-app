@@ -20,6 +20,7 @@ SplashScreen.preventAutoHideAsync();
 const GRATITUDE_SHEET_HEIGHT = 0.75;
 const POST_SHEET_HEIGHT = 0.85;
 const ACCOUNT_SHEET_HEIGHT = 0.9;
+const PICK_SHEET_HEIGHT = 0.9;
 const FULL_SHEET = 1;
 
 export default function RootLayout() {
@@ -65,6 +66,10 @@ export default function RootLayout() {
             <Stack.Screen
               name="verse"
               options={{ presentation: 'formSheet', headerShown: true, title: '', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }}
+            />
+            <Stack.Screen
+              name="pick/[id]"
+              options={{ presentation: 'formSheet', headerShown: true, title: '', sheetAllowedDetents: [PICK_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
             />
             <Stack.Screen name="share" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />

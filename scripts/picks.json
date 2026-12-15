@@ -1,0 +1,50 @@
+{
+  "about": "Hand-picked songs and films for Watch and Listen. Songs are Apple catalog track ids; scripts/make-picks.mjs looks them up. Films have no Apple data, so they link to trailer and where-to-watch searches.",
+  "topics": ["Peace", "Healing", "Family", "Work", "Grief", "Thankfulness"],
+  "songs": [
+    { "id": 1522374445, "topic": "Peace", "why": "For a racing mind at the end of the day." },
+    { "id": 1747611499, "topic": "Peace", "why": "An old hymn for when life feels out of control." },
+    { "id": 1829826751, "topic": "Peace", "why": "For stepping into the unknown with trust." },
+    { "id": 1695949687, "topic": "Peace", "why": "A reminder that He has been faithful before." },
+    { "id": 1597386257, "topic": "Peace", "why": "For days when everything else feels shaky." },
+
+    { "id": 1748012533, "topic": "Healing", "why": "Looking back on every way God has carried you." },
+    { "id": 1791141662, "topic": "Healing", "why": "For waiting rooms and long nights of hoping." },
+    { "id": 1557087898, "topic": "Healing", "why": "For when you need to hear you are enough." },
+    { "id": 1748012532, "topic": "Healing", "why": "Praise as a way to fight back fear." },
+    { "id": 777871942, "topic": "Healing", "why": "A simple prayer you can sing when you are worn out." },
+
+    { "id": 1503421630, "topic": "Family", "why": "A blessing to pray over the people you love." },
+    { "id": 1379828113, "topic": "Family", "why": "On the kind of Father God is to us." },
+    { "id": 1709436145, "topic": "Family", "why": "For holding on to what God has promised your home." },
+    { "id": 1447184844, "topic": "Family", "why": "For anyone in your house who feels not good enough." },
+
+    { "id": 1401561666, "topic": "Work", "why": "For putting God first before the day gets busy." },
+    { "id": 1150732526, "topic": "Work", "why": "For the project or plan that has not worked out yet." },
+    { "id": 1566041336, "topic": "Work", "why": "For pressure you cannot handle on your own." },
+    { "id": 1343907449, "topic": "Work", "why": "Saying yes to God, whatever the week brings." },
+
+    { "id": 1568358903, "topic": "Grief", "why": "For missing someone who is home with God." },
+    { "id": 1545538398, "topic": "Grief", "why": "For trusting God when the answer is not what you hoped." },
+    { "id": 1555203630, "topic": "Grief", "why": "Picturing the day we see Jesus face to face." },
+    { "id": 742907896, "topic": "Grief", "why": "For when you cannot hold yourself together." },
+    { "id": 1402762844, "topic": "Grief", "why": "Hope that is bigger than loss." },
+
+    { "id": 1748026587, "topic": "Thankfulness", "why": "When thank you does not feel like enough." },
+    { "id": 1524503576, "topic": "Thankfulness", "why": "For the things God turned around in your life." },
+    { "id": 1633492521, "topic": "Thankfulness", "why": "Joining the oldest song of praise there is." },
+    { "id": 1491253195, "topic": "Thankfulness", "why": "For a Sunday morning kind of joy, any day." },
+    { "id": 1716928539, "topic": "Thankfulness", "why": "Thanks for the cross, simple and deep." }
+  ],
+  "films": [
+    { "id": "the-chosen", "title": "The Chosen", "year": "Series", "topic": "Peace", "photo": "hill", "why": "The life of Jesus through the eyes of the people who met Him." },
+    { "id": "soul-surfer", "title": "Soul Surfer", "year": "2011", "topic": "Healing", "photo": "waves", "why": "A true story of faith after a life-changing injury." },
+    { "id": "miracles-from-heaven", "title": "Miracles from Heaven", "year": "2016", "topic": "Healing", "photo": "window", "why": "A family holding on to faith through a child's illness." },
+    { "id": "the-prince-of-egypt", "title": "The Prince of Egypt", "year": "1998", "topic": "Family", "photo": "dusk", "why": "The story of Moses, one to watch with the kids." },
+    { "id": "war-room", "title": "War Room", "year": "2015", "topic": "Family", "photo": "bench", "why": "What prayer can do for a marriage." },
+    { "id": "overcomer", "title": "Overcomer", "year": "2019", "topic": "Work", "photo": "path", "why": "A coach learns where his worth really comes from." },
+    { "id": "jesus-revolution", "title": "Jesus Revolution", "year": "2023", "topic": "Work", "photo": "group", "why": "How a few people saying yes to God started something big." },
+    { "id": "i-can-only-imagine", "title": "I Can Only Imagine", "year": "2018", "topic": "Grief", "photo": "candle", "why": "The true story of a father, a son, and a famous song." },
+    { "id": "shadowlands", "title": "Shadowlands", "year": "1993", "topic": "Grief", "photo": "night", "why": "C.S. Lewis, love, and losing someone you love." }
+  ]
+}

@@ -36,6 +36,8 @@ const ICONS = {
   mail: { ios: 'envelope', other: 'mail' },
   refresh: { ios: 'arrow.clockwise', other: 'refresh' },
   textformat: { ios: 'textformat.size', other: 'format_size' },
+  film: { ios: 'film', other: 'movie' },
+  music: { ios: 'music.note', other: 'music_note' },
 } as const satisfies Record<string, { ios: SFSymbol; other: AndroidSymbol }>;
 
 export type IconName = keyof typeof ICONS;

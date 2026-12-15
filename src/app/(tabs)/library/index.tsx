@@ -2,13 +2,16 @@ import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Empty, Screen, SectionHeader } from '@/components/Controls';
+import { Chip, ChipRow, Empty, Screen, SectionHeader } from '@/components/Controls';
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
+import { PickCard } from '@/components/PickCard';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { featuredPlan, PLANS, type Plan } from '@/data/plans';
 import { SESSIONS, SLEEP_SESSIONS, TOPIC_TILES, type Session } from '@/data/prayers';
+import { PICK_TOPICS, type PickTopic } from '@/lib/picks';
+import { usePicks } from '@/services/picks';
 import { useApp } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
 
@@ -43,6 +46,8 @@ const planDetail = (plan: Plan, done: number) => (done > 0 ? `${done} of ${plan.
 
 export default function Library() {
   const [query, setQuery] = useState('');
+  const [topic, setTopic] = useState<PickTopic>(PICK_TOPICS[0]);
+  const picks = usePicks();
   const planDays = useApp((s) => s.planDays);
   const { plan: featured } = featuredPlan();
   const search = query.trim().toLowerCase();
@@ -115,6 +120,16 @@ export default function Library() {
               {PLANS.map((plan) => (
                 <Tile key={plan.id} title={plan.title} detail={planDetail(plan, planDays[plan.id]?.length ?? 0)} photo={plan.photo} onPress={() => router.push(`/plan/${plan.id}`)} />
               ))}
+            </ScrollView>
+
+            <SectionHeader title="Watch and Listen" />
+            <ChipRow scroll>
+              {PICK_TOPICS.map((item) => (
+                <Chip key={item} label={item} selected={topic === item} onPress={() => setTopic(item)} />
+              ))}
+            </ChipRow>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
+              {picks.filter((pick) => pick.topic === topic).map((pick) => <PickCard key={pick.id} pick={pick} />)}
             </ScrollView>
           </>
         )}
