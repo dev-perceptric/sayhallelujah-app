@@ -24,6 +24,8 @@ export const onWallChange = (listener: () => void): (() => void) => {
   return () => listeners.delete(listener);
 };
 const notifyWallChange = (): void => listeners.forEach((listener) => listener());
+/** Reloads open wall screens, for example when a prayer alert arrives. */
+export const refreshWall = notifyWallChange;
 const POST_COLUMNS = 'id, display_name, topic, body, status, prayer_count, created_at, answered_at, answer_note';
 
 /** Friendly text for the errors the database raises on purpose. */
@@ -158,6 +160,7 @@ export const moderatePost = async (postId: string, status: PostStatus): Promise<
 /** Removes the person's account and everything they posted, then signs out. */
 export const deleteServerAccount = async (): Promise<void> => {
   const { data } = await supabase.auth.getSession();
+  // The server drops this phone's push address along with the account.
   if (!data.session) return;
   const { error } = await supabase.rpc('delete_my_account');
   if (error) fail(error);

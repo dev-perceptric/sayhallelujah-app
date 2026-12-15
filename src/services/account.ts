@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 
 import { actions } from '@/store/app';
+import { forgetPushToken } from './push';
 import { supabase } from './supabase';
 
 export type Account = {
@@ -119,6 +120,7 @@ export const verifyEmailCode = async (email: string, code: string, mode: EmailMo
 
 /** Signs out of this phone. The Prayer Wall makes a fresh guest account next time it is opened. */
 export const signOut = async (): Promise<void> => {
+  await forgetPushToken();
   const { error } = await supabase.auth.signOut({ scope: 'local' });
   fail(error, 'Could not sign out.');
 };

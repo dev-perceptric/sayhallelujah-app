@@ -95,8 +95,8 @@ export default function Reminders() {
         {reminders.evening ? <TimeRow title="Time" value={eveningTime} onChange={actions.setEveningTime} last /> : null}
       </Group>
 
-      <Group title="Prayer Wall 🕊️" footer="Coming soon: a note when someone prays for your request.">
-        <ToggleRow title="Someone prayed for you" value={reminders.wall} onChange={(on) => actions.setReminder('wall', on)} last />
+      <Group title="Prayer Wall 🕊️" footer="Get a note when someone prays for your request, and when a request you prayed for is answered.">
+        <ToggleRow title="Prayer Wall alerts" value={reminders.wall} onChange={(on) => turn('wall', on)} last />
       </Group>
 
       {permission === 'unsupported' ? (

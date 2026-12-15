@@ -8,6 +8,8 @@ import { HeaderText } from '@/components/HeaderText';
 import { T } from '@/components/T';
 import { containsBlockedWord, WALL_TOPICS } from '@/data/wall';
 import { isGuest } from '@/services/account';
+import { syncPushToken } from '@/services/push';
+import { askForReminders } from '@/services/reminders';
 import { shareRequest, WallError } from '@/services/wall';
 import { actions, getState, useApp, type WallTopic } from '@/store/app';
 import { colors, fonts, radius, size, space, type } from '@/theme';
@@ -37,6 +39,8 @@ export default function Post() {
       const post = await shareRequest(body, topic, shownName);
       actions.addMyPost(post.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      // Ask once, so the person hears when someone prays for this request.
+      if (getState().reminders.wall && (await askForReminders()) === 'granted') syncPushToken();
       // After the first request, offer once to save the account so the post can be followed on any phone.
       if (!getState().askedToSave && (await isGuest())) {
         actions.markAskedToSave();

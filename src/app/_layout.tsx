@@ -7,6 +7,7 @@ import { Suspense, useEffect } from 'react';
 import { View } from 'react-native';
 
 import { BIBLE_DATABASE, bibleAsset } from '@/bible/queries';
+import { usePushAlerts } from '@/services/push';
 import { useReminders } from '@/services/reminders';
 import { useAccountSync } from '@/services/sync';
 import { useApp } from '@/store/app';
@@ -24,6 +25,7 @@ export default function RootLayout() {
   const onboarded = useApp((s) => s.onboarded);
   useReminders();
   useAccountSync();
+  usePushAlerts();
 
   useEffect(() => {
     if (fontsLoaded || fontError) SplashScreen.hideAsync();
