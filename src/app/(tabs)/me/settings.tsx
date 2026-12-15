@@ -3,7 +3,8 @@ import { Alert, Platform } from 'react-native';
 
 import { VERSION_NAMES } from '@/bible/queries';
 import { Group, Row, Screen, ToggleRow } from '@/components/Controls';
-import { BACKGROUNDS, MINUTE_CHOICES, VOICES } from '@/data/options';
+import { BACKGROUNDS, MINUTE_CHOICES } from '@/data/options';
+import { READY_VOICES, useVoice } from '@/lib/voice';
 import { clockLabel } from '@/lib/clock';
 import { pick } from '@/lib/pick';
 import { useIsModerator } from '@/lib/useModerator';
@@ -76,6 +77,7 @@ const confirmDelete = () =>
 
 export default function Settings() {
   const state = useApp((s) => s);
+  const voice = useVoice();
   const plan = planStatus(state);
   const account = useAccount();
   const accountLabel = account.provider === 'apple' ? 'Apple' : (account.email ?? 'Email');
@@ -102,7 +104,7 @@ export default function Settings() {
             })
           }
         />
-        <Row title="Voice" value={state.voice} onPress={() => pick('Voice', VOICES, actions.setVoice)} />
+        <Row title="Voice" value={voice} onPress={() => pick('Voice', READY_VOICES, actions.setVoice)} />
         <Row title="Background sound" value={state.background} onPress={() => pick('Background sound', BACKGROUNDS, actions.setBackground)} />
         <Row title="My topics" value={`${state.topics.length}`} onPress={() => router.push('/me/topics')} last />
       </Group>

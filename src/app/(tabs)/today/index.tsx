@@ -28,6 +28,7 @@ import { verseForDay } from '@/data/verses';
 import { greeting, todayKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
+import { useVoice } from '@/lib/voice';
 import { useHasPlus } from '@/services/purchases';
 import { actions, useApp, type Background, type BibleVersion, type DayStep } from '@/store/app';
 import { alpha, colors, fonts, motion, radius, size, space } from '@/theme';
@@ -83,7 +84,7 @@ export default function Today() {
   const now = new Date();
   const topics = useApp((s) => s.topics);
   const version = useApp((s) => s.version);
-  const voice = useApp((s) => s.voice);
+  const voice = useVoice();
   const background = useApp((s) => s.background);
   const displayName = useApp((s) => s.displayName);
   const steps = useApp((s) => s.steps);
@@ -300,7 +301,7 @@ export default function Today() {
             </Press>
           </DropIn>
           <DropIn order={8} style={styles.tiles}>
-            <Tile photo="dusk" label="Tonight · 3 min" title="Evening reflection" icon="sparkle" onPress={() => router.push('/player/evening')} />
+            <Tile photo="dusk" label={`Tonight · ${sessionById('evening')?.minutes ?? 0} min`} title="Evening reflection" icon="sparkle" onPress={() => router.push('/player/evening')} />
             <Tile photo="nightLake" label="Can't sleep?" title="Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
           </DropIn>
           <DropIn order={9}>

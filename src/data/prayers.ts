@@ -2,6 +2,7 @@
 import { dayOfYear, type DayKey } from '@/lib/dates';
 import type { PassageRef } from './books';
 import type { PhotoKey } from './photos';
+import { SLEEP_SCRIPTS } from './sleepScripts';
 
 export type SessionKind = 'prayer' | 'sleep' | 'reflection';
 
@@ -15,9 +16,9 @@ export type Session = {
   theme: string;
   photo: PhotoKey;
   premium: boolean;
-  /** Prayer text, read along now and voiced later. */
-  body?: string[];
-  /** Sleep stories read a Bible passage slowly. */
+  /** The spoken text, one paragraph per cue in the voice recording. */
+  body: string[];
+  /** Sleep stories are built around a Bible passage. */
   passage?: PassageRef;
 };
 
@@ -28,7 +29,7 @@ export const SESSIONS: Session[] = [
     theme: 'peace',
     title: 'Morning prayer for peace',
     subtitle: 'Start the day still',
-    minutes: 5,
+    minutes: 2,
     photo: 'rose',
     premium: false,
     body: [
@@ -45,7 +46,7 @@ export const SESSIONS: Session[] = [
     theme: 'peace',
     title: 'When you feel anxious',
     subtitle: 'Peace',
-    minutes: 5,
+    minutes: 2,
     photo: 'lake',
     premium: false,
     body: [
@@ -62,7 +63,7 @@ export const SESSIONS: Session[] = [
     theme: 'healing',
     title: 'A prayer for healing',
     subtitle: 'Healing',
-    minutes: 5,
+    minutes: 2,
     photo: 'grass',
     premium: true,
     body: [
@@ -78,7 +79,7 @@ export const SESSIONS: Session[] = [
     theme: 'family',
     title: 'Pray for your family',
     subtitle: 'Family',
-    minutes: 5,
+    minutes: 2,
     photo: 'hill',
     premium: true,
     body: [
@@ -94,7 +95,7 @@ export const SESSIONS: Session[] = [
     theme: 'work',
     title: 'Before work',
     subtitle: 'Work',
-    minutes: 3,
+    minutes: 2,
     photo: 'coffee',
     premium: true,
     body: [
@@ -110,7 +111,7 @@ export const SESSIONS: Session[] = [
     theme: 'comfort',
     title: 'When you are grieving',
     subtitle: 'Grief',
-    minutes: 5,
+    minutes: 2,
     photo: 'dusk',
     premium: true,
     body: [
@@ -126,7 +127,7 @@ export const SESSIONS: Session[] = [
     theme: 'thankfulness',
     title: 'Give thanks',
     subtitle: 'Thankfulness',
-    minutes: 3,
+    minutes: 2,
     photo: 'meadow',
     premium: false,
     body: [
@@ -142,7 +143,7 @@ export const SESSIONS: Session[] = [
     theme: 'reflection',
     title: 'Evening reflection',
     subtitle: 'Look back on your day',
-    minutes: 3,
+    minutes: 2,
     photo: 'pines',
     premium: false,
     body: [
@@ -159,9 +160,10 @@ export const SESSIONS: Session[] = [
     theme: 'rest',
     title: 'Jesus calms the storm',
     subtitle: 'Mark 4',
-    minutes: 18,
+    minutes: 11,
     photo: 'dusk',
     premium: true,
+    body: SLEEP_SCRIPTS['storm'] ?? [],
     passage: { book: 41, chapter: 4, from: 35, to: 41 },
   },
   {
@@ -170,9 +172,10 @@ export const SESSIONS: Session[] = [
     theme: 'rest',
     title: 'The lost sheep',
     subtitle: 'Luke 15',
-    minutes: 22,
+    minutes: 10,
     photo: 'candle',
     premium: true,
+    body: SLEEP_SCRIPTS['lost-sheep'] ?? [],
     passage: { book: 42, chapter: 15, from: 3, to: 7 },
   },
   {
@@ -181,9 +184,10 @@ export const SESSIONS: Session[] = [
     theme: 'rest',
     title: 'Psalm 23 at night',
     subtitle: 'Psalm 23',
-    minutes: 12,
+    minutes: 11,
     photo: 'nightLake',
     premium: false,
+    body: SLEEP_SCRIPTS['psalm-23'] ?? [],
     passage: { book: 19, chapter: 23, from: 1, to: 6 },
   },
   {
@@ -195,6 +199,7 @@ export const SESSIONS: Session[] = [
     minutes: 10,
     photo: 'night',
     premium: true,
+    body: SLEEP_SCRIPTS['psalm-121'] ?? [],
     passage: { book: 19, chapter: 121, from: 1, to: 8 },
   },
 ];

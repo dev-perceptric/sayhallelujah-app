@@ -42,3 +42,6 @@ example
 /ios
 /android
 __pycache__/
+
+# Voice clip cache for scripts/make-audio.mjs
+scripts/.audio-cache/
