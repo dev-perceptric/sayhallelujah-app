@@ -2,6 +2,7 @@ import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
 import { Platform } from 'react-native';
 
+import { clock, parseClock, type Clock } from '@/lib/clock';
 import { addDays, monthKey, todayKey, type DayKey } from '@/lib/dates';
 
 export type BibleVersion = 'KJV' | 'WEB';
@@ -24,7 +25,13 @@ export type AppState = {
   onboarded: boolean;
   topics: string[];
   minutes: DailyMinutes;
-  reminderTime: string;
+  /** Daily prayer reminder, one entry per weekday. Index 0 is Sunday. */
+  prayerDays: boolean[];
+  prayerTimes: Clock[];
+  /** True while every weekday shares one reminder time. */
+  sameTime: boolean;
+  /** Evening nudge, sent only on days the person has not prayed yet. */
+  eveningTime: Clock;
   version: BibleVersion;
   voice: Voice;
   background: Background;
@@ -57,12 +64,23 @@ export const GRACE_DAYS_PER_MONTH = 2;
 const DEFAULT_MINUTES: DailyMinutes = 5;
 const ID_RADIX = 36;
 const ID_RANDOM_START = 2;
+const WEEKDAYS = 7;
+const MORNING_HOUR = 7;
+export const DEFAULT_PRAYER_TIME: Clock = clock(MORNING_HOUR);
+const EVENING_HOUR = 20;
+const EVENING_MINUTE = 30;
+const DEFAULT_EVENING_TIME: Clock = clock(EVENING_HOUR, EVENING_MINUTE);
+
+export const everyDay = <T>(value: T): T[] => Array.from({ length: WEEKDAYS }, () => value);
 
 const initialState: AppState = {
   onboarded: false,
   topics: [],
   minutes: DEFAULT_MINUTES,
-  reminderTime: '7:00 AM',
+  prayerDays: everyDay(true),
+  prayerTimes: everyDay(DEFAULT_PRAYER_TIME),
+  sameTime: true,
+  eveningTime: DEFAULT_EVENING_TIME,
   version: 'KJV',
   voice: 'Grace',
   background: 'Piano',
@@ -104,10 +122,18 @@ const nativeBackend: Backend = {
 
 const backend = Platform.OS === 'web' ? webBackend : nativeBackend;
 
+type SavedState = Partial<AppState> & { reminderTime?: string };
+
+/** Older versions kept one reminder label like "7:00 AM". Spread it across the week. */
+const migrate = ({ reminderTime, ...saved }: SavedState): Partial<AppState> => {
+  if (saved.prayerTimes || reminderTime === undefined) return saved;
+  return { ...saved, prayerTimes: everyDay(parseClock(reminderTime) ?? DEFAULT_PRAYER_TIME) };
+};
+
 const load = (): AppState => {
   try {
     const raw = backend.read();
-    return raw ? { ...initialState, ...(JSON.parse(raw) as Partial<AppState>) } : initialState;
+    return raw ? { ...initialState, ...migrate(JSON.parse(raw) as SavedState) } : initialState;
   } catch {
     return initialState;
   }
@@ -151,7 +177,21 @@ export const actions = {
   setTopics: (topics: string[]) => setState(() => ({ topics })),
   toggleTopic: (topic: string) => setState((s) => ({ topics: toggle(s.topics, topic) })),
   setMinutes: (minutes: DailyMinutes) => setState(() => ({ minutes })),
-  setReminderTime: (reminderTime: string) => setState(() => ({ reminderTime })),
+  /** Onboarding choice: one time for the whole week. Turns the daily reminder on. */
+  setPrayerTimeForAll: (time: Clock) =>
+    setState((s) => ({ prayerTimes: everyDay(time), sameTime: true, reminders: { ...s.reminders, morning: true } })),
+  setPrayerTime: (weekday: number, time: Clock) =>
+    setState((s) => ({ prayerTimes: s.prayerTimes.map((current, index) => (index === weekday ? time : current)) })),
+  togglePrayerDay: (weekday: number) =>
+    setState((s) => ({ prayerDays: s.prayerDays.map((on, index) => (index === weekday ? !on : on)) })),
+  /** Turning "same time" back on copies the first active day's time to every day. */
+  setSameTime: (sameTime: boolean) =>
+    setState((s) => {
+      const first = s.prayerDays.findIndex(Boolean);
+      const time = s.prayerTimes[Math.max(first, 0)] ?? DEFAULT_PRAYER_TIME;
+      return sameTime ? { sameTime, prayerTimes: everyDay(time) } : { sameTime };
+    }),
+  setEveningTime: (eveningTime: Clock) => setState(() => ({ eveningTime })),
   setVersion: (version: BibleVersion) => setState(() => ({ version })),
   setVoice: (voice: Voice) => setState(() => ({ voice })),
   setBackground: (background: Background) => setState(() => ({ background })),

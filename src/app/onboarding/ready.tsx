@@ -7,14 +7,16 @@ import { Card, Screen } from '@/components/Controls';
 import { Icon, type IconName } from '@/components/Icon';
 import { T } from '@/components/T';
 import { VERSION_NAMES } from '@/bible/queries';
-import { useApp } from '@/store/app';
+import { clockLabel } from '@/lib/clock';
+import { DEFAULT_PRAYER_TIME, useApp } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
 
 const TOPICS_SHOWN = 2;
 
 export default function Ready() {
   const insets = useSafeAreaInsets();
-  const { topics, minutes, reminderTime, version } = useApp((s) => s);
+  const { topics, minutes, version, reminders, prayerTimes } = useApp((s) => s);
+  const when = reminders.morning ? `Every day at ${clockLabel(prayerTimes[0] ?? DEFAULT_PRAYER_TIME)}` : 'Whenever you are ready';
   const focus = topics.slice(0, TOPICS_SHOWN).join(' and ').toLowerCase() || 'your day';
   const rows: { icon: IconName; title: string; detail: string }[] = [
     { icon: 'book', title: `A verse for ${focus}`, detail: VERSION_NAMES[version] },
@@ -26,7 +28,7 @@ export default function Ready() {
       <Screen contentStyle={[styles.content, { paddingTop: insets.top + space.huge }]}>
         <Icon name="sparkle" size={size.iconLarge + space.sm} color={colors.sage} />
         <T variant="largeTitle" accessibilityRole="header">Your plan is ready</T>
-        <T variant="body" color={colors.muted}>Every morning at {reminderTime}, {minutes} minutes with God.</T>
+        <T variant="body" color={colors.muted}>{when}, {minutes} minutes with God.</T>
         <Card style={styles.card}>
           {rows.map((row) => (
             <View key={row.title} style={styles.row}>

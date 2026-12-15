@@ -2,16 +2,26 @@ import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { VERSION_NAMES } from '@/bible/queries';
-import { Group, Row, Screen, ToggleRow } from '@/components/Controls';
-import { BACKGROUNDS, MINUTE_CHOICES, REMINDER_TIMES, VOICES } from '@/data/options';
+import { Group, Row, Screen } from '@/components/Controls';
+import { BACKGROUNDS, MINUTE_CHOICES, VOICES } from '@/data/options';
+import { clockLabel } from '@/lib/clock';
 import { pick } from '@/lib/pick';
 import { useAccount } from '@/services/account';
 import { LINKS, openLink, restorePurchases, TRIAL_DAYS } from '@/services/purchases';
 import { deleteServerAccount } from '@/services/wall';
-import { actions, useApp, type BibleVersion, type DailyMinutes } from '@/store/app';
+import { actions, DEFAULT_PRAYER_TIME, useApp, type AppState, type BibleVersion, type DailyMinutes } from '@/store/app';
 
 const VERSIONS: BibleVersion[] = ['KJV', 'WEB'];
 const minuteLabel = (minutes: DailyMinutes) => `${minutes} minutes`;
+const WEEKDAYS = 7;
+
+const reminderSummary = (s: AppState): string => {
+  if (!s.reminders.morning) return 'Off';
+  const days = s.prayerDays.filter(Boolean).length;
+  const first = s.prayerTimes[Math.max(s.prayerDays.findIndex(Boolean), 0)] ?? DEFAULT_PRAYER_TIME;
+  const time = s.sameTime ? clockLabel(first) : 'Custom times';
+  return days === WEEKDAYS ? time : `${time}, ${days} days`;
+};
 
 const deleteAll = async () => {
   try {
@@ -34,7 +44,6 @@ const confirmDelete = () =>
 
 export default function Settings() {
   const state = useApp((s) => s);
-  const { reminders } = state;
   const subscribed = Boolean(state.trialStartedOn);
   const account = useAccount();
   const accountLabel = account.provider === 'apple' ? 'Apple' : (account.email ?? 'Email');
@@ -45,11 +54,8 @@ export default function Settings() {
         <Row title={account.saved ? 'Signed in' : 'Save your account'} value={account.saved ? accountLabel : 'Not saved'} onPress={() => router.push('/account')} last />
       </Group>
 
-      <Group title="Reminders" footer={`Daily reminder at ${state.reminderTime}. Notifications turn on in the next update.`}>
-        <Row title="Time" value={state.reminderTime} onPress={() => pick('Remind me at', REMINDER_TIMES.map((item) => item.time), actions.setReminderTime)} />
-        <ToggleRow title="Morning prayer" value={reminders.morning} onChange={(on) => actions.setReminder('morning', on)} />
-        <ToggleRow title="Evening reflection" value={reminders.evening} onChange={(on) => actions.setReminder('evening', on)} />
-        <ToggleRow title="Someone prayed for you" value={reminders.wall} onChange={(on) => actions.setReminder('wall', on)} last />
+      <Group title="Reminders">
+        <Row title="Daily prayer 🔔" value={reminderSummary(state)} onPress={() => router.push('/me/reminders')} last />
       </Group>
 
       <Group title="Prayer">

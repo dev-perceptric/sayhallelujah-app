@@ -11,10 +11,10 @@ import { T } from './T';
 
 export const ONBOARDING_STEPS = 4;
 
-type Props = { step: number; title: string; body: string; next: Href; children: ReactNode; canContinue?: boolean };
+type Props = { step: number; title: string; body: string; next: Href; children: ReactNode; canContinue?: boolean; onContinue?: () => void };
 
 /** Shared frame for the quiz steps: back button, progress, question, answers, Continue. */
-export function QuizStep({ step, title, body, next, children, canContinue = true }: Props) {
+export function QuizStep({ step, title, body, next, children, canContinue = true, onContinue }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.root, { paddingBottom: insets.bottom + space.lg }]}>
@@ -35,7 +35,7 @@ export function QuizStep({ step, title, body, next, children, canContinue = true
         {children}
       </Screen>
       <View style={styles.footer}>
-        <Button label="Continue" onPress={() => router.push(next)} disabled={!canContinue} />
+        <Button label="Continue" onPress={onContinue ?? (() => router.push(next))} disabled={!canContinue} />
       </View>
     </View>
   );

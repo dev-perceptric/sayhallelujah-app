@@ -1,4 +1,5 @@
-/* eslint-disable ts-patterns/no-magic-numbers -- the daily goal choices are the minute values themselves */
+/* eslint-disable ts-patterns/no-magic-numbers -- the daily goal and reminder choices are the values themselves */
+import { clock, type Clock } from '@/lib/clock';
 import type { Background, DailyMinutes, Voice } from '@/store/app';
 
 export const MINUTE_CHOICES: { minutes: DailyMinutes; detail: string }[] = [
@@ -7,11 +8,11 @@ export const MINUTE_CHOICES: { minutes: DailyMinutes; detail: string }[] = [
   { minutes: 10, detail: 'A longer, deeper time' },
 ];
 
-export const REMINDER_TIMES = [
-  { time: '6:00 AM', detail: 'Before the day starts' },
-  { time: '7:00 AM', detail: 'Morning prayer' },
-  { time: '8:00 AM', detail: 'With your coffee' },
-  { time: '9:00 PM', detail: 'Evening reflection' },
+export const REMINDER_TIMES: { time: Clock; detail: string }[] = [
+  { time: clock(6), detail: 'Before the day starts 🌅' },
+  { time: clock(7), detail: 'Morning prayer ☀️' },
+  { time: clock(8), detail: 'With your coffee ☕' },
+  { time: clock(21), detail: 'Evening reflection 🌙' },
 ];
 
 export const VOICES: Voice[] = ['Grace', 'Daniel', 'Ruth'];

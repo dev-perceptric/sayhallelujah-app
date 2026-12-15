@@ -7,6 +7,7 @@ export default function MeStack() {
     <Stack screenOptions={stackHeader}>
       <Stack.Screen name="index" options={{ title: 'Me', headerLargeTitleEnabled: true }} />
       <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+      <Stack.Screen name="reminders" options={{ title: 'Reminders' }} />
       <Stack.Screen name="journal" options={{ title: 'Gratitude journal' }} />
       <Stack.Screen name="topics" options={{ title: 'My topics' }} />
     </Stack>
