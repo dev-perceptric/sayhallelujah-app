@@ -20,15 +20,15 @@ export function QuizStep({ step, title, body, next, children, canContinue = true
     <View style={[styles.root, { paddingBottom: insets.bottom + space.lg }]}>
       <Screen contentStyle={[styles.content, { paddingTop: insets.top + space.sm }]}>
         <View style={styles.top}>
-          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" hitSlop={space.md} style={styles.back}>
-            <Icon name="chevronLeft" size={size.icon} />
+          <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
+            <Icon name="chevronLeft" size={size.icon} weight="semibold" />
           </Pressable>
-          <T variant="sub" color={colors.muted}>{step} of {ONBOARDING_STEPS}</T>
-        </View>
-        <View style={styles.dots} accessibilityLabel={`Step ${step} of ${ONBOARDING_STEPS}`}>
-          {Array.from({ length: ONBOARDING_STEPS }, (_, index) => (
-            <View key={index} style={[styles.dot, index < step && styles.dotOn]} />
-          ))}
+          <View style={styles.dots} accessible accessibilityRole="progressbar" accessibilityLabel={`Step ${step} of ${ONBOARDING_STEPS}`}>
+            {Array.from({ length: ONBOARDING_STEPS }, (_, index) => (
+              <View key={index} style={[styles.dot, index < step && styles.dotOn]} />
+            ))}
+          </View>
+          <View style={styles.back} />
         </View>
         <T variant="largeTitle" accessibilityRole="header">{title}</T>
         <T variant="callout" color={colors.muted} style={styles.body}>{body}</T>
@@ -44,9 +44,10 @@ export function QuizStep({ step, title, body, next, children, canContinue = true
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   content: { gap: space.md, paddingHorizontal: space.xl },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  back: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.white, borderWidth: size.hairline, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  dots: { flexDirection: 'row', gap: space.xs, marginVertical: space.sm },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginLeft: -space.md, marginRight: -space.md, marginBottom: space.md },
+  back: { width: size.touch, height: size.touch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  pressed: { backgroundColor: colors.fieldBg },
+  dots: { flex: 1, flexDirection: 'row', gap: space.xs },
   dot: { flex: 1, height: size.progress, borderRadius: size.progress, backgroundColor: colors.line },
   dotOn: { backgroundColor: colors.ink },
   body: { marginBottom: space.sm },

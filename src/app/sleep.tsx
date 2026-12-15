@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { SLEEP_SESSIONS } from '@/data/prayers';
 import { useHasPlus } from '@/services/purchases';
@@ -20,7 +21,7 @@ export default function Sleep() {
         {SLEEP_SESSIONS.map((session) => {
           const locked = session.premium && !subscribed;
           return (
-            <Pressable
+            <Press
               key={session.id}
               accessibilityRole="button"
               accessibilityLabel={`${session.title}, ${session.minutes} minutes${locked ? ', Plus' : ''}`}
@@ -31,8 +32,8 @@ export default function Sleep() {
                 <T variant="headline" color={colors.white}>{session.title}</T>
                 <T variant="sub" color={colors.white} style={styles.faint}>{session.subtitle} · {session.minutes} min</T>
               </View>
-              <Icon name={locked ? 'lock' : 'play'} size={size.iconSmall} color={colors.white} />
-            </Pressable>
+              <View style={styles.action}><Icon name={locked ? 'lock' : 'play'} size={size.iconSmall} color={colors.ink} /></View>
+            </Press>
           );
         })}
       </ScrollView>
@@ -45,6 +46,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.xl, gap: space.md },
   faint: { opacity: alpha.soft },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: `rgba(255,255,255,${alpha.glass})` },
+  action: { width: size.chip, height: size.chip, borderRadius: radius.pill, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
   thumb: { width: size.thumb, height: size.thumb },
   flex: { flex: 1, gap: space.xxs },
 });
