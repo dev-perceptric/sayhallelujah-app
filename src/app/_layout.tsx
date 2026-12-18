@@ -13,6 +13,7 @@ import { useReminders } from '@/services/reminders';
 import { useAccountSync } from '@/services/sync';
 import { applyAppearance } from '@/services/appearance';
 import { WidgetSync } from '@/services/widgets';
+import { Toaster } from '@/components/Toaster';
 import { useScheme } from '@/lib/useScheme';
 import { useApp } from '@/store/app';
 import { colors, fontFiles, stackHeader } from '@/theme';
@@ -84,6 +85,7 @@ export default function RootLayout() {
             <Stack.Screen name="sleep" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
           </Stack.Protected>
         </Stack>
+        <Toaster />
       </SQLiteProvider>
     </Suspense>
   );

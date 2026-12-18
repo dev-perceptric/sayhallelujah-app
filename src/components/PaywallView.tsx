@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LINKS, TRIAL_DAYS, TRIAL_WARNING_DAYS, openLink, restorePurchases, startTrial, usePlans, type PlanId } from '@/services/purchases';
@@ -7,6 +7,7 @@ import { colors, radius, size, space } from '@/theme';
 import { Button } from './Button';
 import { Screen } from './Controls';
 import { Icon, type IconName } from './Icon';
+import { Press } from './Press';
 import { T } from './T';
 
 const REMINDER_DAY = TRIAL_DAYS - TRIAL_WARNING_DAYS;
@@ -41,13 +42,13 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
     <Screen contentStyle={[styles.content, { paddingTop: insets.top + space.sm }]}>
       <View style={styles.top}>
         {closeLabel ? (
-          <Pressable onPress={onClose} hitSlop={space.md} accessibilityRole="button" style={styles.closeText}>
+          <Press onPress={onClose} hitSlop={space.md} accessibilityRole="button" style={styles.closeText}>
             <T variant="body" color={colors.muted}>{closeLabel}</T>
-          </Pressable>
+          </Press>
         ) : (
-          <Pressable onPress={onClose} hitSlop={space.sm} accessibilityRole="button" accessibilityLabel="Close" style={styles.close}>
+          <Press onPress={onClose} hitSlop={space.sm} accessibilityRole="button" accessibilityLabel="Close" style={styles.close}>
             <Icon name="close" size={size.iconSmall} color={colors.muted} weight="semibold" />
-          </Pressable>
+          </Press>
         )}
       </View>
       <T variant="largeTitle" accessibilityRole="header">Try everything free for {TRIAL_DAYS} days</T>
@@ -78,14 +79,14 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
         const info = plans[id];
         const on = plan === id;
         return (
-          <Pressable key={id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setPlan(id)} style={[styles.plan, on && styles.planOn]}>
+          <Press key={id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setPlan(id)} style={[styles.plan, on && styles.planOn]}>
             {id === 'yearly' && savings > 0 ? <View style={styles.tag}><T variant="label" color={colors.ink}>Save {savings}%</T></View> : null}
             <View style={styles.flex}>
               <T variant="headline">{info.title} · {info.price}</T>
               <T variant="sub" color={colors.muted}>{info.detail}</T>
             </View>
             <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>
-          </Pressable>
+          </Press>
         );
       })}
 
@@ -94,9 +95,9 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
         {TRIAL_DAYS} days free, then {chosen.price} per {chosen.per}. Renews until you cancel. Cancel anytime in Settings at least a day before it renews.
       </T>
       <View style={styles.links}>
-        <Pressable onPress={restorePurchases} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Restore purchases</T></Pressable>
-        <Pressable onPress={() => openLink(LINKS.terms)} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Terms</T></Pressable>
-        <Pressable onPress={() => openLink(LINKS.privacy)} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Privacy</T></Pressable>
+        <Press onPress={restorePurchases} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Restore purchases</T></Press>
+        <Press onPress={() => openLink(LINKS.terms)} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Terms</T></Press>
+        <Press onPress={() => openLink(LINKS.privacy)} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Privacy</T></Press>
       </View>
     </Screen>
   );

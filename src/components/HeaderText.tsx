@@ -1,13 +1,13 @@
 import { Pressable, StyleSheet } from 'react-native';
 
-import { colors, fonts, size } from '@/theme';
+import { alpha, colors, fonts, size } from '@/theme';
 import { T } from './T';
 
 /** Text button for a navigation bar: Cancel on the left, the confirming action on the right. */
 export function HeaderText({ label, onPress, strong, disabled }: { label: string; onPress: () => void; strong?: boolean; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={size.hairline} style={styles.button}>
-      <T color={disabled ? colors.line : colors.sageText} style={strong ? styles.strong : undefined}>
+    <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={size.hairline} style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.disabled]}>
+      <T color={disabled ? colors.muted : colors.sageText} style={strong ? styles.strong : undefined}>
         {label}
       </T>
     </Pressable>
@@ -17,4 +17,6 @@ export function HeaderText({ label, onPress, strong, disabled }: { label: string
 const styles = StyleSheet.create({
   button: { minWidth: size.touch, minHeight: size.touch, justifyContent: 'center', alignItems: 'center' },
   strong: { fontFamily: fonts.sansSemibold },
+  pressed: { opacity: alpha.faint },
+  disabled: { opacity: alpha.faint },
 });

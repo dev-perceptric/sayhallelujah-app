@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Platform, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { showToast } from '@/lib/toast';
 import { Segmented } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
 import { Chevron, dropdownLayout, revealIn, revealOut } from '@/components/Dropdown';
@@ -104,20 +105,30 @@ function PostCard({ post, prayed, mine, wall, moderator }: { post: WallPost; pra
     try {
       await task();
       wall.removePost(post.id);
-      Alert.alert(done);
+      showToast(done, { icon: 'check' });
     } catch (error) {
       showError(error);
     }
   };
 
   const report = (reason: string) => {
-    run(() => reportPost(post.id, reason), 'Thanks for telling us. We hid this post for you and will look at it.')();
+    run(() => reportPost(post.id, reason), 'Thanks. We hid it and will take a look.')();
     if (reason === DANGER) Alert.alert('Get help now', CRISIS_NOTE);
   };
 
   const hideForMe = () => {
     actions.hidePost(post.id);
     wall.removePost(post.id);
+    showToast('Post hidden', {
+      icon: 'close',
+      action: {
+        label: 'Undo',
+        run: () => {
+          actions.unhidePost(post.id);
+          wall.refresh();
+        },
+      },
+    });
   };
 
   const openMenu = () =>
@@ -176,21 +187,21 @@ function PostCard({ post, prayed, mine, wall, moderator }: { post: WallPost; pra
           <T variant="callout" style={styles.semibold}>{post.name}</T>
           <T variant="caption" color={colors.muted}>{post.topic} · {timeAgo(post.createdAt)}</T>
         </View>
-        <Pressable
+        <Press
           accessibilityRole="button"
           accessibilityLabel={mine ? 'Options for your request' : 'Hide, report or block'}
           onPress={mine ? openMyMenu : openMenu}
           style={styles.more}>
           <Icon name="more" color={colors.muted} size={size.icon} />
-        </Pressable>
+        </Press>
       </View>
 
       <T variant="quote" numberOfLines={expanded || !long ? undefined : PREVIEW_LINES}>{post.text}</T>
       {long ? (
-        <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded((value) => !value)} hitSlop={space.sm} style={styles.readMore}>
+        <Press accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded((value) => !value)} hitSlop={space.sm} style={styles.readMore}>
           <T variant="sub" color={colors.sageText} style={styles.semibold}>{expanded ? 'Show less' : 'Read more'}</T>
           <Chevron open={expanded} color={colors.sageText} />
-        </Pressable>
+        </Press>
       ) : null}
 
       {post.answeredAt ? (
@@ -296,7 +307,7 @@ function PrayerRow({ prayer, open, onToggle }: { prayer: MyPrayer; open: boolean
 
   return (
     <Animated.View layout={dropdownLayout} style={styles.prayer}>
-      <Pressable accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${prayer.text}. ${when}`} onPress={onToggle} style={styles.prayerHead}>
+      <Press accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${prayer.text}. ${when}`} onPress={onToggle} style={styles.prayerHead}>
         <View style={[styles.dot, answered && styles.dotDone]}>
           {answered ? <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /> : null}
         </View>
@@ -305,7 +316,7 @@ function PrayerRow({ prayer, open, onToggle }: { prayer: MyPrayer; open: boolean
           <T variant="caption" color={colors.muted}>{when}</T>
         </View>
         <Chevron open={open} />
-      </Pressable>
+      </Press>
       {open ? (
         <Animated.View entering={revealIn} exiting={revealOut} style={styles.prayerActions}>
           {answered ? null : <PillButton icon="sparkle" label="🙌 God answered this" onPress={answer} />}
@@ -371,11 +382,11 @@ function Mine() {
 
       {answered.length > 0 ? (
         <Animated.View layout={dropdownLayout}>
-          <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAnswered }} onPress={() => setShowAnswered((value) => !value)} style={styles.answeredHead}>
+          <Press accessibilityRole="button" accessibilityState={{ expanded: showAnswered }} onPress={() => setShowAnswered((value) => !value)} style={styles.answeredHead}>
             <Icon name="sparkle" size={size.iconSmall} color={colors.sageText} />
             <T variant="headline" style={styles.flex}>🙌 Answered prayers · {answered.length}</T>
             <Chevron open={showAnswered} />
-          </Pressable>
+          </Press>
         </Animated.View>
       ) : null}
       {showAnswered

@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type ColorValue } from 'react-native';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import Animated, { FadeIn, FadeOut, LinearTransition, LayoutAnimationConfig, ZoomIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { colors, fonts, motion, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
 import { PulseRing } from './Motion';
+import { Press } from './Press';
 import { T } from './T';
 
 const TURN_MS = 220;
@@ -54,7 +55,7 @@ export function Dropdown({ step, emoji, title, detail, done, open, onToggle, las
 
   return (
     <Animated.View layout={dropdownLayout} style={[styles.item, !last && styles.line]}>
-      <Pressable
+      <Press
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         accessibilityLabel={`${title}. ${detail}${done ? '. Done' : ''}`}
@@ -77,7 +78,7 @@ export function Dropdown({ step, emoji, title, detail, done, open, onToggle, las
           <T variant="sub" color={colors.muted} numberOfLines={1}>{detail}</T>
         </View>
         <Chevron open={open} />
-      </Pressable>
+      </Press>
       {open ? (
         <Animated.View entering={revealIn} exiting={revealOut} style={styles.body}>
           {children}

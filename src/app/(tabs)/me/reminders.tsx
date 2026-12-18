@@ -17,16 +17,17 @@ const WEEK_ORDER = Array.from({ length: DAYS_PER_WEEK }, (_, index) => (index + 
 
 function TimeRow({ title, value, onChange, last }: { title: string; value: Clock; onChange: (value: Clock) => void; last?: boolean }) {
   return (
-    <View style={[controls.row, !last && controls.rowLine]}>
+    <View style={controls.row}>
       <T variant="body" style={controls.flex}>{title}</T>
       <TimeField value={value} onChange={onChange} label={title} />
+      {last ? null : <View style={controls.rowLine} />}
     </View>
   );
 }
 
 function DayPicker({ days, last }: { days: boolean[]; last?: boolean }) {
   return (
-    <View style={[styles.days, !last && controls.rowLine]}>
+    <View style={styles.days}>
       {WEEK_ORDER.map((weekday) => {
         const on = Boolean(days[weekday]);
         const name = WEEKDAY_NAMES[weekday] ?? '';
@@ -44,6 +45,7 @@ function DayPicker({ days, last }: { days: boolean[]; last?: boolean }) {
           </Press>
         );
       })}
+      {last ? null : <View style={controls.rowLine} />}
     </View>
   );
 }

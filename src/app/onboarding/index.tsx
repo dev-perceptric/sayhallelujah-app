@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { actions } from '@/store/app';
 import { colors, fonts, size, space } from '@/theme';
@@ -23,9 +24,9 @@ export default function Welcome() {
           Five minutes with God to start your day. Read, pray and give thanks.
         </T>
         <Button label="Get started" variant="white" onPress={() => router.push('/onboarding/topics')} />
-        <Pressable accessibilityRole="button" onPress={() => actions.finishOnboarding(false)} style={styles.ghost}>
+        <Press accessibilityRole="button" onPress={() => actions.finishOnboarding(false)} style={styles.ghost}>
           <T variant="callout" color={colors.white} center>I already have an account</T>
-        </Pressable>
+        </Press>
       </View>
     </Photo>
   );

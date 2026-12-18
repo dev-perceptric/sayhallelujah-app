@@ -1,14 +1,16 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Share, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { passageText, usePassage } from '@/bible/queries';
 import { Button } from '@/components/Button';
 import { HeaderText } from '@/components/HeaderText';
 import { Icon } from '@/components/Icon';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { chapterLabel, refLabel, verseKey, type PassageRef } from '@/data/books';
+import { showToast } from '@/lib/toast';
 import { actions, useApp, type Highlight } from '@/store/app';
 import { colors, fonts, highlightColors, radius, size, space, type } from '@/theme';
 
@@ -29,8 +31,16 @@ export default function VerseSheet() {
   const label = `${refLabel(ref)} ${version}`;
 
   const done = () => {
-    if (note.trim() !== savedNote) actions.setNote(key, note);
+    if (note.trim() !== savedNote) {
+      actions.setNote(key, note);
+      showToast(note.trim() ? 'Note saved' : 'Note removed', { icon: 'pencil' });
+    }
     router.back();
+  };
+
+  const toggleBookmark = () => {
+    actions.toggleBookmark(key);
+    showToast(bookmarked ? 'Bookmark removed' : `${refLabel(ref)} bookmarked`, { icon: 'bookmark' });
   };
 
   return (
@@ -41,7 +51,7 @@ export default function VerseSheet() {
 
         <View style={styles.swatches}>
           {SWATCHES.map((color) => (
-            <Pressable
+            <Press
               key={color}
               accessibilityRole="button"
               accessibilityLabel={`Highlight ${color}`}
@@ -49,16 +59,16 @@ export default function VerseSheet() {
               onPress={() => actions.setHighlight(key, highlight === color ? null : color)}
               style={[styles.swatch, { backgroundColor: highlightColors[color] }, highlight === color && styles.swatchOn]}>
               {highlight === color ? <Icon name="check" size={size.iconSmall} /> : null}
-            </Pressable>
+            </Press>
           ))}
-          <Pressable
+          <Press
             accessibilityRole="button"
             accessibilityLabel={bookmarked ? 'Remove bookmark' : 'Bookmark'}
             accessibilityState={{ selected: bookmarked }}
-            onPress={() => actions.toggleBookmark(key)}
-            style={[styles.swatch, styles.bookmark, bookmarked && styles.swatchOn]}>
-            <Icon name="bookmark" size={size.iconSmall} color={bookmarked ? colors.sageText : colors.ink} />
-          </Pressable>
+            onPress={toggleBookmark}
+            style={[styles.swatch, styles.bookmark, bookmarked && styles.bookmarkOn]}>
+            <Icon name="bookmark" size={size.iconSmall} color={bookmarked ? colors.onInk : colors.ink} weight={bookmarked ? 'semibold' : 'regular'} />
+          </Press>
         </View>
 
         <TextInput
@@ -104,6 +114,7 @@ const styles = StyleSheet.create({
   swatch: { width: size.touch, height: size.touch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: size.border, borderColor: 'transparent' },
   swatchOn: { borderColor: colors.ink },
   bookmark: { backgroundColor: colors.card, marginLeft: 'auto' },
+  bookmarkOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   note: { minHeight: size.thumb, backgroundColor: colors.card, borderRadius: radius.sm, borderWidth: size.hairline, borderColor: colors.line, padding: space.md, fontFamily: fonts.sans, fontSize: type.body.fontSize, color: colors.ink },
   actions: { flexDirection: 'row', gap: space.md },
 });

@@ -41,6 +41,8 @@ export type AppState = {
   version: BibleVersion;
   voice: Voice;
   background: Background;
+  /** One-time hints the person has closed, by id. */
+  tipsSeen: string[];
   /** Light, dark, or follow the phone. Kept on this phone only. */
   appearance: Appearance;
   trialStartedOn: DayKey | null;
@@ -100,6 +102,7 @@ const initialState: AppState = {
   voice: 'Grace',
   background: 'Piano',
   appearance: 'system',
+  tipsSeen: [],
   trialStartedOn: null,
   prayedDays: [],
   graceDays: [],
@@ -216,6 +219,7 @@ export const actions = {
   setVoice: (voice: Voice) => setState(() => ({ voice })),
   setBackground: (background: Background) => setState(() => ({ background })),
   setAppearance: (appearance: Appearance) => setState(() => ({ appearance })),
+  seeTip: (id: string) => setState((s) => ({ tipsSeen: s.tipsSeen.includes(id) ? s.tipsSeen : [...s.tipsSeen, id] })),
   setReminder: (key: keyof Reminders, on: boolean) => setState((s) => ({ reminders: { ...s.reminders, [key]: on } })),
   setWeeklyRecap: (on: boolean) => setState(() => ({ weeklyRecap: on })),
   setPlus: (plus: PlusStatus) => setState(() => ({ plus })),
@@ -273,6 +277,7 @@ export const actions = {
   setPrayed: (postId: string, prayed: boolean) =>
     setState((s) => ({ prayedFor: prayed ? [...new Set([...s.prayedFor, postId])] : s.prayedFor.filter((id) => id !== postId) })),
   hidePost: (postId: string) => setState((s) => ({ hiddenPosts: [...s.hiddenPosts, postId] })),
+  unhidePost: (postId: string) => setState((s) => ({ hiddenPosts: s.hiddenPosts.filter((id) => id !== postId) })),
 
   setHighlight: (key: string, color: Highlight | null) =>
     setState((s) => {

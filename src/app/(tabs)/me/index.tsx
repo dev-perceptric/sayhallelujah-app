@@ -1,8 +1,9 @@
 import { router, Stack } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Card, Screen, SectionHeader } from '@/components/Controls';
 import { Icon } from '@/components/Icon';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { fromKey, monthGrid, monthName, shortDay, todayKey } from '@/lib/dates';
 import { useStreak } from '@/lib/streak';
@@ -39,9 +40,9 @@ export default function Me() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/me/settings')} style={styles.headerBtn}>
+            <Press accessibilityRole="button" accessibilityLabel="Settings" onPress={() => router.push('/me/settings')} style={styles.headerBtn}>
               <Icon name="gear" />
-            </Pressable>
+            </Press>
           ),
         }}
       />

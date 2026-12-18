@@ -1,9 +1,9 @@
-import * as Haptics from 'expo-haptics';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, StyleSheet, TextInput } from 'react-native';
 
 import { Chip, ChipRow, Group, Screen, ToggleRow } from '@/components/Controls';
+import { showToast } from '@/lib/toast';
 import { HeaderText } from '@/components/HeaderText';
 import { T } from '@/components/T';
 import { containsBlockedWord, WALL_TOPICS } from '@/data/wall';
@@ -38,7 +38,7 @@ export default function Post() {
       if (!anonymous) actions.setDisplayName(shownName);
       const post = await shareRequest(body, topic, shownName);
       actions.addMyPost(post.id);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      showToast('Sent. It goes on the wall after a quick review.', { icon: 'hands' });
       // Ask once, so the person hears when someone prays for this request.
       if (getState().reminders.wall && (await askForReminders()) === 'granted') syncPushToken();
       // After the first request, offer once to save the account so the post can be followed on any phone.

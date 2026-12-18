@@ -1,9 +1,10 @@
 import { router, Stack } from 'expo-router';
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card, Empty, Screen } from '@/components/Controls';
 import { Icon } from '@/components/Icon';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { shortDay, todayKey } from '@/lib/dates';
 import { useApp } from '@/store/app';
@@ -17,9 +18,9 @@ export default function Journal() {
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable accessibilityRole="button" accessibilityLabel="Write today's entry" onPress={() => router.push('/gratitude')} style={styles.headerBtn}>
+            <Press accessibilityRole="button" accessibilityLabel="Write today's entry" onPress={() => router.push('/gratitude')} style={styles.headerBtn}>
               <Icon name="pencil" />
-            </Pressable>
+            </Press>
           ),
         }}
       />

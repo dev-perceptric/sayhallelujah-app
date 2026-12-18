@@ -1,9 +1,9 @@
-import * as Haptics from 'expo-haptics';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, TextInput } from 'react-native';
 
 import { Chip, ChipRow, Screen } from '@/components/Controls';
+import { showToast } from '@/lib/toast';
 import { HeaderText } from '@/components/HeaderText';
 import { T } from '@/components/T';
 import { todayKey } from '@/lib/dates';
@@ -19,7 +19,7 @@ export default function Gratitude() {
 
   const save = () => {
     actions.saveGratitude(text.trim());
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    showToast('Saved to your journal', { icon: 'heart' });
     router.back();
   };
 

@@ -1,9 +1,10 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useChapterCount } from '@/bible/queries';
 import { Group, Row, Screen } from '@/components/Controls';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { bookName, testaments } from '@/data/books';
 import { actions, useApp } from '@/store/app';
@@ -22,14 +23,14 @@ function Chapters({ book }: { book: number }) {
       {numbers.map((chapter) => {
         const on = current.book === book && current.chapter === chapter;
         return (
-          <Pressable
+          <Press
             key={chapter}
             accessibilityRole="button"
             accessibilityLabel={`Chapter ${chapter}`}
             onPress={() => open(chapter)}
             style={[styles.cell, on && styles.cellOn]}>
             <T variant="callout" color={on ? colors.onInk : colors.ink} style={styles.semibold}>{chapter}</T>
-          </Pressable>
+          </Press>
         );
       })}
     </View>
@@ -38,6 +39,7 @@ function Chapters({ book }: { book: number }) {
 
 export default function Books() {
   const [book, setBook] = useState<number | null>(null);
+  const reading = useApp((s) => s.lastRead);
   return (
     <>
       <Stack.Screen
@@ -45,14 +47,14 @@ export default function Books() {
           title: book ? bookName(book) : 'Books',
           headerLeft: () =>
             book ? (
-              <Pressable accessibilityRole="button" onPress={() => setBook(null)} style={styles.headerBtn}>
+              <Press accessibilityRole="button" onPress={() => setBook(null)} style={styles.headerBtn}>
                 <T color={colors.sageText}>Books</T>
-              </Pressable>
+              </Press>
             ) : null,
           headerRight: () => (
-            <Pressable accessibilityRole="button" onPress={() => router.back()} style={styles.headerBtn}>
+            <Press accessibilityRole="button" onPress={() => router.back()} style={styles.headerBtn}>
               <T color={colors.sageText} style={styles.semibold}>Done</T>
-            </Pressable>
+            </Press>
           ),
         }}
       />
@@ -63,7 +65,13 @@ export default function Books() {
           testaments.map((testament) => (
             <Group key={testament.title} title={testament.title}>
               {testament.books.map((item, index) => (
-                <Row key={item.book} title={item.name} onPress={() => setBook(item.book)} last={index === testament.books.length - 1} />
+                <Row
+                  key={item.book}
+                  title={item.name}
+                  value={item.book === reading.book ? `Reading ch. ${reading.chapter}` : undefined}
+                  onPress={() => setBook(item.book)}
+                  last={index === testament.books.length - 1}
+                />
               ))}
             </Group>
           ))

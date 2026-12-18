@@ -138,6 +138,7 @@ function Listen({ session }: { session: Session }) {
     if (top !== undefined) scroller.current?.scrollTo({ y: Math.max(0, top - SCROLL_LEAD), animated: true });
   }, [current]);
 
+  const [barWidth, setBarWidth] = useState(0);
   const seek = (seconds: number) => player.seekTo(Math.max(0, Math.min(total, seconds)));
   const jumpTo = (index: number) => {
     seek(track?.cues[index] ?? 0);
@@ -187,7 +188,19 @@ function Listen({ session }: { session: Session }) {
       </ScrollView>
 
       <View style={[styles.controls, { paddingBottom: insets.bottom + space.lg }]}>
-        <Progress value={total > 0 ? elapsed / total : 0} light />
+        <Pressable
+          accessibilityRole="adjustable"
+          accessibilityLabel="Playback position"
+          accessibilityValue={{ text: `${clock(elapsed)} of ${clock(total)}` }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(event) => seek(elapsed + (event.nativeEvent.actionName === 'increment' ? SKIP_SECONDS : -SKIP_SECONDS))}
+          onLayout={(event) => setBarWidth(event.nativeEvent.layout.width)}
+          onPress={(event) => {
+            if (barWidth > 0) seek((event.nativeEvent.locationX / barWidth) * total);
+          }}
+          style={styles.scrub}>
+          <Progress value={total > 0 ? elapsed / total : 0} light />
+        </Pressable>
         <View style={styles.times}>
           <T variant="caption" color={colors.white}>{clock(elapsed)}</T>
           <T variant="caption" color={colors.white}>-{clock(total - elapsed)}</T>
@@ -197,7 +210,7 @@ function Listen({ session }: { session: Session }) {
             <Icon name="back15" color={colors.white} size={size.iconLarge} />
           </Press>
           <Press haptic accessibilityRole="button" accessibilityLabel={main.label} onPress={toggle} style={styles.play}>
-            <Icon name={main.icon} size={size.iconLarge} />
+            <Icon name={main.icon} size={size.iconLarge} color={colors.night} />
           </Press>
           <Press accessibilityRole="button" accessibilityLabel={`Forward ${SKIP_SECONDS} seconds`} onPress={() => seek(elapsed + SKIP_SECONDS)} style={styles.round}>
             <Icon name="forward15" color={colors.white} size={size.iconLarge} />
@@ -213,6 +226,7 @@ function Listen({ session }: { session: Session }) {
 }
 
 const styles = StyleSheet.create({
+  scrub: { minHeight: size.touch, justifyContent: 'center', marginVertical: -space.md },
   root: { flex: 1, backgroundColor: colors.night },
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg },

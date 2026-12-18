@@ -1,9 +1,10 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Progress } from '@/components/Controls';
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
 import { planById } from '@/data/plans';
@@ -34,7 +35,7 @@ export default function PlanScreen() {
           const complete = done.includes(number);
           const next = number === nextDay;
           return (
-            <Pressable
+            <Press
               key={day.title}
               accessibilityRole="button"
               accessibilityLabel={`Day ${number}, ${day.title}${complete ? ', done' : ''}`}
@@ -48,7 +49,7 @@ export default function PlanScreen() {
                 <T variant="caption" color={colors.muted}>{refLabel(day.passage)}</T>
               </View>
               <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
-            </Pressable>
+            </Press>
           );
         })}
       </View>

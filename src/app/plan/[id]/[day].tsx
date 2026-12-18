@@ -1,8 +1,8 @@
-import * as Haptics from 'expo-haptics';
 import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { usePassage } from '@/bible/queries';
+import { showToast } from '@/lib/toast';
 import { Button } from '@/components/Button';
 import { Card, Screen } from '@/components/Controls';
 import { T } from '@/components/T';
@@ -22,9 +22,10 @@ export default function PlanDayScreen() {
   if (!plan || !day) return <Redirect href="/library" />;
 
   const finish = () => {
-    if (!complete) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     actions.togglePlanDay(plan.id, number);
-    if (!complete) router.back();
+    if (complete) return;
+    showToast(`Day ${number} done. Well done!`, { icon: 'check' });
+    router.back();
   };
 
   return (

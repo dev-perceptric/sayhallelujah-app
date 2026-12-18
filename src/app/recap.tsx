@@ -1,12 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { Photo } from '@/components/Photo';
+import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { todayKey, weekOf, type DayKey } from '@/lib/dates';
 import { lastWeek, plural, recapHeadline, recapNote, recapToShow, recapTopicLine, weekLabel, weekRecap, type WeekRecap } from '@/lib/recap';
@@ -69,14 +70,14 @@ export default function Recap() {
           {WEEKS.map((option) => {
             const on = option.value === which;
             return (
-              <Pressable
+              <Press
                 key={option.value}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}
                 onPress={() => choose(option.value)}
                 style={[styles.toggleItem, on && styles.toggleOn]}>
                 <T variant="sub" color={on ? colors.night : colors.white} style={styles.bold}>{option.label}</T>
-              </Pressable>
+              </Press>
             );
           })}
         </View>
