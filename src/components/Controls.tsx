@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
@@ -11,9 +11,10 @@ import { T } from './T';
 
 /* ---------- Screen ---------- */
 
-export function Screen({ children, contentStyle, ...rest }: ScrollViewProps & { contentStyle?: StyleProp<ViewStyle> }) {
+export function Screen({ children, contentStyle, ref, ...rest }: ScrollViewProps & { contentStyle?: StyleProp<ViewStyle>; ref?: Ref<ComponentRef<typeof ScrollView>> }) {
   return (
     <ScrollView
+      ref={ref}
       style={styles.screen}
       contentInsetAdjustmentBehavior="automatic"
       contentContainerStyle={[styles.screenContent, contentStyle]}

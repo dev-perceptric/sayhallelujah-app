@@ -41,6 +41,8 @@ export type AppState = {
   version: BibleVersion;
   voice: Voice;
   background: Background;
+  /** How fast the Bible is read aloud. 1 is normal. */
+  readRate: number;
   /** One-time hints the person has closed, by id. */
   tipsSeen: string[];
   /** Light, dark, or follow the phone. Kept on this phone only. */
@@ -101,6 +103,7 @@ const initialState: AppState = {
   version: 'KJV',
   voice: 'Grace',
   background: 'Piano',
+  readRate: 1,
   appearance: 'system',
   tipsSeen: [],
   trialStartedOn: null,
@@ -218,6 +221,7 @@ export const actions = {
   setVersion: (version: BibleVersion) => setState(() => ({ version })),
   setVoice: (voice: Voice) => setState(() => ({ voice })),
   setBackground: (background: Background) => setState(() => ({ background })),
+  setReadRate: (readRate: number) => setState(() => ({ readRate })),
   setAppearance: (appearance: Appearance) => setState(() => ({ appearance })),
   seeTip: (id: string) => setState((s) => ({ tipsSeen: s.tipsSeen.includes(id) ? s.tipsSeen : [...s.tipsSeen, id] })),
   setReminder: (key: keyof Reminders, on: boolean) => setState((s) => ({ reminders: { ...s.reminders, [key]: on } })),
