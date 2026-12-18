@@ -70,3 +70,39 @@ export const useChapterCount = (book: number): number | null => {
 };
 
 export const passageText = (verses: Verse[] | null): string => (verses ?? []).map((verse) => verse.text).join(' ');
+
+export type SearchHit = { book: number; chapter: number; verse: number; text: string };
+
+/** Most results shown at once. */
+export const SEARCH_LIMIT = 100;
+
+/**
+ * LIKE's wildcards and its escape character, so typed text is matched as typed.
+ * Matches the % in "50%" and the _ in "a_b"; leaves "peace" alone.
+ * Try it: https://regex101.com/?regex=%5B%5C%5C%25_%5D&flags=g&testString=50%25%20a_b
+ */
+const LIKE_WILDCARDS = /[\\%_]/g;
+
+const likePattern = (word: string): string => `%${word.replace(LIKE_WILDCARDS, '\\$&')}%`;
+
+export type SearchResult = { hits: SearchHit[]; total: number };
+
+/** Verses that contain every word. Verses with the words side by side, as typed, come first; then Bible order. */
+export const useVerseSearch = (version: BibleVersion, words: readonly string[], first: number, last: number): Loadable<SearchResult> => {
+  const db = useSQLiteContext();
+  return useQuery(async () => {
+    if (words.length === 0) return { hits: [], total: 0 };
+    const where = `version = ? AND book BETWEEN ? AND ? AND ${words.map(() => "text LIKE ? ESCAPE '\\'").join(' AND ')}`;
+    const values = [version, first, last, ...words.map(likePattern)];
+    const [hits, count] = await Promise.all([
+      db.getAllAsync<SearchHit>(
+        `SELECT book, chapter, verse, text FROM verses WHERE ${where} ORDER BY text LIKE ? ESCAPE '\\' DESC, book, chapter, verse LIMIT ?`,
+        ...values,
+        likePattern(words.join(' ')),
+        SEARCH_LIMIT,
+      ),
+      db.getFirstAsync<{ total: number }>(`SELECT COUNT(*) AS total FROM verses WHERE ${where}`, ...values),
+    ]);
+    return { hits, total: count?.total ?? hits.length };
+  }, [db, version, words.join(' '), first, last]);
+};

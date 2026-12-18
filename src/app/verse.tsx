@@ -8,14 +8,14 @@ import { Button } from '@/components/Button';
 import { HeaderText } from '@/components/HeaderText';
 import { Icon } from '@/components/Icon';
 import { T } from '@/components/T';
-import { refLabel, verseKey, type PassageRef } from '@/data/books';
+import { chapterLabel, refLabel, verseKey, type PassageRef } from '@/data/books';
 import { actions, useApp, type Highlight } from '@/store/app';
 import { colors, fonts, highlightColors, radius, size, space, type } from '@/theme';
 
 const SWATCHES: Highlight[] = ['yellow', 'green', 'pink'];
 
 export default function VerseSheet() {
-  const params = useLocalSearchParams<{ b: string; c: string; v: string }>();
+  const params = useLocalSearchParams<{ b: string; c: string; v: string; read?: string }>();
   const ref: PassageRef = { book: Number(params.b), chapter: Number(params.c), from: Number(params.v) };
   const key = verseKey(ref.book, ref.chapter, ref.from);
   const insets = useSafeAreaInsets();
@@ -70,6 +70,18 @@ export default function VerseSheet() {
           style={styles.note}
           accessibilityLabel="Note on this verse"
         />
+
+        {params.read ? (
+          <Button
+            label={`Read ${chapterLabel(ref.book, ref.chapter)}`}
+            variant="card"
+            icon="book"
+            onPress={() => {
+              actions.setLastRead(ref.book, ref.chapter);
+              router.dismissTo('/bible');
+            }}
+          />
+        ) : null}
 
         <View style={styles.actions}>
           <Button label="Share text" variant="outline" icon="share" onPress={() => Share.share({ message: `"${text}" ${label}` })} style={styles.flex} />

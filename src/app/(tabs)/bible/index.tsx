@@ -47,13 +47,18 @@ export default function Bible() {
             </Pressable>
           ),
           headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${VERSION_NAMES[version]}. Switch to ${VERSION_NAMES[OTHER_VERSION[version]]}`}
-              onPress={() => actions.setVersion(OTHER_VERSION[version])}
-              style={styles.versionBtn}>
-              <T variant="caption" style={styles.semibold}>{version}</T>
-            </Pressable>
+            <View style={styles.headerRight}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Search the Bible" onPress={() => router.push('/bible/search')} style={styles.headerBtn}>
+                <Icon name="search" />
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${VERSION_NAMES[version]}. Switch to ${VERSION_NAMES[OTHER_VERSION[version]]}`}
+                onPress={() => actions.setVersion(OTHER_VERSION[version])}
+                style={styles.versionBtn}>
+                <T variant="caption" style={styles.semibold}>{version}</T>
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -92,6 +97,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { paddingHorizontal: space.xl },
   semibold: { fontFamily: fonts.sansSemibold },
+  headerRight: { flexDirection: 'row', alignItems: 'center' },
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   versionBtn: { minWidth: size.touch, minHeight: size.chip - space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fieldBg },
   loading: { marginTop: space.huge },
