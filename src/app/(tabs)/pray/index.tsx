@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { showToast } from '@/lib/toast';
+import { CirclesList } from '@/components/CirclesList';
 import { Segmented } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
 import { Chevron, dropdownLayout, revealIn, revealOut } from '@/components/Dropdown';
@@ -20,14 +21,16 @@ import { timeAgo, WALL_TOPICS } from '@/data/wall';
 import { fromKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useIsModerator } from '@/lib/useModerator';
+import { useCircles } from '@/lib/useCircles';
 import { useWall } from '@/lib/useWall';
 import { blockAuthor, deleteWallPost, markAnswered, moderatePost, reportPost, setPrayed, WallError, type WallPost } from '@/services/wall';
 import { actions, useApp, type MyPrayer, type WallTopic } from '@/store/app';
 import { alpha, colors, fonts, radius, size, space } from '@/theme';
 
-type Tab = 'wall' | 'mine';
+type Tab = 'wall' | 'circles' | 'mine';
 const TABS = [
-  { value: 'wall', label: 'Prayer Wall' },
+  { value: 'wall', label: 'Wall' },
+  { value: 'circles', label: 'Circles' },
   { value: 'mine', label: 'My prayers' },
 ] as const;
 
@@ -409,10 +412,15 @@ export default function Pray() {
   const wall: WallActions = { refresh, updatePost, removePost };
   const prayedCount = useApp((s) => s.prayedFor.length);
   const listCount = useApp((s) => s.myPrayers.filter((prayer) => !prayer.answeredOn).length);
+  const circles = useCircles(tab === 'circles');
 
-  const subtitle = tab === 'wall'
-    ? wallSummary(posts)
-    : `${plural(listCount, 'prayer', 'prayers')} on your list · you prayed for ${plural(prayedCount, 'person', 'people')}`;
+  const subtitles: Record<Tab, string> = {
+    wall: wallSummary(posts),
+    circles: circles.circles.length ? `You pray with ${plural(circles.circles.length, 'circle', 'circles')}` : 'Private prayer groups for your people',
+    mine: `${plural(listCount, 'prayer', 'prayers')} on your list · you prayed for ${plural(prayedCount, 'person', 'people')}`,
+  };
+  const subtitle = subtitles[tab];
+  const onRefresh = () => (tab === 'circles' ? circles.reload() : refresh());
 
   // The refresh control stays on for both tabs. Adding or removing it rebuilds the whole scroll view and replays every animation.
   return (
@@ -421,7 +429,7 @@ export default function Pray() {
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}
       keyboardDismissMode="interactive"
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.white} progressViewOffset={insets.top} />}>
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.white} progressViewOffset={insets.top} />}>
       <Photo name="prayWindow" scrim="hero" drift style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
         <View style={styles.heroTop}>
           <DropIn>
@@ -445,7 +453,9 @@ export default function Pray() {
         <DropIn order={4}>
           <Segmented options={TABS} value={tab} onChange={setTab} />
         </DropIn>
-        {tab === 'wall' ? <Wall wall={wall} posts={posts} loaded={loaded} error={error} /> : <Mine />}
+        {tab === 'wall' ? <Wall wall={wall} posts={posts} loaded={loaded} error={error} /> : null}
+        {tab === 'circles' ? <CirclesList circles={circles.circles} loaded={circles.loaded} error={circles.error} onRetry={circles.reload} /> : null}
+        {tab === 'mine' ? <Mine /> : null}
       </View>
     </ScrollView>
   );

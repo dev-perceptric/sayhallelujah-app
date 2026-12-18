@@ -7,16 +7,23 @@ import { AppState as PhoneState } from 'react-native';
 import { getState, subscribe } from '@/store/app';
 import { reminderPermission } from './reminders';
 import { supabase } from './supabase';
+import { refreshCircles } from './circles';
 import { refreshWall } from './wall';
 
-/** Alerts the server sends, and the screen each one opens. */
-const ALERT_ROUTES = { wall: '/pray', review: '/me/review' } as const satisfies Record<string, Href>;
+/** Alerts the server sends, and the screen each one opens. Circle alerts open their circle. */
+const ALERT_ROUTES = { wall: '/pray', review: '/me/review', circle: '/pray' } as const satisfies Record<string, Href>;
 type AlertKind = keyof typeof ALERT_ROUTES;
 
 const alertKind = (data: unknown): AlertKind | null => {
   if (typeof data !== 'object' || data === null || !('kind' in data)) return null;
   const { kind } = data;
-  return kind === 'wall' || kind === 'review' ? kind : null;
+  return kind === 'wall' || kind === 'review' || kind === 'circle' ? kind : null;
+};
+
+const alertRoute = (kind: AlertKind, data: unknown): Href => {
+  const circleId = typeof data === 'object' && data !== null && 'circle_id' in data ? data.circle_id : null;
+  if (kind === 'circle' && typeof circleId === 'string') return { pathname: '/circle/[id]', params: { id: circleId } };
+  return ALERT_ROUTES[kind];
 };
 
 // Prayer Wall alerts still show while the app is open. Prayer reminders do not, since the person is already here.
@@ -107,7 +114,9 @@ export const usePushAlerts = (): void => {
       syncPushToken();
     });
     const received = Notifications.addNotificationReceivedListener((notification) => {
-      if (alertKind(notification.request.content.data) === 'wall') refreshWall();
+      const kind = alertKind(notification.request.content.data);
+      if (kind === 'wall') refreshWall();
+      if (kind === 'circle') refreshCircles();
     });
     return () => {
       auth.data.subscription.unsubscribe();
@@ -119,10 +128,11 @@ export const usePushAlerts = (): void => {
   }, []);
 
   useEffect(() => {
-    const tapped = response?.actionIdentifier === Notifications.DEFAULT_ACTION_IDENTIFIER;
-    const kind = tapped ? alertKind(response.notification.request.content.data) : null;
+    if (response?.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    const { data } = response.notification.request.content;
+    const kind = alertKind(data);
     if (!kind) return;
     Notifications.clearLastNotificationResponse();
-    router.navigate(ALERT_ROUTES[kind]);
+    router.navigate(alertRoute(kind, data));
   }, [response]);
 };

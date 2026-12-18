@@ -5,6 +5,8 @@
 export type WallTopicDb = 'Healing' | 'Family' | 'Work' | 'Thanks' | 'Other';
 export type PostStatus = 'pending' | 'approved' | 'rejected' | 'hidden';
 
+export type CircleRole = 'owner' | 'member';
+
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type ModerationRow = {
@@ -76,6 +78,40 @@ export type Database = {
         Update: Record<string, never>;
         Relationships: [];
       };
+      circles: {
+        Row: { id: string; name: string; invite_code: string; owner_id: string | null; created_at: string };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      circle_members: {
+        Row: { circle_id: string; user_id: string; display_name: string; role: CircleRole; joined_at: string };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      circle_posts: {
+        Row: {
+          id: string;
+          circle_id: string;
+          user_id: string;
+          display_name: string;
+          body: string;
+          prayer_count: number;
+          answered_at: string | null;
+          answer_note: string | null;
+          created_at: string;
+        };
+        Insert: { circle_id: string; display_name: string; body: string };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
+      circle_prayers: {
+        Row: { post_id: string; user_id: string; created_at: string };
+        Insert: { post_id: string };
+        Update: Record<string, never>;
+        Relationships: [];
+      };
       user_state: {
         Row: { user_id: string; data: Json; updated_at: string };
         Insert: { data: Json };
@@ -93,6 +129,13 @@ export type Database = {
       mark_answered: { Args: { post_id: string; note?: string | null }; Returns: undefined };
       register_push_token: { Args: { token: string; wall_alerts: boolean }; Returns: undefined };
       remove_push_token: { Args: { token: string }; Returns: undefined };
+      create_circle: { Args: { name: string; display_name: string }; Returns: string };
+      join_circle: { Args: { code: string; display_name: string }; Returns: string | null };
+      leave_circle: { Args: { circle_id: string }; Returns: undefined };
+      remove_circle_member: { Args: { circle_id: string; member_id: string }; Returns: undefined };
+      reset_circle_code: { Args: { circle_id: string }; Returns: string };
+      rename_circle: { Args: { circle_id: string; name: string }; Returns: undefined };
+      mark_circle_answered: { Args: { post_id: string; note?: string | null }; Returns: undefined };
     };
     Enums: { wall_topic: WallTopicDb; post_status: PostStatus };
     CompositeTypes: Record<string, never>;

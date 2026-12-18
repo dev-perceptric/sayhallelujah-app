@@ -39,6 +39,7 @@ const ICONS = {
   textformat: { ios: 'textformat.size', other: 'format_size' },
   film: { ios: 'film', other: 'movie' },
   music: { ios: 'music.note', other: 'music_note' },
+  people: { ios: 'person.2', other: 'group' },
 } as const satisfies Record<string, { ios: SFSymbol; other: AndroidSymbol }>;
 
 export type IconName = keyof typeof ICONS;

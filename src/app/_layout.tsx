@@ -24,6 +24,7 @@ const GRATITUDE_SHEET_HEIGHT = 0.75;
 const POST_SHEET_HEIGHT = 0.85;
 const ACCOUNT_SHEET_HEIGHT = 0.9;
 const PICK_SHEET_HEIGHT = 0.9;
+const CIRCLE_SHEET_HEIGHT = 0.7;
 const FULL_SHEET = 1;
 
 export default function RootLayout() {
@@ -77,6 +78,23 @@ export default function RootLayout() {
             <Stack.Screen
               name="pick/[id]"
               options={{ presentation: 'formSheet', headerShown: true, title: '', sheetAllowedDetents: [PICK_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
+            />
+            <Stack.Screen name="circle/[id]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen
+              name="circle/new"
+              options={{ presentation: 'formSheet', headerShown: true, title: 'New circle', sheetAllowedDetents: [CIRCLE_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
+            />
+            <Stack.Screen
+              name="circle/join"
+              options={{ presentation: 'formSheet', headerShown: true, title: 'Join a circle', sheetAllowedDetents: [CIRCLE_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
+            />
+            <Stack.Screen
+              name="circle/post"
+              options={{ presentation: 'formSheet', headerShown: true, title: 'Ask your circle', sheetAllowedDetents: [POST_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
+            />
+            <Stack.Screen
+              name="circle/members"
+              options={{ presentation: 'formSheet', headerShown: true, title: 'Members', sheetAllowedDetents: [ACCOUNT_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
             />
             <Stack.Screen name="share" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
