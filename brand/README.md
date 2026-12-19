@@ -16,7 +16,7 @@ The brand should feel like **morning light**: warm, calm, hopeful and full of jo
 
 ## Voice and words
 
-Write the way a kind friend talks. Short sentences. Plain words. Speak to "you". Invite, never push.
+Write the way a kind friend talks. Plain words, with a mix of short and longer sentences so it flows. Speak to "you". Invite, never push.
 
 - Headlines are short and sentence case: "Build your daily rhythm", "Pray for each other".
 - Use "God", "Jesus", "prayer", "praise", "thanks". Skip insider words like "quiet time" or "fellowship" unless a user uses them first.
