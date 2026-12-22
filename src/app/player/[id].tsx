@@ -91,7 +91,7 @@ export default function Player() {
 /** Drawn covers always wear their evening colors here, since the words are white. */
 function Backdrop({ session, children }: { session: Session; children: ReactNode }) {
   if (session.cover) return <Cover name={session.cover} crop="tall" scheme="dark" motion="all" scrim="player" style={styles.flex}>{children}</Cover>;
-  return <Photo name={session.photo} scrim="full" style={styles.root}>{children}</Photo>;
+  return <Photo name={session.photo} scrim="player" style={styles.root}>{children}</Photo>;
 }
 
 function Listen({ session }: { session: Session }) {
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   semibold: { fontFamily: fonts.sansSemibold },
   menus: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: colors.glass },
-  help: { gap: space.xs, marginTop: space.lg, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.glass },
+  help: { gap: space.xs, marginTop: space.lg, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.scrim },
   body: { padding: space.xl, gap: space.lg },
   faint: { opacity: alpha.faint },
   controls: { paddingHorizontal: space.xl, gap: space.md },
