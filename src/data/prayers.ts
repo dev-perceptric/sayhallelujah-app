@@ -1,15 +1,21 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- content data: lengths in minutes and scripture references */
-import { dayOfYear, type DayKey } from '@/lib/dates';
+import { dayOfYear, fromKey, type DayKey } from '@/lib/dates';
 import type { PassageRef } from './books';
 import type { CoverKey } from './covers';
+import { EVENINGS, MORNINGS } from './dailyPrayers';
+import { NOW_PRAYERS } from './nowPrayers';
 import type { PhotoKey } from './photos';
 import { SLEEP_SCRIPTS } from './sleepScripts';
+import { TOPIC_PRAYERS } from './topicPrayers';
+import type { Topic } from './verses';
 
 export type SessionKind = 'prayer' | 'sleep' | 'reflection';
 
 export type Session = {
   id: string;
   kind: SessionKind;
+  /** The topic people pick in onboarding that this prayer belongs to. */
+  topic?: Topic;
   title: string;
   subtitle: string;
   minutes: number;
@@ -21,11 +27,14 @@ export type Session = {
   premium: boolean;
   /** The spoken text, one paragraph per cue in the voice recording. */
   body: string[];
-  /** Sleep stories are built around a Bible passage. */
+  /** The Bible passage a sleep story or prayer is built around. */
   passage?: PassageRef;
+  /** Shows a line to a real person under the words, for prayers people open on a very hard day. */
+  help?: true;
 };
 
-export const SESSIONS: Session[] = [
+/** Written first: one prayer for each of six topics, a morning, an evening and four sleep stories. */
+const FIRST_SESSIONS: Session[] = [
   {
     id: 'morning-peace',
     kind: 'prayer',
@@ -46,6 +55,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'anxiety',
     kind: 'prayer',
+    topic: 'Anxiety',
     theme: 'peace',
     title: 'When you feel anxious',
     subtitle: 'Peace',
@@ -53,6 +63,7 @@ export const SESSIONS: Session[] = [
     photo: 'lake',
     cover: 'peace',
     premium: false,
+    help: true,
     body: [
       'Breathe in slowly. Breathe out. Notice your feet on the ground and the air in your lungs.',
       'Father, my thoughts are loud right now. I name what I am afraid of, and I place each fear in Your hands, one by one.',
@@ -64,6 +75,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'healing',
     kind: 'prayer',
+    topic: 'Health',
     theme: 'healing',
     title: 'A prayer for healing',
     subtitle: 'Healing',
@@ -81,6 +93,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'family',
     kind: 'prayer',
+    topic: 'Family',
     theme: 'family',
     title: 'Pray for your family',
     subtitle: 'Family',
@@ -98,6 +111,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'work',
     kind: 'prayer',
+    topic: 'Work',
     theme: 'work',
     title: 'Before work',
     subtitle: 'Work',
@@ -115,6 +129,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'grief',
     kind: 'prayer',
+    topic: 'Grief',
     theme: 'comfort',
     title: 'When you are grieving',
     subtitle: 'Grief',
@@ -122,6 +137,7 @@ export const SESSIONS: Session[] = [
     photo: 'dusk',
     cover: 'grief',
     premium: true,
+    help: true,
     body: [
       'God, You are close to the brokenhearted. I need You close right now.',
       'I miss what I have lost. I do not have to pretend I am fine with You. Hold my tears and my questions.',
@@ -132,6 +148,7 @@ export const SESSIONS: Session[] = [
   {
     id: 'thanks',
     kind: 'prayer',
+    topic: 'Thankfulness',
     theme: 'thankfulness',
     title: 'Give thanks',
     subtitle: 'Thankfulness',
@@ -213,35 +230,83 @@ export const SESSIONS: Session[] = [
   },
 ];
 
+export const SESSIONS: Session[] = [...FIRST_SESSIONS, ...TOPIC_PRAYERS, ...MORNINGS, ...EVENINGS, ...NOW_PRAYERS];
+
 export const sessionById = (id: string): Session | undefined => SESSIONS.find((session) => session.id === id);
 
-/** Topic tiles in the Library, each opening a guided prayer. */
-export const TOPIC_TILES: { title: string; session: string; cover: CoverKey }[] = [
-  { title: 'Peace', session: 'anxiety', cover: 'peace' },
-  { title: 'Healing', session: 'healing', cover: 'healing' },
-  { title: 'Family', session: 'family', cover: 'family' },
-  { title: 'Work', session: 'work', cover: 'work' },
-  { title: 'Grief', session: 'grief', cover: 'grief' },
-  { title: 'Thankfulness', session: 'thanks', cover: 'thanks' },
+const topicPrayers = (topic: Topic): Session[] => SESSIONS.filter((session) => session.topic === topic);
+const pickById = (...ids: string[]): Session[] => ids.map(sessionById).filter((session) => session !== undefined);
+
+/* ---------- Groups of prayers ---------- */
+
+export type PrayerGroup = { id: string; title: string; line: string; photo: PhotoKey; cover?: CoverKey; sessions: Session[] };
+
+/** Topic tiles in the Library. */
+export const TOPIC_GROUPS: (PrayerGroup & { cover: CoverKey })[] = [
+  { id: 'peace', title: 'Peace', line: 'For anxious days.', photo: 'lake', cover: 'peace', sessions: topicPrayers('Anxiety') },
+  { id: 'healing', title: 'Healing', line: 'For your body, and for the people you love.', photo: 'grass', cover: 'healing', sessions: topicPrayers('Health') },
+  { id: 'family', title: 'Family', line: 'For the people closest to you.', photo: 'hill', cover: 'family', sessions: topicPrayers('Family') },
+  { id: 'work', title: 'Work', line: 'For the day ahead of you.', photo: 'coffee', cover: 'work', sessions: topicPrayers('Work') },
+  { id: 'money', title: 'Money', line: 'For tight months and big worries.', photo: 'window', cover: 'money', sessions: topicPrayers('Money') },
+  { id: 'relationships', title: 'Relationships', line: 'For friendship, marriage and making peace.', photo: 'bench', cover: 'relationships', sessions: topicPrayers('Relationships') },
+  { id: 'grief', title: 'Grief', line: 'For when you miss someone.', photo: 'dusk', cover: 'grief', sessions: topicPrayers('Grief') },
+  { id: 'thankfulness', title: 'Thankfulness', line: 'For the good things, big and small.', photo: 'meadow', cover: 'thanks', sessions: topicPrayers('Thankfulness') },
+  { id: 'purpose', title: 'Purpose', line: 'For when you need to know the next step.', photo: 'path', cover: 'purpose', sessions: topicPrayers('Purpose') },
+  { id: 'sleep', title: 'Sleep', line: 'For long nights and busy minds.', photo: 'nightLake', cover: 'sleep', sessions: topicPrayers('Sleep') },
 ];
 
-const TOPIC_SESSION: Record<string, string> = {
-  Anxiety: 'anxiety',
-  Health: 'healing',
-  Family: 'family',
-  Relationships: 'family',
-  Work: 'work',
-  Money: 'work',
-  Grief: 'grief',
-  Thankfulness: 'thanks',
+const NIGHTS_BEFORE_FIRST_EVENING = 3;
+/** One reflection for each night, Sunday first. The original "Evening reflection" is Wednesday's. */
+const EVENING_BY_WEEKDAY: Session[] = [
+  ...EVENINGS.slice(0, NIGHTS_BEFORE_FIRST_EVENING),
+  ...pickById('evening'),
+  ...EVENINGS.slice(NIGHTS_BEFORE_FIRST_EVENING),
+];
+
+export const NOW_GROUP: PrayerGroup = { id: 'now', title: 'Right now', line: 'One minute each, for when you need God close.', photo: 'hands', sessions: NOW_PRAYERS };
+export const MORNING_GROUP: PrayerGroup = {
+  id: 'morning',
+  title: 'Mornings',
+  line: 'A prayer to start each day of the week.',
+  photo: 'window',
+  sessions: [...pickById('morning-peace'), ...MORNINGS],
+};
+export const EVENING_GROUP: PrayerGroup = {
+  id: 'evening',
+  title: 'Evenings',
+  line: 'Look back on your day with God, then let it go.',
+  photo: 'dusk',
+  sessions: EVENING_BY_WEEKDAY,
 };
 
-/** Today's guided prayer: rotates through the person's topics, starting with the morning prayer. */
-export const prayerForDay = (day: DayKey, topics: readonly string[]): Session => {
-  const ids = ['morning-peace', ...topics.map((topic) => TOPIC_SESSION[topic]).filter((id): id is string => Boolean(id))];
-  const unique = [...new Set(ids)];
-  const id = unique[dayOfYear(day) % unique.length] ?? 'morning-peace';
-  return sessionById(id) ?? SESSIONS[0]!;
+export const groupById = (id: string): PrayerGroup | undefined =>
+  [...TOPIC_GROUPS, NOW_GROUP, MORNING_GROUP, EVENING_GROUP].find((group) => group.id === id);
+
+export const SLEEP_SESSIONS: Session[] = [...pickById('evening'), ...topicPrayers('Sleep'), ...SESSIONS.filter((session) => session.kind === 'sleep')];
+
+/* ---------- Today's picks ---------- */
+
+const canPlay = (plus: boolean) => (session: Session) => plus || !session.premium;
+
+/** What Today can offer: this weekday's morning prayer, then every prayer in the person's topics. Sleep waits for the evening. */
+export const prayersForDay = (day: DayKey, topics: readonly string[], plus: boolean): Session[] => {
+  const morning = MORNINGS[fromKey(day).getDay()] ?? MORNINGS[0]!;
+  const mine = SESSIONS.filter((session) => session.topic && session.topic !== 'Sleep' && topics.includes(session.topic));
+  return [morning, ...mine.filter(canPlay(plus))];
 };
 
-export const SLEEP_SESSIONS = SESSIONS.filter((session) => session.kind === 'sleep' || session.kind === 'reflection');
+/** Today's guided prayer. Takes turns through everything Today can offer, and stays the same all day. */
+export const prayerForDay = (day: DayKey, topics: readonly string[], plus: boolean): Session => {
+  const choices = prayersForDay(day, topics, plus);
+  return choices[dayOfYear(day) % choices.length] ?? SESSIONS[0]!;
+};
+
+const EVERY_OTHER = 2;
+
+/** Tonight's reflection. People who chose Sleep get a sleep prayer every other night. */
+export const eveningForDay = (day: DayKey, topics: readonly string[], plus: boolean): Session => {
+  const count = dayOfYear(day);
+  const sleep = topics.includes('Sleep') && count % EVERY_OTHER === 0 ? topicPrayers('Sleep').filter(canPlay(plus)) : [];
+  const reflection = EVENING_BY_WEEKDAY[fromKey(day).getDay()] ?? SESSIONS[0]!;
+  return sleep[(count / EVERY_OTHER) % sleep.length] ?? reflection;
+};

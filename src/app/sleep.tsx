@@ -17,7 +17,7 @@ export default function Sleep() {
     <Photo name="nightLake" scrim="full" style={styles.root}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + size.touch + space.lg, paddingBottom: insets.bottom + space.xl }]}>
         <T variant="largeTitle" color={colors.white}>Sleep</T>
-        <T color={colors.white} style={styles.faint}>Bible stories read slowly, to help you rest.</T>
+        <T color={colors.white} style={styles.faint}>Prayers and Bible stories to help you rest.</T>
         {SLEEP_SESSIONS.map((session) => {
           const locked = session.premium && !subscribed;
           return (

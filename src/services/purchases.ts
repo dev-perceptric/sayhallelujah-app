@@ -2,9 +2,10 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { Alert, Linking, AppState as PhoneState } from 'react-native';
 
-import { localTrialEnd, TRIAL_DAYS, TRIAL_WARNING_DAYS } from '@/lib/trial';
+import { TRIAL_DAYS, TRIAL_WARNING_DAYS } from '@/lib/trial';
 import { actions, getState, subscribe, useApp, type AppState } from '@/store/app';
 import { billingReady, buyPlan, linkBillingAccount, loadStorePrices, manageInStore, restorePlan, startBilling, type BillingPlan } from './billing';
+import { planStatus } from './planStatus';
 import { syncTrialWarning } from './reminders';
 import { supabase } from './supabase';
 
@@ -26,19 +27,7 @@ const APPLE_SUBSCRIPTIONS = 'https://apps.apple.com/account/subscriptions';
 
 /* ---------- Plan status ---------- */
 
-export type PlanStatus = { active: boolean; trialEnds: Date | null; renews: boolean };
-
-/** What the person has now. Uses the App Store once RevenueCat is set up, and the local trial before that. */
-export const planStatus = (s: Pick<AppState, 'plus' | 'trialStartedOn'>, now: Date = new Date()): PlanStatus => {
-  if (billingReady) {
-    const plus = s.plus;
-    const trialEnds = plus?.active && plus.trial && plus.expiresAt ? new Date(plus.expiresAt) : null;
-    return { active: Boolean(plus?.active), trialEnds, renews: Boolean(plus?.willRenew) };
-  }
-  if (!s.trialStartedOn) return { active: false, trialEnds: null, renews: false };
-  const end = localTrialEnd(s.trialStartedOn);
-  return { active: true, trialEnds: end > now ? end : null, renews: true };
-};
+export { planStatus, type PlanStatus } from './planStatus';
 
 /** True while the person can use everything in SayHallelujah Plus. */
 export const useHasPlus = (): boolean => useApp((s) => planStatus(s).active);

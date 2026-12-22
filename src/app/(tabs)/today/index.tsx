@@ -23,7 +23,7 @@ import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
 import type { PhotoKey } from '@/data/photos';
 import { featuredPlan } from '@/data/plans';
-import { prayerForDay, SESSIONS, sessionById } from '@/data/prayers';
+import { eveningForDay, prayerForDay, prayersForDay, sessionById } from '@/data/prayers';
 import { verseForDay } from '@/data/verses';
 import { greeting, todayKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
@@ -38,6 +38,8 @@ type Step = DayStep | 'thanks';
 const HERO_HEIGHT = 440;
 const TAB_BAR_SPACE = 96;
 const MAX_THANKS = 280;
+/** Keeps the "Pick a prayer" menu short enough to fit on a small phone. */
+const MENU_PRAYERS = 8;
 const VERSIONS: readonly BibleVersion[] = ['KJV', 'WEB'];
 const NOON = 12;
 const FIVE_PM = 17;
@@ -97,7 +99,8 @@ export default function Today() {
   const verse = verseForDay(today, topics);
   const { data: verseLines } = usePassage(version, verse);
   const [prayerId, setPrayerId] = useState<string | null>(null);
-  const prayer = (prayerId ? sessionById(prayerId) : undefined) ?? prayerForDay(today, topics);
+  const prayer = (prayerId ? sessionById(prayerId) : undefined) ?? prayerForDay(today, topics, subscribed);
+  const tonight = eveningForDay(today, topics, subscribed);
   const { plan, dayNumber } = featuredPlan();
   const planDone = planDays[plan.id]?.length ?? 0;
 
@@ -146,13 +149,13 @@ export default function Today() {
   };
 
   const choosePrayer = () =>
-    showMenu(
-      'Pick a prayer',
-      SESSIONS.filter((session) => session.kind === 'prayer' && (subscribed || !session.premium)).map((session) => ({
+    showMenu('Pick a prayer', [
+      ...prayersForDay(today, topics, subscribed).slice(0, MENU_PRAYERS).map((session) => ({
         label: `${session.title} · ${session.minutes} min`,
         run: () => setPrayerId(session.id),
       })),
-    );
+      { label: 'See every prayer', run: () => router.push('/library') },
+    ]);
 
   const sayHallelujah = () => {
     if (streak.doneToday) return;
@@ -301,10 +304,20 @@ export default function Today() {
             </Press>
           </DropIn>
           <DropIn order={8} style={styles.tiles}>
-            <Tile photo="dusk" label={`Tonight · ${sessionById('evening')?.minutes ?? 0} min`} title="Evening reflection" icon="sparkle" onPress={() => router.push('/player/evening')} />
+            <Tile photo="dusk" label={`Tonight · ${tonight.minutes} min`} title={tonight.title} icon="sparkle" onPress={() => router.push(`/player/${tonight.id}`)} />
             <Tile photo="nightLake" label="Can't sleep?" title="Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
           </DropIn>
           <DropIn order={9}>
+            <Press accessibilityRole="button" onPress={() => router.push('/prayers/now')} style={styles.wall}>
+              <View style={styles.wallIcon}><T style={styles.wallEmoji} accessible={false}>🕊️</T></View>
+              <View style={styles.flex}>
+                <T variant="headline">Need a prayer right now?</T>
+                <T variant="sub" color={colors.muted}>One minute each, for hard moments and happy ones.</T>
+              </View>
+              <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
+            </Press>
+          </DropIn>
+          <DropIn order={10}>
             <Press accessibilityRole="button" onPress={() => router.push('/pray')} style={styles.wall}>
               <View style={styles.wallIcon}><T style={styles.wallEmoji} accessible={false}>🤝</T></View>
               <View style={styles.flex}>

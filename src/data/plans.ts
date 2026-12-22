@@ -47,6 +47,36 @@ export const PLANS: Plan[] = [
     ],
   },
   {
+    id: 'new-year',
+    title: 'Start the year with God',
+    label: '21-day plan',
+    photo: 'path',
+    minutes: 5,
+    days: [
+      day('Begin with God', 1, 1, 1, 5, 'What do you want God to start in you this year?'),
+      day('Mercy for a new morning', 25, 3, 22, 26, 'What can you leave behind today?'),
+      day('Something new', 23, 43, 18, 19, 'Where do you hope to see something new?'),
+      day('Jesus prays early', 41, 1, 35, 38, 'When will you meet with God each day?'),
+      day('Teach us to pray', 42, 11, 1, 4, 'Pray the Lord\'s Prayer slowly, one line at a time.'),
+      day('Number your days', 19, 90, 12, 17, 'What matters most to you this year?'),
+      day('Rest is a gift', 2, 20, 8, 11, 'Pick one hour this week to rest.'),
+      day('Trust with your whole heart', 20, 3, 5, 6, 'What plan do you need to hand over?'),
+      day('Ask for wisdom', 59, 1, 5, 6, 'Ask God about one choice you\'re facing.'),
+      day('A lamp for your feet', 19, 119, 105, 112, 'What\'s the next small step?'),
+      day('Planted by water', 19, 1, 1, 3, 'What helps you stay close to God?'),
+      day('Stay on the vine', 43, 15, 4, 8, 'How can you stay near Jesus today?'),
+      day('Be strong and brave', 6, 1, 7, 9, 'Where do you need courage?'),
+      day('Cast your worry', 60, 5, 6, 7, 'Name one worry and hand it to God.'),
+      day('Clean heart', 19, 51, 10, 12, 'Tell God one thing you\'re sorry for.'),
+      day('Forgive as you\'re forgiven', 51, 3, 12, 14, 'Who could you forgive this week?'),
+      day('Love your neighbor', 42, 10, 30, 37, 'Who could use your help today?'),
+      day('Give with joy', 47, 9, 6, 8, 'What could you share this week?'),
+      day('Keep going', 48, 6, 9, 10, 'Where are you tempted to give up?'),
+      day('Press on', 50, 3, 12, 14, 'What are you moving toward?'),
+      day('Say Hallelujah', 19, 150, 1, 6, 'Thank God out loud for these 21 days.'),
+    ],
+  },
+  {
     id: 'anxious-hearts',
     title: 'Psalms for anxious hearts',
     label: '7-day plan',
@@ -82,13 +112,18 @@ export const PLANS: Plan[] = [
 
 export const planById = (id: string): Plan | undefined => PLANS.find((plan) => plan.id === id);
 
+const JANUARY = 0;
 const DECEMBER = 11;
 const ADVENT_LAST_DAY = 25;
 
-/** The plan to feature on Today: Advent in December, otherwise the anxious-hearts plan. */
+/** Advent until Christmas, then the New Year plan through January, then the anxious-hearts plan. */
+const featuredId = (date: Date): string => {
+  if (date.getMonth() === DECEMBER) return date.getDate() <= ADVENT_LAST_DAY ? 'advent' : 'new-year';
+  return date.getMonth() === JANUARY ? 'new-year' : 'anxious-hearts';
+};
+
+/** The plan to feature on Today. Only Advent follows the calendar; people can start the others on any day. */
 export const featuredPlan = (date: Date = new Date()): { plan: Plan; dayNumber: number | null } => {
-  const isAdvent = date.getMonth() === DECEMBER && date.getDate() <= ADVENT_LAST_DAY;
-  return isAdvent
-    ? { plan: PLANS[0]!, dayNumber: date.getDate() }
-    : { plan: PLANS[1]!, dayNumber: null };
+  const id = featuredId(date);
+  return { plan: planById(id) ?? PLANS[0]!, dayNumber: id === 'advent' ? date.getDate() : null };
 };

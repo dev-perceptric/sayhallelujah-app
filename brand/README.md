@@ -139,7 +139,7 @@ Models we use: FLUX.2 [dev] Turbo on fal (about $0.008 a photo) for scenes, and 
 
 ## Drawn covers
 
-The six "Pray about" topics use drawings, so each one is easy to spot at a small size. Photos still lead everywhere else.
+The ten "Pray about" topics use drawings, so each one is easy to spot at a small size. Photos still lead everywhere else.
 
 | Topic | Scene | Color family |
 | --- | --- | --- |
@@ -149,6 +149,10 @@ The six "Pray about" topics use drawings, so each one is easy to spot at a small
 | Work | Someone walking out to a planted field | Clay and gold |
 | Grief | A candle in a rainy window | Dusty rose and brown |
 | Thankfulness | A basket of wheat, bread and apples | Honey and wheat |
+| Money | A jar of coins and a sparrow on a windowsill | Butter and leaf green |
+| Relationships | Two cups and two cookies on a small table | Terracotta and sage |
+| Purpose | A path to a lighthouse | Apricot and brick |
+| Sleep | A glowing tent under a crescent moon | Olive and canvas |
 
 - **Cut paper.** Big smooth shapes with a soft shadow at each edge and light paper grain. Outlines, faces and words stay out of the art, so it reads clearly on a tiny tile.
 - **One scene, one light.** Each cover has a single gold sparkle that lights the scene. The limit of two sparkles per screen counts the ones in the interface, so the covers can sit together in a grid.
