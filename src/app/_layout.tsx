@@ -100,6 +100,7 @@ export default function RootLayout() {
             <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="plan/[id]/index" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
             <Stack.Screen name="plan/[id]/[day]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="prayers/[group]" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
             <Stack.Screen name="sleep" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
           </Stack.Protected>
         </Stack>

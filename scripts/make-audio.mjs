@@ -7,6 +7,9 @@
  * Run from the repo root:   node scripts/make-audio.mjs
  * Needs ffmpeg, and fal.run access (the FAL_KEY env var, or a proxy that adds it).
  * Clips are cached in scripts/.audio-cache, so a second run only voices changed text.
+ *
+ *   --new      Keep every recording the app already has and only make the missing ones.
+ *   --missing  Print the clips still to voice, for scripts/voice-local.py, and stop.
  * A voice with any clip that could not be made is left out of src/data/audio.ts, and the
  * app hides it until a later run fills in the rest.
  */
@@ -22,6 +25,8 @@ const SAMPLE_RATE = 24000;
 const BYTES_PER_SECOND = SAMPLE_RATE * 2;
 const CONCURRENCY = 8;
 const RETRIES = 4;
+const ONLY_NEW = process.argv.includes('--new');
+const LIST_MISSING = process.argv.includes('--missing');
 
 /** Kokoro voices: warm American woman, calm American man, gentle British woman. */
 const VOICES = {
@@ -33,7 +38,8 @@ const VOICES = {
 /** Prayers leave room to pray along; sleep stories are read slower, with longer rests between lines. */
 const PACE = {
   prayer: { speed: 0.92, gap: 8, breath: 10, lead: 1.2, tail: 15 },
-  reflection: { speed: 0.92, gap: 8, breath: 10, lead: 1.2, tail: 15 },
+  // A question in a reflection gets time to think about the answer.
+  reflection: { speed: 0.92, gap: 8, breath: 10, ponder: 16, lead: 1.2, tail: 15 },
   sleep: { speed: 0.82, gap: 3.5, breath: 8, lead: 2, tail: 10 },
 };
 
@@ -43,10 +49,30 @@ const sessions = JSON.parse(
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
-async function voiceClip(voiceName, text, speed) {
+const trackFile = (voiceName, id) => join(OUT, voiceName.toLowerCase(), `${id}.m4a`);
+
+/** Tracks the app already has, read back from src/data/audio.ts. */
+const recorded = {};
+if (ONLY_NEW) {
+  let voiceName;
+  for (const line of readFileSync(join(ROOT, 'src/data/audio.ts'), 'utf8').split('\n')) {
+    const heading = line.match(/^  (\w+): \{$/);
+    if (heading) recorded[(voiceName = heading[1])] = {};
+    const track = line.match(/^    '([\w-]+)': .*seconds: (\d+), cues: \[(.*)\]/);
+    if (track && existsSync(trackFile(voiceName, track[1]))) recorded[voiceName][track[1]] = { seconds: Number(track[2]), cues: track[3].split(', ').map(Number) };
+  }
+}
+const voiceNames = ONLY_NEW ? Object.keys(recorded) : Object.keys(VOICES);
+
+const clipFile = (voiceName, text, speed) => {
   const { model, voice } = VOICES[voiceName];
   const hash = createHash('sha1').update(`${model}|${voice}|${speed}|${text}`).digest('hex').slice(0, 16);
-  const file = join(CACHE, voiceName, `${hash}.wav`);
+  return join(CACHE, voiceName, `${hash}.wav`);
+};
+
+async function voiceClip(voiceName, text, speed) {
+  const { model, voice } = VOICES[voiceName];
+  const file = clipFile(voiceName, text, speed);
   if (existsSync(file)) return file;
   mkdirSync(join(CACHE, voiceName), { recursive: true });
   for (let attempt = 1; attempt <= RETRIES; attempt += 1) {
@@ -78,6 +104,10 @@ async function voiceClip(voiceName, text, speed) {
 /** Decodes a clip to raw 16-bit mono samples at the shared rate. */
 const pcm = (file) => execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 's16le', '-ac', '1', '-ar', `${SAMPLE_RATE}`, '-'], { maxBuffer: 1 << 28 });
 const silence = (seconds) => Buffer.alloc(Math.round(seconds * SAMPLE_RATE) * 2);
+const restAfter = (text, pace) => {
+  if (isBreath(text)) return pace.breath;
+  return pace.ponder && text.trim().endsWith('?') ? pace.ponder : pace.gap;
+};
 const isBreath = (text) => /^(breathe|take a (slow|long|deep) breath|one more|again\.|once more)/i.test(text.trim());
 
 async function runPool(jobs) {
@@ -96,11 +126,21 @@ async function runPool(jobs) {
 }
 
 async function main() {
+  if (LIST_MISSING) {
+    const clips = voiceNames.flatMap((voiceName) =>
+      sessions
+        .filter((session) => !recorded[voiceName]?.[session.id])
+        .flatMap((session) => session.body.map((text) => ({ voice: VOICES[voiceName].voice, text, speed: PACE[session.kind].speed, file: clipFile(voiceName, text, PACE[session.kind].speed) }))),
+    );
+    console.log(JSON.stringify(clips.filter((clip) => !existsSync(clip.file))));
+    return;
+  }
   const clips = new Map();
   const failed = new Map();
   const jobs = [];
-  for (const voiceName of Object.keys(VOICES)) {
+  for (const voiceName of voiceNames) {
     for (const session of sessions) {
+      if (recorded[voiceName]?.[session.id]) continue;
       const pace = PACE[session.kind];
       session.body.forEach((text, index) => {
         jobs.push(async () => {
@@ -117,14 +157,19 @@ async function main() {
   await runPool(jobs);
 
   const tracks = {};
-  const ready = Object.keys(VOICES).filter((voiceName) => !failed.has(voiceName));
+  const ready = voiceNames.filter((voiceName) => !failed.has(voiceName));
   for (const [voiceName, reason] of failed) console.log(`${voiceName}: skipped, some clips are missing (${reason})`);
   for (const voiceName of ready) {
     const dir = join(OUT, voiceName.toLowerCase());
-    rmSync(dir, { recursive: true, force: true });
+    if (!ONLY_NEW) rmSync(dir, { recursive: true, force: true });
     mkdirSync(dir, { recursive: true });
     tracks[voiceName] = {};
     for (const session of sessions) {
+      const kept = recorded[voiceName]?.[session.id];
+      if (kept) {
+        tracks[voiceName][session.id] = kept;
+        continue;
+      }
       const pace = PACE[session.kind];
       const parts = [silence(pace.lead)];
       const cues = [];
@@ -133,13 +178,13 @@ async function main() {
         cues.push(Math.round((bytes / BYTES_PER_SECOND) * 10) / 10);
         const clip = pcm(clips.get(`${voiceName}|${session.id}|${index}`));
         const last = index === session.body.length - 1;
-        const rest = silence(last ? pace.tail : isBreath(text) ? pace.breath : pace.gap);
+        const rest = silence(last ? pace.tail : restAfter(text, pace));
         parts.push(clip, rest);
         bytes += clip.length + rest.length;
       });
       const raw = join(CACHE, 'track.raw');
       writeFileSync(raw, Buffer.concat(parts));
-      const out = join(dir, `${session.id}.m4a`);
+      const out = trackFile(voiceName, session.id);
       execFileSync('ffmpeg', [
         '-v', 'error', '-y', '-f', 's16le', '-ar', `${SAMPLE_RATE}`, '-ac', '1', '-i', raw,
         '-af', 'loudnorm=I=-19:TP=-2:LRA=11', '-ar', `${SAMPLE_RATE}`, '-c:a', 'aac', '-b:a', '40k', '-movflags', '+faststart', out,

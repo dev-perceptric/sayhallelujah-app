@@ -1,7 +1,7 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -69,6 +69,16 @@ function MenuPill({ label, value, onPress }: { label: string; value: string; onP
   );
 }
 
+/** A way to reach a real person, under the prayers people open on their hardest days. */
+function HelpLine() {
+  return (
+    <Press accessibilityRole="button" accessibilityHint="Calls 988" onPress={() => Linking.openURL('tel:988')} style={styles.help}>
+      <T variant="headline" color={colors.white}>Need to talk to someone?</T>
+      <T variant="sub" color={colors.white}>In the US, you can call or text 988 any time, day or night. Tap here to call. In other countries, your local emergency number can help.</T>
+    </Press>
+  );
+}
+
 export default function Player() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const session = sessionById(id);
@@ -81,7 +91,7 @@ export default function Player() {
 /** Drawn covers always wear their evening colors here, since the words are white. */
 function Backdrop({ session, children }: { session: Session; children: ReactNode }) {
   if (session.cover) return <Cover name={session.cover} crop="tall" scheme="dark" motion="all" scrim="player" style={styles.flex}>{children}</Cover>;
-  return <Photo name={session.photo} scrim="full" style={styles.root}>{children}</Photo>;
+  return <Photo name={session.photo} scrim="player" style={styles.root}>{children}</Photo>;
 }
 
 function Listen({ session }: { session: Session }) {
@@ -217,6 +227,7 @@ function Listen({ session }: { session: Session }) {
             </T>
           </Pressable>
         ))}
+        {session.help ? <HelpLine /> : null}
       </Animated.ScrollView>
 
       <View style={[styles.controls, { paddingBottom: insets.bottom + space.lg }]}>
@@ -268,6 +279,7 @@ const styles = StyleSheet.create({
   semibold: { fontFamily: fonts.sansSemibold },
   menus: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: colors.glass },
+  help: { gap: space.xs, marginTop: space.lg, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.scrim },
   body: { padding: space.xl, gap: space.lg },
   faint: { opacity: alpha.faint },
   controls: { paddingHorizontal: space.xl, gap: space.md },

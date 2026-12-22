@@ -45,3 +45,6 @@ __pycache__/
 
 # Voice clip cache for scripts/make-audio.mjs
 scripts/.audio-cache/
+
+# Python setup for scripts/voice-local.py
+.venv/

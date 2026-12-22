@@ -39,9 +39,9 @@ const recapMessage = (day: DayKey, s: RecapSource, today: DayKey): ReminderMessa
 type MessageSource = Pick<AppState, 'topics' | 'minutes'> & RecapSource;
 
 /** The words on a reminder. They change from day to day and point to that day's verse and prayer. */
-export const reminderMessage = (kind: ReminderKind, day: DayKey, s: MessageSource, today: DayKey = todayKey()): ReminderMessage => {
+export const reminderMessage = (kind: ReminderKind, day: DayKey, s: MessageSource, plus: boolean, today: DayKey = todayKey()): ReminderMessage => {
   if (kind === 'recap') return recapMessage(day, s, today);
   const writers = MESSAGES[kind];
   const write = writers[dayOfYear(day) % writers.length] ?? PRAYER_MESSAGES[0]!;
-  return write({ verse: refLabel(verseForDay(day, s.topics)), prayer: prayerForDay(day, s.topics).title, minutes: s.minutes });
+  return write({ verse: refLabel(verseForDay(day, s.topics)), prayer: prayerForDay(day, s.topics, plus).title, minutes: s.minutes });
 };

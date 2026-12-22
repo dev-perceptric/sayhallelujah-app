@@ -7,6 +7,7 @@ import { reminderMessage } from '@/lib/reminderCopy';
 import { planReminders, REMINDER_ID_PREFIX, reminderSignature, type ReminderPermission } from '@/lib/reminderPlan';
 import { trialEndLabel, trialWarningAt, TRIAL_WARNING_DAYS } from '@/lib/trial';
 import { getState, useApp } from '@/store/app';
+import { planStatus } from './planStatus';
 
 const REMINDER_DATA = { kind: 'reminder' } as const;
 
@@ -43,11 +44,12 @@ const applyReminders = async (): Promise<void> => {
   await cancelOurReminders();
   if ((await reminderPermission()) !== 'granted') return;
   const state = getState();
+  const plus = planStatus(state).active;
   await Promise.all(
     planReminders(state).map((reminder) =>
       Notifications.scheduleNotificationAsync({
         identifier: reminder.id,
-        content: { ...reminderMessage(reminder.kind, reminder.day, state), sound: true, data: reminder.kind === 'recap' ? { kind: 'recap', week: reminder.day } : REMINDER_DATA },
+        content: { ...reminderMessage(reminder.kind, reminder.day, state, plus), sound: true, data: reminder.kind === 'recap' ? { kind: 'recap', week: reminder.day } : REMINDER_DATA },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: reminder.date },
       }),
     ),

@@ -8,9 +8,10 @@ import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
 import { PickCard } from '@/components/PickCard';
 import { Press } from '@/components/Press';
+import { SessionRow } from '@/components/SessionRow';
 import { T } from '@/components/T';
 import { featuredPlan, PLANS, type Plan } from '@/data/plans';
-import { SESSIONS, SLEEP_SESSIONS, TOPIC_TILES, type Session } from '@/data/prayers';
+import { EVENING_GROUP, MORNING_GROUP, NOW_GROUP, SESSIONS, SLEEP_SESSIONS, TOPIC_GROUPS, type PrayerGroup, type Session } from '@/data/prayers';
 import { PICK_TOPICS, type PickTopic } from '@/lib/picks';
 import { usePicks } from '@/services/picks';
 import { useApp } from '@/store/app';
@@ -30,22 +31,21 @@ function Tile({ title, detail, photo, onPress }: { title: string; detail: string
   );
 }
 
-function SessionRow({ session }: { session: Session }) {
+/** A small card for a one-minute prayer. */
+function NowCard({ session }: { session: Session }) {
   return (
-    <Press accessibilityRole="button" onPress={() => router.push(`/player/${session.id}`)} style={styles.row}>
-      {session.cover ? (
-        <Cover name={session.cover} crop="square" radius={radius.sm} style={styles.thumb} />
-      ) : (
-        <Photo name={session.photo} radius={radius.sm} style={styles.thumb} />
-      )}
-      <View style={styles.flex}>
-        <T variant="headline">{session.title}</T>
-        <T variant="sub" color={colors.muted}>{session.minutes} min · {session.subtitle}</T>
-      </View>
-      <Icon name="chevronRight" color={colors.muted} size={size.iconSmall} />
+    <Press accessibilityRole="button" accessibilityLabel={`${session.title}, one minute`} onPress={() => router.push(`/player/${session.id}`)} style={styles.now}>
+      <T variant="headline">{session.title}</T>
+      <T variant="caption" color={colors.muted}>{session.minutes} min</T>
     </Press>
   );
 }
+
+/** Opens the list of prayers, or goes straight to the prayer when there is only one. */
+const openGroup = (group: PrayerGroup) => {
+  const [first, second] = group.sessions;
+  router.push(first && !second ? `/player/${first.id}` : `/prayers/${group.id}`);
+};
 
 const planDetail = (plan: Plan, done: number) => (done > 0 ? `${done} of ${plan.days.length} days` : `${plan.days.length} days · ${plan.minutes} min`);
 
@@ -74,7 +74,7 @@ export default function Library() {
       <Screen>
         {search ? (
           <>
-            {sessionHits.map((session) => <SessionRow key={session.id} session={session} />)}
+            {sessionHits.map((session) => <SessionRow key={session.id} session={session} detail={`${session.minutes} min · ${session.subtitle}`} />)}
             {planHits.map((plan) => (
               <Press key={plan.id} accessibilityRole="button" onPress={() => router.push(`/plan/${plan.id}`)} style={styles.row}>
                 <Photo name={plan.photo} radius={radius.sm} style={styles.thumb} />
@@ -99,16 +99,33 @@ export default function Library() {
 
             <SectionHeader title="Pray about" />
             <View style={styles.grid}>
-              {TOPIC_TILES.map((tile) => (
+              {TOPIC_GROUPS.map((group) => (
                 <Press
-                  key={tile.title}
+                  key={group.id}
                   accessibilityRole="button"
-                  accessibilityLabel={`Pray about ${tile.title}`}
-                  onPress={() => router.push(`/player/${tile.session}`)}
+                  accessibilityLabel={`Pray about ${group.title}`}
+                  onPress={() => openGroup(group)}
                   style={styles.gridItem}>
-                  <Cover name={tile.cover} crop="tile" motion="light" scrim="tile" radius={radius.md} style={styles.category}>
-                    <T variant="headline" color={colors.white}>{tile.title}</T>
+                  <Cover name={group.cover} crop="tile" motion="light" scrim="tile" radius={radius.md} style={styles.category}>
+                    <T variant="headline" color={colors.white}>{group.title}</T>
                   </Cover>
+                </Press>
+              ))}
+            </View>
+
+            <SectionHeader title={NOW_GROUP.title} action="See all" onAction={() => openGroup(NOW_GROUP)} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
+              {NOW_GROUP.sessions.map((session) => <NowCard key={session.id} session={session} />)}
+            </ScrollView>
+
+            <SectionHeader title="Every day" />
+            <View style={styles.grid}>
+              {[MORNING_GROUP, EVENING_GROUP].map((group) => (
+                <Press key={group.id} accessibilityRole="button" accessibilityLabel={`${group.title}, ${group.sessions.length} prayers`} onPress={() => openGroup(group)} style={styles.gridItem}>
+                  <Photo name={group.photo} scrim="bottom" radius={radius.md} style={styles.daily}>
+                    <T variant="headline" color={colors.white}>{group.title}</T>
+                    <T variant="caption" color={colors.white}>{group.sessions.length} prayers</T>
+                  </Photo>
                 </Press>
               ))}
             </View>
@@ -148,6 +165,8 @@ const styles = StyleSheet.create({
   featured: { minHeight: size.verseCard, padding: space.xl, justifyContent: 'flex-end', gap: space.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   gridItem: { flexBasis: `${PERCENT / HALF - space.xs}%`, flexGrow: 1 },
+  daily: { height: size.banner, padding: space.md, justifyContent: 'flex-end', gap: space.xxs },
+  now: { width: size.tileWidth, minHeight: size.category, padding: space.md, justifyContent: 'space-between', gap: space.sm, borderRadius: radius.md, backgroundColor: colors.sageSoft },
   category: { height: size.category, padding: space.md, justifyContent: 'flex-end' },
   bleed: { marginHorizontal: -space.lg, flexGrow: 0 },
   rail: { gap: space.md, paddingHorizontal: space.lg },
