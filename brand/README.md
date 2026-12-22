@@ -137,6 +137,26 @@ Models we use: FLUX.2 [dev] Turbo on fal (about $0.008 a photo) for scenes, and 
 12. Sleep tab: a candle on a nightstand
 13. Download band: friends worshipping outdoors at sunset
 
+## Drawn covers
+
+The six "Pray about" topics use drawings, so each one is easy to spot at a small size. Photos still lead everywhere else.
+
+| Topic | Scene | Color family |
+| --- | --- | --- |
+| Peace | A sailboat on still water | Sage and cream |
+| Healing | A green shoot growing from a cut stump | Fresh green and bark |
+| Family | A house on a hill with one lit window | Peach and clay |
+| Work | Someone walking out to a planted field | Clay and gold |
+| Grief | A candle in a rainy window | Dusty rose and brown |
+| Thankfulness | A basket of wheat, bread and apples | Honey and wheat |
+
+- **Cut paper.** Big smooth shapes with a soft shadow at each edge and light paper grain. Outlines, faces and words stay out of the art, so it reads clearly on a tiny tile.
+- **One scene, one light.** Each cover has a single gold sparkle that lights the scene. The limit of two sparkles per screen counts the ones in the interface, so the covers can sit together in a grid.
+- **Morning and evening.** Every cover has both sets of colors. The Library follows light and dark mode. The player always uses evening, because its words are white.
+- **Slow motion.** Everything moves in the player and only the main part moves in the Library, which keeps scrolling light. Covers hold still when someone asks for reduced motion.
+
+To change a drawing, edit `scripts/covers/scenes.mjs` or `scripts/covers/palettes.mjs`, then run `node scripts/make-covers.mjs`. The script rebuilds the data the app reads.
+
 ## Shapes and layout
 
 - **Rounded, never sharp.** Bands use `radius-xl` (40px), photo and plan cards `radius-lg` (28px), app cards `radius-md` (20px), buttons are pills (`radius-pill`).
