@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Chip, ChipRow, Empty, Screen, SectionHeader } from '@/components/Controls';
+import { Cover } from '@/components/Cover';
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
 import { PickCard } from '@/components/PickCard';
@@ -32,7 +33,11 @@ function Tile({ title, detail, photo, onPress }: { title: string; detail: string
 function SessionRow({ session }: { session: Session }) {
   return (
     <Press accessibilityRole="button" onPress={() => router.push(`/player/${session.id}`)} style={styles.row}>
-      <Photo name={session.photo} radius={radius.sm} style={styles.thumb} />
+      {session.cover ? (
+        <Cover name={session.cover} crop="square" radius={radius.sm} style={styles.thumb} />
+      ) : (
+        <Photo name={session.photo} radius={radius.sm} style={styles.thumb} />
+      )}
       <View style={styles.flex}>
         <T variant="headline">{session.title}</T>
         <T variant="sub" color={colors.muted}>{session.minutes} min · {session.subtitle}</T>
@@ -101,9 +106,9 @@ export default function Library() {
                   accessibilityLabel={`Pray about ${tile.title}`}
                   onPress={() => router.push(`/player/${tile.session}`)}
                   style={styles.gridItem}>
-                  <Photo name={tile.photo} scrim="bottom" radius={radius.md} style={styles.category}>
+                  <Cover name={tile.cover} crop="tile" motion="light" scrim="tile" radius={radius.md} style={styles.category}>
                     <T variant="headline" color={colors.white}>{tile.title}</T>
-                  </Photo>
+                  </Cover>
                 </Press>
               ))}
             </View>

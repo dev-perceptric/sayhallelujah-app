@@ -1,6 +1,7 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- content data: lengths in minutes and scripture references */
 import { dayOfYear, type DayKey } from '@/lib/dates';
 import type { PassageRef } from './books';
+import type { CoverKey } from './covers';
 import type { PhotoKey } from './photos';
 import { SLEEP_SCRIPTS } from './sleepScripts';
 
@@ -15,6 +16,8 @@ export type Session = {
   /** One word for what the session is about, used in the weekly recap ("Your top topic was peace"). */
   theme: string;
   photo: PhotoKey;
+  /** A drawn cover, shown in place of the photo. */
+  cover?: CoverKey;
   premium: boolean;
   /** The spoken text, one paragraph per cue in the voice recording. */
   body: string[];
@@ -48,6 +51,7 @@ export const SESSIONS: Session[] = [
     subtitle: 'Peace',
     minutes: 2,
     photo: 'lake',
+    cover: 'peace',
     premium: false,
     body: [
       'Breathe in slowly. Breathe out. Notice your feet on the ground and the air in your lungs.',
@@ -65,6 +69,7 @@ export const SESSIONS: Session[] = [
     subtitle: 'Healing',
     minutes: 2,
     photo: 'grass',
+    cover: 'healing',
     premium: true,
     body: [
       'Lord, You are the God who heals. You saw the sick, You touched them, and You made them whole.',
@@ -81,6 +86,7 @@ export const SESSIONS: Session[] = [
     subtitle: 'Family',
     minutes: 2,
     photo: 'hill',
+    cover: 'family',
     premium: true,
     body: [
       'Father, thank You for my family, the one I was born into and the one You have gathered around me.',
@@ -97,6 +103,7 @@ export const SESSIONS: Session[] = [
     subtitle: 'Work',
     minutes: 2,
     photo: 'coffee',
+    cover: 'work',
     premium: true,
     body: [
       'Lord, I give You the work in front of me today.',
@@ -113,6 +120,7 @@ export const SESSIONS: Session[] = [
     subtitle: 'Grief',
     minutes: 2,
     photo: 'dusk',
+    cover: 'grief',
     premium: true,
     body: [
       'God, You are close to the brokenhearted. I need You close right now.',
@@ -129,6 +137,7 @@ export const SESSIONS: Session[] = [
     subtitle: 'Thankfulness',
     minutes: 2,
     photo: 'meadow',
+    cover: 'thanks',
     premium: false,
     body: [
       'Lord, before I ask You for anything, I want to thank You.',
@@ -207,13 +216,13 @@ export const SESSIONS: Session[] = [
 export const sessionById = (id: string): Session | undefined => SESSIONS.find((session) => session.id === id);
 
 /** Topic tiles in the Library, each opening a guided prayer. */
-export const TOPIC_TILES: { title: string; session: string; photo: PhotoKey }[] = [
-  { title: 'Peace', session: 'anxiety', photo: 'lake' },
-  { title: 'Healing', session: 'healing', photo: 'grass' },
-  { title: 'Family', session: 'family', photo: 'hill' },
-  { title: 'Work', session: 'work', photo: 'coffee' },
-  { title: 'Grief', session: 'grief', photo: 'dusk' },
-  { title: 'Thankfulness', session: 'thanks', photo: 'meadow' },
+export const TOPIC_TILES: { title: string; session: string; cover: CoverKey }[] = [
+  { title: 'Peace', session: 'anxiety', cover: 'peace' },
+  { title: 'Healing', session: 'healing', cover: 'healing' },
+  { title: 'Family', session: 'family', cover: 'family' },
+  { title: 'Work', session: 'work', cover: 'work' },
+  { title: 'Grief', session: 'grief', cover: 'grief' },
+  { title: 'Thankfulness', session: 'thanks', cover: 'thanks' },
 ];
 
 const TOPIC_SESSION: Record<string, string> = {

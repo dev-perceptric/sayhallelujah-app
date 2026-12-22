@@ -1,10 +1,12 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Progress } from '@/components/Controls';
+import { Cover } from '@/components/Cover';
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
@@ -33,6 +35,12 @@ const STATUS_MS = 250;
 const END_SLACK = 0.5;
 /** Keeps the line being read a little below the top of the text. */
 const SCROLL_LEAD = space.huge;
+/** How much of the screen a drawn cover gets to itself before the words begin. */
+const COVER_SHARE = 0.36;
+/** Height kept free for the title, the first lines and the controls, so small phones get a shorter cover. */
+const WORDS_ROOM = 530;
+/** How dark the cover grows as the words move up over it. */
+const VEIL = 0.66;
 
 const clock = (seconds: number) => `${Math.floor(seconds / SECONDS_PER_MINUTE)}:${`${Math.floor(seconds % SECONDS_PER_MINUTE)}`.padStart(PAD, '0')}`;
 
@@ -68,6 +76,12 @@ export default function Player() {
   if (!session) return <Redirect href="/library" />;
   if (session.premium && !subscribed) return <Redirect href="/paywall" />;
   return <Listen session={session} />;
+}
+
+/** Drawn covers always wear their evening colors here, since the words are white. */
+function Backdrop({ session, children }: { session: Session; children: ReactNode }) {
+  if (session.cover) return <Cover name={session.cover} crop="tall" scheme="dark" motion="all" scrim="player" style={styles.flex}>{children}</Cover>;
+  return <Photo name={session.photo} scrim="full" style={styles.root}>{children}</Photo>;
 }
 
 function Listen({ session }: { session: Session }) {
@@ -131,12 +145,24 @@ function Listen({ session }: { session: Session }) {
   }, [finished, session]);
 
   /* Keep the line being read in view. */
-  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scroller = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
   const lineTops = useRef<number[]>([]);
   useEffect(() => {
     const top = lineTops.current[current];
     if (top !== undefined) scroller.current?.scrollTo({ y: Math.max(0, top - SCROLL_LEAD), animated: true });
   }, [current]);
+
+  /* A drawn cover opens clear, then dims as the words scroll up over it. */
+  const { height, fontScale } = useWindowDimensions();
+  const wordsRoom = WORDS_ROOM * Math.min(Math.max(1, fontScale), size.maxText);
+  const coverSpace = session.cover ? Math.max(0, Math.min(height * COVER_SHARE, height - wordsRoom) - insets.top) : 0;
+  const scrollY = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler((event) => {
+    scrollY.value = event.contentOffset.y;
+  });
+  const veil = useAnimatedStyle(() => ({
+    opacity: coverSpace > 0 ? interpolate(scrollY.value, [0, coverSpace], [0, VEIL], 'clamp') : 0,
+  }));
 
   const [barWidth, setBarWidth] = useState(0);
   const seek = (seconds: number) => player.seekTo(Math.max(0, Math.min(total, seconds)));
@@ -155,7 +181,8 @@ function Listen({ session }: { session: Session }) {
   };
 
   return (
-    <Photo name={session.photo} scrim="full" style={styles.root}>
+    <Backdrop session={session}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil, veil]} />
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <Press accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={[styles.round, styles.glass]}>
           <Icon name="chevronDown" color={colors.white} weight="semibold" />
@@ -166,7 +193,12 @@ function Listen({ session }: { session: Session }) {
         <View style={styles.round} />
       </View>
 
-      <ScrollView ref={scroller} style={styles.flex} contentContainerStyle={styles.body}>
+      <Animated.ScrollView
+        ref={scroller}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        style={styles.flex}
+        contentContainerStyle={[styles.body, { paddingTop: coverSpace + space.xl }]}>
         <T variant="title" color={colors.white}>{session.title}</T>
         <T variant="sub" color={colors.white} style={styles.faint}>
           {session.passage ? `${refLabel(session.passage)} · ` : ''}{session.minutes} min
@@ -185,7 +217,7 @@ function Listen({ session }: { session: Session }) {
             </T>
           </Pressable>
         ))}
-      </ScrollView>
+      </Animated.ScrollView>
 
       <View style={[styles.controls, { paddingBottom: insets.bottom + space.lg }]}>
         <Pressable
@@ -221,13 +253,14 @@ function Listen({ session }: { session: Session }) {
           <MenuPill label="Sound" value={background} onPress={() => pick('Background sound', BACKGROUNDS, actions.setBackground)} />
         </View>
       </View>
-    </Photo>
+    </Backdrop>
   );
 }
 
 const styles = StyleSheet.create({
   scrub: { minHeight: size.touch, justifyContent: 'center', marginVertical: -space.md },
   root: { flex: 1, backgroundColor: colors.night },
+  veil: { backgroundColor: colors.night },
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg },
   round: { width: size.touch, height: size.touch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

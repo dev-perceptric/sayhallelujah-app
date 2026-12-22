@@ -41,6 +41,7 @@ The build takes about 15 to 25 minutes on Expo's servers. It then uploads to App
 - Lock screen player and audio with the screen off (guided prayer and a sleep story)
 - Share a verse image, then Save Image from the share sheet
 - Dark mode: switch the iPhone to dark, then try Settings → Appearance
+- Drawn covers: scroll the Library, then open each "Pray about" prayer and check that the motion stays smooth
 - Home and Lock Screen widgets
 - Sign in with Apple, push alerts, Apple Health
 
