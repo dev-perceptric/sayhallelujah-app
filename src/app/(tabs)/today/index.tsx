@@ -28,14 +28,15 @@ import { verseForDay } from '@/data/verses';
 import { greeting, todayKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
+import { versePhoto } from '@/lib/versePhoto';
 import { useVoice } from '@/lib/voice';
 import { useHasPlus } from '@/services/purchases';
 import { actions, useApp, type Background, type BibleVersion, type DayStep } from '@/store/app';
-import { alpha, colors, fonts, motion, radius, size, space } from '@/theme';
+import { colors, fonts, motion, radius, size, space } from '@/theme';
 
 type Step = DayStep | 'thanks';
 
-const HERO_HEIGHT = 440;
+const HERO_HEIGHT = 390;
 const TAB_BAR_SPACE = 96;
 const MAX_THANKS = 280;
 /** Keeps the "Pick a prayer" menu short enough to fit on a small phone. */
@@ -165,7 +166,7 @@ export default function Today() {
   };
 
   const dateLabel = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const hello = `${displayName ? `${greeting(now)}, ${displayName}` : greeting(now)} ${moment.emoji}`;
+  const hello = `${displayName ? `${greeting(now)}, ${displayName}` : greeting(now)}\u00A0${moment.emoji}`;
 
   return (
     <View style={styles.screen}>
@@ -186,9 +187,9 @@ export default function Today() {
             <Motes height={HERO_HEIGHT + insets.top} />
           </>
         }
-        style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
+        style={[styles.hero, { minHeight: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
         <View style={styles.heroTop}>
-          <DropIn>
+          <DropIn style={styles.flex}>
             <T variant="label" color={colors.white}>{dateLabel}</T>
           </DropIn>
           <DropIn order={1}>
@@ -227,6 +228,7 @@ export default function Today() {
           ) : null}
 
           <Dropdown step={1} emoji="📖" title="Read today's verse" detail={`${refLabel(verse)} · ${version}`} done={done.verse} open={open === 'verse'} onToggle={() => toggle('verse')}>
+            <Photo name={versePhoto(verse)} radius={radius.md} style={styles.versePhoto} />
             <T variant="verse">{verseLines ? passageText(verseLines) : ' '}</T>
             <View style={styles.actions}>
               <PillButton icon="share" label="Share verse" iconOnly onPress={() => router.push({ pathname: '/share', params: { book: verse.book, chapter: verse.chapter, from: verse.from, to: verse.to ?? verse.from } })} />
@@ -262,6 +264,7 @@ export default function Today() {
                 <Press
                   key={idea.label}
                   accessibilityRole="button"
+                  hitSlop={space.sm}
                   onPress={() => {
                     Haptics.selectionAsync();
                     setQuestion(idea.question);
@@ -289,6 +292,18 @@ export default function Today() {
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
           <RecapCard />
+          <DropIn order={7}>
+            <Press accessibilityRole="button" accessibilityLabel="Ask the Bible" accessibilityHint="Bring a question or a worry and get an answer built on scripture" onPress={() => router.push('/chat')}>
+              <Photo name="bible" scrim="full" radius={radius.lg} style={styles.plan}>
+                <T variant="label" color={colors.white}>Ask the Bible</T>
+                <T variant="title" color={colors.white}>What is on your heart?</T>
+                <View style={styles.askBox}>
+                  <T variant="callout" color={colors.muted} style={styles.flex}>Ask a question or share a worry</T>
+                  <View style={styles.askSend}><Icon name="send" size={size.iconSmall} color={colors.onInk} weight="semibold" /></View>
+                </View>
+              </Photo>
+            </Press>
+          </DropIn>
 
           <SectionHeader title="For later" />
           <DropIn order={7}>
@@ -354,10 +369,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   grow: { flexGrow: 1 },
   bold: { fontFamily: fonts.sansSemibold },
-  hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between' },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.touch },
+  hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between', gap: space.lg },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: size.touch },
   heroBottom: { gap: space.md },
-  heroLine: { opacity: alpha.soft, maxWidth: size.verseCard + size.tileWidth },
+  heroLine: { maxWidth: size.verseCard + size.tileWidth },
   weekGlass: { marginTop: space.sm, padding: space.sm, borderRadius: radius.pill, backgroundColor: colors.glass },
   sheet: { marginTop: -space.xxl, paddingHorizontal: space.lg, gap: space.md },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md },
@@ -365,6 +380,7 @@ const styles = StyleSheet.create({
   allDone: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.sageSoft },
   allDoneEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
   cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  versePhoto: { aspectRatio: 16 / 9 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.cream, padding: space.md, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
@@ -372,6 +388,8 @@ const styles = StyleSheet.create({
   ideaOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   stack: { gap: space.md, marginTop: space.sm },
   plan: { minHeight: size.tileHeight, padding: space.xl, justifyContent: 'flex-end', gap: space.xs },
+  askBox: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch, marginTop: space.sm, paddingLeft: space.lg, paddingRight: space.xs, paddingVertical: space.xs, borderRadius: radius.pill, backgroundColor: colors.card },
+  askSend: { width: size.chip, height: size.chip, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },
   tiles: { flexDirection: 'row', gap: space.md },
   tile: { height: size.tileHeight, padding: space.lg, justifyContent: 'space-between' },

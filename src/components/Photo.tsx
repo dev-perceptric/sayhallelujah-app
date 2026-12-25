@@ -15,16 +15,18 @@ import Animated, {
 import { photos, type PhotoKey } from '@/data/photos';
 import { motion } from '@/theme';
 
-type Scrim = 'none' | 'bottom' | 'full' | 'left' | 'hero' | 'player';
+type Scrim = 'none' | 'bottom' | 'full' | 'left' | 'hero' | 'player' | 'painting';
 
 const SCRIMS: Record<Scrim, string | undefined> = {
   none: undefined,
   bottom: 'linear-gradient(180deg, rgba(29,26,16,0.05) 30%, rgba(29,26,16,0.62) 100%)',
   full: 'linear-gradient(180deg, rgba(29,26,16,0.35) 0%, rgba(29,26,16,0.45) 50%, rgba(29,26,16,0.7) 100%)',
   left: 'linear-gradient(90deg, rgba(29,26,16,0.62) 0%, rgba(29,26,16,0.15) 100%)',
-  hero: 'linear-gradient(180deg, rgba(29,26,16,0.4) 0%, rgba(29,26,16,0) 22%, rgba(29,26,16,0.05) 45%, rgba(29,26,16,0.68) 100%)',
+  hero: 'linear-gradient(180deg, rgba(29,26,16,0.62) 0%, rgba(29,26,16,0.5) 18%, rgba(29,26,16,0.5) 45%, rgba(29,26,16,0.75) 100%)',
   // Darker than `full`, so the prayer stays easy to read over a pale photo.
   player: 'linear-gradient(180deg, rgba(29,26,16,0.62) 0%, rgba(29,26,16,0.66) 60%, rgba(29,26,16,0.8) 100%)',
+  // Clear at the top, then fades into the night color behind the words.
+  painting: 'linear-gradient(180deg, rgba(29,26,16,0.62) 0%, rgba(29,26,16,0) 35%, rgba(29,26,16,0.5) 65%, rgba(29,26,16,1) 100%)',
 };
 
 /** Slow zoom and pan, like a camera moving over a still photo. */

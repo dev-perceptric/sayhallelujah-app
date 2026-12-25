@@ -110,6 +110,11 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 
 /* ---------- Option (radio) ---------- */
 
+/** The round mark that shows which choice is on. */
+export function Radio({ on }: { on: boolean }) {
+  return <View style={[styles.radio, on && styles.radioOn]}>{on ? <View style={styles.radioDot} /> : null}</View>;
+}
+
 export function Option({ title, detail, selected, onPress }: { title: string; detail?: string; selected: boolean; onPress: () => void }) {
   return (
     <Press
@@ -124,7 +129,7 @@ export function Option({ title, detail, selected, onPress }: { title: string; de
         <T variant="headline">{title}</T>
         {detail ? <T variant="sub" color={colors.muted}>{detail}</T> : null}
       </View>
-      <View style={[styles.radio, selected && styles.radioOn]}>{selected ? <View style={styles.radioDot} /> : null}</View>
+      <Radio on={selected} />
     </Press>
   );
 }
@@ -233,7 +238,7 @@ export const styles = StyleSheet.create({
   segItem: { flex: 1, minHeight: size.chip, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   option: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: size.border, borderColor: colors.line },
   optionOn: { borderColor: colors.ink },
-  radio: { width: size.icon + space.xxs, height: size.icon + space.xxs, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  radio: { width: size.icon + space.xxs, height: size.icon + space.xxs, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.muted, alignItems: 'center', justifyContent: 'center' },
   radioOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   radioDot: { width: space.sm, height: space.sm, borderRadius: radius.pill, backgroundColor: colors.onInk },
   track: { height: size.progress, borderRadius: size.progress, backgroundColor: colors.line, overflow: 'hidden' },

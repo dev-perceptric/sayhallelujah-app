@@ -130,12 +130,20 @@ export default function Bible() {
           </View>
         )}
         {verses && !listening ? (
-          <Press accessibilityRole="button" accessibilityLabel={`Listen to ${chapterLabel(book, chapter)}`} onPress={() => reader.play(0)} style={styles.listen}>
-            <View style={styles.listenIcon}>
-              <Icon name="play" size={size.iconSmall} color={colors.onInk} />
-            </View>
-            <T variant="sub" style={styles.semibold}>Listen</T>
-          </Press>
+          <View style={styles.pills}>
+            <Press accessibilityRole="button" accessibilityLabel={`Listen to ${chapterLabel(book, chapter)}`} onPress={() => reader.play(0)} style={styles.listen}>
+              <View style={styles.listenIcon}>
+                <Icon name="play" size={size.iconSmall} color={colors.onInk} />
+              </View>
+              <T variant="sub" style={styles.semibold}>Listen</T>
+            </Press>
+            <Press accessibilityRole="button" accessibilityLabel="Ask the Bible a question" onPress={() => router.push('/chat')} style={styles.listen}>
+              <View style={styles.listenIcon}>
+                <Icon name="chat" size={size.iconSmall} color={colors.onInk} />
+              </View>
+              <T variant="sub" style={styles.semibold}>Ask</T>
+            </Press>
+          </View>
         ) : null}
         {error ? <Empty title="Couldn't open this chapter" body="Something went wrong reading the Bible on this phone. Try another chapter." /> : null}
         {!verses && !error ? <ActivityIndicator color={colors.muted} style={styles.loading} /> : null}
@@ -211,7 +219,8 @@ const styles = StyleSheet.create({
   num: { fontFamily: fonts.sansSemibold, fontSize: type.caption.fontSize, color: colors.sageText },
   nav: { flexDirection: 'row', gap: space.md, marginTop: space.xl },
   contentListening: { paddingBottom: BAR_ROOM },
-  listen: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: space.sm, minHeight: size.chip, paddingLeft: space.xs, paddingRight: space.lg, marginBottom: space.lg, borderRadius: radius.pill, backgroundColor: colors.card },
+  pills: { flexDirection: 'row', gap: space.sm, marginBottom: space.lg },
+  listen: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.chip, paddingLeft: space.xs, paddingRight: space.lg, borderRadius: radius.pill, backgroundColor: colors.card },
   listenIcon: { width: size.chip - space.sm, height: size.chip - space.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
   bar: {
     position: 'absolute',

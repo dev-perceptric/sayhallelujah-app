@@ -247,7 +247,7 @@ function Quiet({ topic }: { topic: string | null }) {
   return (
     <DropIn order={FIRST_CARD_ORDER} style={styles.quiet}>
       <View style={styles.quietIcon}><Icon name="hands" color={colors.sageText} size={size.iconLarge} /></View>
-      <T variant="title" center>{topic ? `Nothing about ${topic.toLowerCase()} yet` : 'The wall is quiet right now 🕊️'}</T>
+      <T variant="title" center>{topic ? `Nothing about ${topic.toLowerCase()} yet` : 'The wall is quiet right now\u00A0🕊️'}</T>
       <T variant="sub" color={colors.muted} center>
         Requests show up here after a quick read from our team. Share what you need prayer for, and people will pray with you.
       </T>
@@ -269,10 +269,12 @@ function Wall({ wall, posts, loaded, error }: { wall: WallActions; posts: WallPo
 
   return (
     <>
-      <DropIn order={FIRST_CARD_ORDER - 1} style={styles.toolbar}>
-        <PillButton icon="chevronDown" label={topic ?? ALL_TOPICS} trailing onWhite onPress={chooseTopic} />
-        <PillButton icon="plus" label="Ask for prayer" onWhite onPress={() => router.push('/post')} />
-      </DropIn>
+      {posts.length > 0 ? (
+        <DropIn order={FIRST_CARD_ORDER - 1} style={styles.toolbar}>
+          <PillButton icon="chevronDown" label={topic ?? ALL_TOPICS} trailing onWhite onPress={chooseTopic} />
+          <PillButton icon="plus" label="Ask for prayer" onWhite onPress={() => router.push('/post')} />
+        </DropIn>
+      ) : null}
       {!loaded ? <ActivityIndicator color={colors.muted} style={styles.loading} /> : null}
       {loaded && error && posts.length === 0 ? (
         <View style={styles.quiet}>
@@ -430,7 +432,7 @@ export default function Pray() {
       contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}
       keyboardDismissMode="interactive"
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.white} progressViewOffset={insets.top} />}>
-      <Photo name="prayWindow" scrim="hero" drift style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
+      <Photo name="prayWindow" scrim="full" drift style={[styles.hero, { minHeight: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
         <View style={styles.heroTop}>
           <DropIn>
             <T variant="label" color={colors.white}>Pray</T>
@@ -442,9 +444,9 @@ export default function Pray() {
           </DropIn>
         </View>
         <View style={styles.heroBottom}>
-          <DropWords text="Pray for each other 🙏" variant="display" color={colors.white} order={1} />
+          <DropWords text={'Pray for each other\u00A0🙏'} variant="display" color={colors.white} order={1} />
           <DropIn order={4}>
-            <T variant="callout" color={colors.white} style={styles.heroLine}>{subtitle}</T>
+            <T variant="callout" color={colors.white}>{subtitle}</T>
           </DropIn>
         </View>
       </Photo>
@@ -465,10 +467,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   flex: { flex: 1, gap: space.xxs },
   semibold: { fontFamily: fonts.sansSemibold },
-  hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between' },
+  hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between', gap: space.lg },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.touch },
   heroBottom: { gap: space.sm },
-  heroLine: { opacity: alpha.soft },
   glassBtn: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.glass, alignItems: 'center', justifyContent: 'center' },
   sheet: { marginTop: -space.xxl, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.md, backgroundColor: colors.cream, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

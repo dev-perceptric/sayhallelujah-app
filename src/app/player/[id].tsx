@@ -13,6 +13,7 @@ import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
 import { BACKGROUNDS } from '@/data/options';
+import type { PhotoKey } from '@/data/photos';
 import { sessionById, type Session } from '@/data/prayers';
 import { BACKGROUND_LOOPS, FADE_AFTER_SECONDS } from '@/data/sounds';
 import { pick } from '@/lib/pick';
@@ -35,7 +36,10 @@ const STATUS_MS = 250;
 const END_SLACK = 0.5;
 /** Keeps the line being read a little below the top of the text. */
 const SCROLL_LEAD = space.huge;
-/** How much of the screen a drawn cover gets to itself before the words begin. */
+/** Paintings that sit above the words, so nobody reads over a face. */
+const PAINTINGS: readonly PhotoKey[] = ['storm', 'goodShepherd'];
+const PAINTING_RATIO = 3 / 2;
+/** How much of the screen a drawn cover or a painting gets to itself before the words begin. */
 const COVER_SHARE = 0.36;
 /** Height kept free for the title, the first lines and the controls, so small phones get a shorter cover. */
 const WORDS_ROOM = 530;
@@ -88,9 +92,19 @@ export default function Player() {
   return <Listen session={session} />;
 }
 
+const isPainting = (session: Session) => !session.cover && PAINTINGS.includes(session.photo);
+
 /** Drawn covers always wear their evening colors here, since the words are white. */
-function Backdrop({ session, children }: { session: Session; children: ReactNode }) {
+function Backdrop({ session, artHeight, children }: { session: Session; artHeight: number; children: ReactNode }) {
   if (session.cover) return <Cover name={session.cover} crop="tall" scheme="dark" motion="all" scrim="player" style={styles.flex}>{children}</Cover>;
+  if (isPainting(session)) {
+    return (
+      <View style={styles.root}>
+        <Photo name={session.photo} scrim="painting" style={[styles.painting, { height: artHeight }]} />
+        {children}
+      </View>
+    );
+  }
   return <Photo name={session.photo} scrim="player" style={styles.root}>{children}</Photo>;
 }
 
@@ -162,10 +176,10 @@ function Listen({ session }: { session: Session }) {
     if (top !== undefined) scroller.current?.scrollTo({ y: Math.max(0, top - SCROLL_LEAD), animated: true });
   }, [current]);
 
-  /* A drawn cover opens clear, then dims as the words scroll up over it. */
-  const { height, fontScale } = useWindowDimensions();
+  /* A drawn cover or a painting opens clear, then dims as the words scroll up over it. */
+  const { width, height, fontScale } = useWindowDimensions();
   const wordsRoom = WORDS_ROOM * Math.min(Math.max(1, fontScale), size.maxText);
-  const coverSpace = session.cover ? Math.max(0, Math.min(height * COVER_SHARE, height - wordsRoom) - insets.top) : 0;
+  const coverSpace = session.cover || isPainting(session) ? Math.max(0, Math.min(height * COVER_SHARE, height - wordsRoom) - insets.top) : 0;
   const scrollY = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     scrollY.value = event.contentOffset.y;
@@ -191,7 +205,7 @@ function Listen({ session }: { session: Session }) {
   };
 
   return (
-    <Backdrop session={session}>
+    <Backdrop session={session} artHeight={Math.max(width / PAINTING_RATIO, insets.top + coverSpace + space.huge)}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.veil, veil]} />
       <View style={[styles.top, { paddingTop: insets.top + space.sm }]}>
         <Press accessibilityRole="button" accessibilityLabel="Close" onPress={() => router.back()} style={[styles.round, styles.glass]}>
@@ -271,6 +285,7 @@ function Listen({ session }: { session: Session }) {
 const styles = StyleSheet.create({
   scrub: { minHeight: size.touch, justifyContent: 'center', marginVertical: -space.md },
   root: { flex: 1, backgroundColor: colors.night },
+  painting: { position: 'absolute', top: 0, left: 0, right: 0 },
   veil: { backgroundColor: colors.night },
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: space.lg },

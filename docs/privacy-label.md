@@ -1,6 +1,6 @@
 # App Store privacy answers
 
-Use these in App Store Connect under **App Privacy**. They match what the app does as of December 15, 2026. Update them if you add analytics, ads or crash reporting.
+Use these in App Store Connect under **App Privacy**. They match what the app does as of December 25, 2026. Update them if you add analytics, ads or crash reporting.
 
 **Privacy Policy URL:** https://sayhallelujah.app/privacy
 
@@ -21,7 +21,8 @@ Use these in App Store Connect under **App Privacy**. They match what the app do
 | Contact Info | Email Address | Only when someone saves their account with email or Sign in with Apple | Sign-in codes and account recovery |
 | Contact Info | Name | Only if someone types a name on a Prayer Wall post (they can post as Anonymous) | Shown on their post |
 | User Content | Other User Content | Prayer Wall posts and answered notes; for saved accounts, private prayers, gratitude journal and Bible notes | The Prayer Wall, and restoring data on a new phone |
-| Identifiers | User ID | When someone opens the Prayer Wall or saves an account | Their account on our server and their subscription |
+| User Content | Other User Content | Ask the Bible questions, after someone agrees in the chat | Sent to Anthropic's Claude AI to write the answer. Our server keeps only a daily count |
+| Identifiers | User ID | When someone opens the Prayer Wall, asks the Bible a question or saves an account | Their account on our server and their subscription |
 | Purchases | Purchase History | When someone starts a trial or subscribes | Unlocking SayHallelujah Plus and restoring it |
 | Other Data | Other Data Types | For saved accounts: prayer days, minutes prayed, reminder times and app settings | Restoring streaks and settings on a new phone |
 
@@ -37,6 +38,7 @@ Answer **No** for everything else, including:
 | Service | What it gets | Why |
 |---|---|---|
 | Our own server (Supabase, self-hosted) | Account, posts, synced data, push address | Runs the Prayer Wall and sync |
+| Anthropic | Ask the Bible messages, with no name or account ID attached | Writes the answers |
 | Apple | Payment, Sign in with Apple, push delivery | Apple runs these |
 | RevenueCat | Subscription status and the account ID | Checks who has SayHallelujah Plus |
 | Expo push service | Push address and alert text | Delivers Prayer Wall alerts to Apple |
