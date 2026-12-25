@@ -8,11 +8,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { passageText, usePassage } from '@/bible/queries';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Controls';
-import { Icon } from '@/components/Icon';
+import { DropIn, DropWords } from '@/components/DropIn';
+import { Icon, type IconName } from '@/components/Icon';
+import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { chapterLabel, refLabel, type PassageRef } from '@/data/books';
-import { DEFAULT_STARTERS, SAMPLE, STARTERS } from '@/data/chat';
+import { DEFAULT_TOPICS, SAMPLE, STARTERS, VERSE_PHOTOS } from '@/data/chat';
 import { TOPICS } from '@/data/verses';
 import { chatParts } from '@/lib/chatParts';
 import { askBible, ChatError } from '@/services/chat';
@@ -27,8 +29,11 @@ const MAX_INPUT_HEIGHT = 120;
 
 const callHelp = () => Linking.openURL('tel:988');
 
-/** A passage from the Bible on this phone, in the person's version, so the words are always real scripture. */
-function Passage({ passage }: { passage: PassageRef }) {
+/**
+ * A passage from the Bible on this phone, in the person's version, so the words are always real scripture.
+ * `scenic` adds a photo on top, and the same verse always gets the same one.
+ */
+function Passage({ passage, scenic }: { passage: PassageRef; scenic?: boolean }) {
   const version = useApp((s) => s.version);
   const wholeChapter = passage.from === 0;
   const { data } = usePassage(version, wholeChapter ? undefined : passage);
@@ -47,10 +52,13 @@ function Passage({ passage }: { passage: PassageRef }) {
 
   return (
     <Press accessibilityRole="button" accessibilityLabel={`${label}. ${text}`} accessibilityHint="Opens it to save, share or read more" onPress={open} style={styles.passage}>
-      {text ? <T variant="quote">{text}</T> : null}
-      <View style={styles.passageFoot}>
-        <T variant="sub" color={colors.sageText} style={styles.semibold}>{label} · {version}</T>
-        <Icon name="chevronRight" size={size.iconSmall} color={colors.sageText} />
+      {scenic ? <Photo name={VERSE_PHOTOS[(passage.chapter + passage.from) % VERSE_PHOTOS.length]!} style={styles.scene} /> : null}
+      <View style={styles.passageBody}>
+        {text ? <T variant={scenic ? 'verse' : 'quote'}>{text}</T> : null}
+        <View style={styles.passageFoot}>
+          <T variant="sub" color={colors.sageText} style={styles.semibold}>{label} · {version}</T>
+          <Icon name="chevronRight" size={size.iconSmall} color={colors.sageText} />
+        </View>
       </View>
     </Press>
   );
@@ -74,10 +82,12 @@ function Question({ text }: { text: string }) {
 }
 
 function Answer({ text }: { text: string }) {
+  const parts = chatParts(text);
+  const main = parts.findIndex((part) => part.kind === 'passage');
   return (
     <View style={styles.answer}>
-      {chatParts(text).map((part, index) => {
-        if (part.kind === 'passage') return <Passage key={index} passage={part.passage} />;
+      {parts.map((part, index) => {
+        if (part.kind === 'passage') return <Passage key={index} passage={part.passage} scenic={index === main} />;
         if (part.kind === 'help') return <HelpCard key={index} />;
         return <T key={index} selectable>{part.text}</T>;
       })}
@@ -85,28 +95,60 @@ function Answer({ text }: { text: string }) {
   );
 }
 
+function Hero() {
+  return (
+    <Photo name="bible" scrim="full" drift style={styles.hero}>
+      <DropWords text="What is on your heart?" variant="largeTitle" color={colors.white} />
+      <DropIn order={3}>
+        <T variant="callout" color={colors.white}>{"Ask about the Bible, or share what you're going through."}</T>
+      </DropIn>
+    </Photo>
+  );
+}
+
 function Sample() {
   return (
     <View style={styles.sample}>
-      <T variant="title" accessibilityRole="header">What is on your heart?</T>
-      <T variant="callout" color={colors.muted}>{"Ask about the Bible, or share what you're going through. Here's an example:"}</T>
+      <T variant="label" color={colors.muted}>An example</T>
       <Question text={SAMPLE.question} />
       <Answer text={SAMPLE.answer} />
     </View>
   );
 }
 
+const NOTES: readonly { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'sparkle',
+    title: 'An AI writes the answers',
+    text: "It's Claude, made by Anthropic. Your messages here go through our server to Anthropic so it can answer. It's best to leave out full names and other private details.",
+  },
+  {
+    icon: 'book',
+    title: 'It can make mistakes',
+    text: 'Check what matters with your Bible, and with a pastor, doctor or counselor.',
+  },
+  {
+    icon: 'lock',
+    title: 'We save this chat only on your phone',
+    text: "You can clear it any time. Anthropic may keep the messages it answers for up to 30 days, and our privacy policy explains more.",
+  },
+];
+
 /** Asks before anything is sent to the AI, which Apple also requires. */
-function Agreement() {
+function Agreement({ onAgree }: { onAgree: () => void }) {
   return (
     <View style={styles.agreement}>
       <T variant="headline">Before you ask</T>
-      <T variant="callout">
-        {"The answers are written by Claude, an AI made by Anthropic. Your messages here go through our server to Anthropic so it can answer. It's best to leave out full names and other private details."}
-      </T>
-      <T variant="callout">AI can make mistakes, so check what matters with your Bible, and with a pastor, doctor or counselor.</T>
-      <T variant="callout">We save this chat only on your phone, and you can clear it any time.</T>
-      <Button label="Agree and start" onPress={actions.agreeToChat} />
+      {NOTES.map((note) => (
+        <View key={note.title} style={styles.note}>
+          <View style={styles.noteIcon}><Icon name={note.icon} color={colors.sageText} /></View>
+          <View style={styles.flex}>
+            <T variant="callout" style={styles.semibold}>{note.title}</T>
+            <T variant="sub">{note.text}</T>
+          </View>
+        </View>
+      ))}
+      <Button label="Agree and start" onPress={onAgree} />
       <Press accessibilityRole="link" onPress={() => openLink(LINKS.privacy)} hitSlop={space.sm} style={styles.center}>
         <T variant="sub" color={colors.sageText}>Privacy policy</T>
       </Press>
@@ -123,14 +165,18 @@ export default function Chat() {
   const [draft, setDraft] = useState('');
   const [waiting, setWaiting] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  /** True once the welcome photo has scrolled up out of the header's way. */
+  const [pastPhoto, setPastPhoto] = useState(false);
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const lastQuestionY = useRef(0);
 
   const lastQuestion = messages.findLast((message) => message.role === 'user');
   const unanswered = !waiting && messages.at(-1)?.role === 'user';
   const ready = Boolean(draft.trim()) && !waiting;
-  const picked = TOPICS.filter((topic) => topics.includes(topic)).map((topic) => STARTERS[topic]);
-  const starters = (picked.length > 0 ? picked : DEFAULT_STARTERS).slice(0, MAX_STARTERS);
+  const welcome = messages.length === 0;
+  const overPhoto = welcome && !pastPhoto;
+  const picked = TOPICS.filter((topic) => topics.includes(topic));
+  const starters = [...new Set([...picked, ...DEFAULT_TOPICS])].slice(0, MAX_STARTERS).map((topic) => STARTERS[topic]);
 
   const send = async () => {
     setWaiting(true);
@@ -143,10 +189,16 @@ export default function Chat() {
     setWaiting(false);
   };
 
+  const agree = () => {
+    actions.agreeToChat();
+    setPastPhoto(false);
+  };
+
   const ask = (text: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     actions.addQuestion(text);
     setDraft('');
+    setPastPhoto(false);
     send();
   };
 
@@ -161,35 +213,58 @@ export default function Chat() {
       style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       // The box already leaves room for the home indicator, which the keyboard covers.
-      keyboardVerticalOffset={headerHeight - insets.bottom}>
+      // On the welcome photo the header floats, so the screen starts at the very top.
+      keyboardVerticalOffset={(welcome ? 0 : headerHeight) - insets.bottom}>
       <Stack.Screen
         options={{
+          title: overPhoto ? '' : 'Ask the Bible',
+          headerTransparent: welcome,
+          headerStyle: { backgroundColor: overPhoto ? 'transparent' : colors.cream },
+          headerTintColor: overPhoto ? colors.white : colors.ink,
           headerRight: () =>
-            messages.length > 0 ? (
+            welcome ? null : (
               <Press accessibilityRole="button" accessibilityLabel="Clear this chat" onPress={clear} style={styles.headerBtn}>
                 <Icon name="trash" />
               </Press>
-            ) : null,
+            ),
         }}
       />
       <Screen
+        // A fresh scroll view for each step, so the next one always starts at the top.
+        key={welcome ? `welcome-${agreed}` : 'chat'}
         ref={scroller}
+        onScroll={(event) => setPastPhoto(welcome && event.nativeEvent.contentOffset.y > size.planHeader - space.xxl - headerHeight)}
+        scrollEventThrottle={16}
+        contentInsetAdjustmentBehavior={welcome ? 'never' : 'automatic'}
         keyboardShouldPersistTaps="handled"
-        contentStyle={styles.content}
+        contentStyle={welcome ? styles.welcome : styles.content}
         // Keeps the newest question at the top, so its answer reads from the start.
         onContentSizeChange={() => {
-          if (messages.length > 0) scroller.current?.scrollTo({ y: lastQuestionY.current - space.lg, animated: true });
+          if (!welcome) scroller.current?.scrollTo({ y: lastQuestionY.current - space.lg, animated: true });
         }}>
-        {messages.length === 0 ? <Sample /> : null}
-        {agreed ? null : <Agreement />}
-        {agreed && messages.length === 0 ? (
-          <View style={styles.starters}>
-            {starters.map((starter) => (
-              <Press key={starter} accessibilityRole="button" onPress={() => ask(starter)} style={styles.starter}>
-                <T variant="sub" style={styles.semibold}>{starter}</T>
-              </Press>
-            ))}
-          </View>
+        {welcome ? (
+          <>
+            <Hero />
+            <View style={[styles.sheet, !agreed && { paddingBottom: insets.bottom + space.xl }]}>
+              {agreed ? (
+                <View style={styles.starters}>
+                  {starters.map(({ question, photo }, index) => (
+                    <DropIn key={question} order={index} style={styles.starterCell}>
+                      <Press accessibilityRole="button" onPress={() => ask(question)} style={styles.starter}>
+                        <Photo name={photo} style={styles.starterPhoto} />
+                        <T variant="callout" style={styles.starterText}>{question}</T>
+                      </Press>
+                    </DropIn>
+                  ))}
+                </View>
+              ) : (
+                <>
+                  <Sample />
+                  <Agreement onAgree={agree} />
+                </>
+              )}
+            </View>
+          </>
         ) : null}
 
         {messages.map((message) => (
@@ -250,18 +325,29 @@ export default function Chat() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.cream },
   content: { gap: space.lg },
+  flex: { flex: 1, gap: space.xxs },
   semibold: { fontFamily: fonts.sansSemibold },
   center: { alignSelf: 'center' },
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   sample: { gap: space.lg },
   question: { alignSelf: 'flex-end', maxWidth: '85%', paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md, borderBottomRightRadius: space.xs, backgroundColor: colors.ink },
   answer: { gap: space.md },
-  passage: { gap: space.sm, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
+  passage: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.card },
+  passageBody: { gap: space.sm, padding: space.lg },
+  scene: { height: size.tileWidth },
   passageFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   help: { gap: space.xs, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.peach },
   agreement: { gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
-  starters: { alignItems: 'flex-start', gap: space.sm },
-  starter: { minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.md, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.card },
+  note: { flexDirection: 'row', gap: space.md },
+  noteIcon: { width: size.touch, height: size.touch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
+  welcome: { padding: 0, paddingBottom: 0, gap: 0 },
+  hero: { minHeight: size.planHeader, padding: space.xl, paddingTop: size.banner, paddingBottom: space.huge, justifyContent: 'flex-end', gap: space.xs },
+  sheet: { marginTop: -space.xxl, padding: space.lg, paddingTop: space.xl, gap: space.xl, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, backgroundColor: colors.cream },
+  starters: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
+  starterCell: { flexGrow: 1, flexBasis: '45%' },
+  starter: { flex: 1, borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.card },
+  starterPhoto: { height: size.banner },
+  starterText: { padding: space.md, fontFamily: fonts.sansSemibold },
   waiting: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   problem: { gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.peach },
   composer: { gap: space.sm, paddingTop: space.sm, paddingHorizontal: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.cream },

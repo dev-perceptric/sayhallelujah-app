@@ -290,13 +290,15 @@ export default function Today() {
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
           <RecapCard />
           <DropIn order={7}>
-            <Press accessibilityRole="button" onPress={() => router.push('/chat')} style={styles.wall}>
-              <View style={styles.wallIcon}><T style={styles.wallEmoji} accessible={false}>💬</T></View>
-              <View style={styles.flex}>
-                <T variant="headline">Ask the Bible</T>
-                <T variant="sub" color={colors.muted}>Bring a question or a worry. Get an answer built on scripture.</T>
-              </View>
-              <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
+            <Press accessibilityRole="button" accessibilityLabel="Ask the Bible" accessibilityHint="Bring a question or a worry and get an answer built on scripture" onPress={() => router.push('/chat')}>
+              <Photo name="bible" scrim="full" radius={radius.lg} style={styles.plan}>
+                <T variant="label" color={colors.white}>Ask the Bible</T>
+                <T variant="title" color={colors.white}>What is on your heart?</T>
+                <View style={styles.askBox}>
+                  <T variant="callout" color={colors.muted} style={styles.flex}>Ask a question or share a worry</T>
+                  <View style={styles.askSend}><Icon name="send" size={size.iconSmall} color={colors.onInk} weight="semibold" /></View>
+                </View>
+              </Photo>
             </Press>
           </DropIn>
 
@@ -382,6 +384,8 @@ const styles = StyleSheet.create({
   ideaOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   stack: { gap: space.md, marginTop: space.sm },
   plan: { minHeight: size.tileHeight, padding: space.xl, justifyContent: 'flex-end', gap: space.xs },
+  askBox: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch, marginTop: space.sm, paddingLeft: space.lg, paddingRight: space.xs, paddingVertical: space.xs, borderRadius: radius.pill, backgroundColor: colors.card },
+  askSend: { width: size.chip, height: size.chip, borderRadius: radius.pill, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },
   tiles: { flexDirection: 'row', gap: space.md },
   tile: { height: size.tileHeight, padding: space.lg, justifyContent: 'space-between' },

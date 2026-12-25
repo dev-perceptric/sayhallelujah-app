@@ -1,3 +1,4 @@
+import type { PhotoKey } from './photos';
 import type { Topic } from './verses';
 
 /** Shown before anyone types, so people see what an answer looks like. */
@@ -7,26 +8,25 @@ export const SAMPLE = {
 
 [[Matthew 6:34]]
 
-You only have today to live today. Paul says what to do with the rest:
-
-[[Philippians 4:6-7]]
-
-Try naming one worry to God right now, out loud or in a whisper.`,
+You only have today to live today. Try naming one worry to God right now, out loud or in a whisper.`,
 } as const;
 
 /** One way to start for each topic people pick during setup. */
-export const STARTERS: Record<Topic, string> = {
-  Anxiety: 'What does the Bible say when I feel anxious?',
-  Family: 'How do I love a family member who hurt me?',
-  Health: 'Where is God when I am sick?',
-  Money: "I'm worried about money. What does the Bible say?",
-  Grief: 'I miss someone who died. Is there comfort for me?',
-  Work: 'How do I honor God at a job I find hard?',
-  Relationships: 'How do I know when to forgive?',
-  Thankfulness: 'How can I be thankful on a hard day?',
-  Purpose: "How do I find out what I'm here for?",
-  Sleep: "What can I pray when I can't sleep?",
+export const STARTERS: Record<Topic, { question: string; photo: PhotoKey }> = {
+  Anxiety: { question: 'What does the Bible say when I feel anxious?', photo: 'waves' },
+  Family: { question: 'How do I love a family member who hurt me?', photo: 'hill' },
+  Health: { question: 'Where is God when I am sick?', photo: 'candle' },
+  Money: { question: "I'm worried about money. What does the Bible say?", photo: 'coffee' },
+  Grief: { question: 'I miss someone who died. Is there comfort for me?', photo: 'bench' },
+  Work: { question: 'How do I honor God at a job I find hard?', photo: 'window' },
+  Relationships: { question: 'How do I know when to forgive?', photo: 'walk' },
+  Thankfulness: { question: 'How can I be thankful on a hard day?', photo: 'rose' },
+  Purpose: { question: "How do I find out what I'm here for?", photo: 'path' },
+  Sleep: { question: "What can I pray when I can't sleep?", photo: 'nightLake' },
 };
 
-/** Used when someone skipped picking topics. */
-export const DEFAULT_STARTERS: readonly string[] = [STARTERS.Anxiety, STARTERS.Purpose, 'How can I make my faith stronger?'];
+/** Fills the empty spots when someone picked only a few topics, or none. */
+export const DEFAULT_TOPICS: readonly Topic[] = ['Anxiety', 'Purpose', 'Thankfulness', 'Sleep'];
+
+/** Calm places to show above a verse. None show people, so the photo never seems to say who the verse is about. */
+export const VERSE_PHOTOS: readonly PhotoKey[] = ['meadow', 'dusk', 'path', 'lake', 'waves', 'pines', 'ocean', 'rose'];
