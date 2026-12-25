@@ -39,6 +39,8 @@ const ICONS = {
   textformat: { ios: 'textformat.size', other: 'format_size' },
   film: { ios: 'film', other: 'movie' },
   music: { ios: 'music.note', other: 'music_note' },
+  send: { ios: 'arrow.up', other: 'arrow_upward' },
+  chat: { ios: 'bubble.left', other: 'chat_bubble' },
   people: { ios: 'person.2', other: 'group' },
 } as const satisfies Record<string, { ios: SFSymbol; other: AndroidSymbol }>;
 

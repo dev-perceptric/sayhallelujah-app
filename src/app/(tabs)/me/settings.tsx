@@ -78,7 +78,7 @@ const deleteAll = async () => {
 const confirmDelete = () =>
   Alert.alert(
     'Delete your account?',
-    "This deletes your account and Prayer Wall posts, plus your streak, prayers, journal, highlights and notes on this phone. You can't undo it.",
+    "This deletes your account and Prayer Wall posts, plus your streak, prayers, journal, highlights, notes and Ask the Bible chat on this phone. You can't undo it.",
     [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: deleteAll },

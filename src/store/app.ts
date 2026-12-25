@@ -19,6 +19,9 @@ export type Note = { text: string; updatedAt: string };
 /** One finished session, for the weekly recap. */
 export type PrayerLogEntry = { day: DayKey; sessionId: string; minutes: number };
 
+/** One message in Ask the Bible. Answers keep their [[John 3:16]] markers; the screen turns them into verses. */
+export type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string };
+
 /** Home screen steps. Each holds the last day it was done. */
 export type DayStep = 'verse' | 'prayer';
 
@@ -73,6 +76,10 @@ export type AppState = {
   syncedUserId: string | null;
   /** Subscription from the App Store. Stays on the phone; RevenueCat restores it on a new one. */
   plus: PlusStatus | null;
+  /** The Ask the Bible conversation. Stays on the phone, and never syncs to the account. */
+  chat: ChatMessage[];
+  /** True once the person has agreed to send their questions to the AI. Stays on the phone. */
+  chatAgreed: boolean;
 };
 
 const PSALMS = 19;
@@ -84,6 +91,8 @@ const DEFAULT_MINUTES: DailyMinutes = 5;
 const ID_RADIX = 36;
 const ID_RANDOM_START = 2;
 const WEEKDAYS = 7;
+/** Older chat messages drop off, so saving stays quick. */
+const MAX_CHAT_MESSAGES = 100;
 const MORNING_HOUR = 7;
 export const DEFAULT_PRAYER_TIME: Clock = clock(MORNING_HOUR);
 const EVENING_HOUR = 20;
@@ -124,6 +133,8 @@ const initialState: AppState = {
   prayerLog: [],
   syncedUserId: null,
   plus: null,
+  chat: [],
+  chatAgreed: false,
   lastRead: { book: PSALMS, chapter: PSALM_23 },
   reminders: { morning: true, evening: true, wall: true, health: false },
   weeklyRecap: true,
@@ -298,6 +309,13 @@ export const actions = {
 
   togglePlanDay: (planId: string, day: number) =>
     setState((s) => ({ planDays: { ...s.planDays, [planId]: toggle(s.planDays[planId] ?? [], day) } })),
+
+  agreeToChat: () => setState(() => ({ chatAgreed: true })),
+  addQuestion: (text: string) => setState((s) => ({ chat: [...s.chat, { id: newId(), role: 'user' as const, text }].slice(-MAX_CHAT_MESSAGES) })),
+  /** Skipped when no question is waiting, such as when the chat was cleared before the answer came. */
+  addAnswer: (text: string) =>
+    setState((s) => (s.chat.at(-1)?.role === 'user' ? { chat: [...s.chat, { id: newId(), role: 'assistant' as const, text }].slice(-MAX_CHAT_MESSAGES) } : {})),
+  clearChat: () => setState(() => ({ chat: [] })),
 
   /** Deletes everything stored on this phone and returns to onboarding. */
   deleteEverything: () => {

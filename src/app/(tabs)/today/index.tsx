@@ -289,6 +289,16 @@ export default function Today() {
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
           <RecapCard />
+          <DropIn order={7}>
+            <Press accessibilityRole="button" onPress={() => router.push('/chat')} style={styles.wall}>
+              <View style={styles.wallIcon}><T style={styles.wallEmoji} accessible={false}>💬</T></View>
+              <View style={styles.flex}>
+                <T variant="headline">Ask the Bible</T>
+                <T variant="sub" color={colors.muted}>Bring a question or a worry. Get an answer built on scripture.</T>
+              </View>
+              <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
+            </Press>
+          </DropIn>
 
           <SectionHeader title="For later" />
           <DropIn order={7}>

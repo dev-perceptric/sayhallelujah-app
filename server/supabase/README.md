@@ -27,6 +27,7 @@ The script:
 - binds the API and Postgres to `127.0.0.1` only, so the outside world reaches it through Caddy and HTTPS
 - turns on anonymous sign-in (the app signs people in without a form)
 - applies the SQL files in `migrations/`
+- installs the `bible-chat` function and asks for the Claude API key it uses
 - adds `db.sayhallelujah.app` to your Caddyfile and reloads Caddy
 - prints the URL and the public key for the app
 
@@ -72,6 +73,25 @@ ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
 ```
 
 To change the SMTP login later, run it with `SES_SMTP_RESET=1` in front of `bash`.
+
+## Ask the Bible (AI chat)
+
+`functions/bible-chat` answers questions in the app. It sends the conversation to Claude and returns the answer. The answer only names the passages, and the app prints the verses from its own Bible, so the AI never writes scripture from memory.
+
+To turn it on:
+
+1. Make an API key at [platform.claude.com](https://platform.claude.com) and set a monthly spend limit there.
+2. Run the setup with `ssh -t`, so it can ask for the key. The key stays in `.env` on the server.
+
+```bash
+ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
+```
+
+To change the key later, run it with `ANTHROPIC_KEY_RESET=1` in front of `bash`.
+
+- **Limits:** 20 questions a day per person and 2,000 a day for everyone together, so a flood of guest accounts can't run up the bill. Both numbers are in `use_chat_question()` in `migrations/0005_bible_chat.sql`. Change them in a new migration.
+- **Privacy:** the server keeps only how many questions each person asked each day. Anthropic keeps messages for up to 30 days, which the model in use requires.
+- **How it answers:** edit `functions/bible-chat/prompt.ts`, then run the setup again.
 
 ## Still to do
 

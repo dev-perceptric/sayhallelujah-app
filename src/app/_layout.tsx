@@ -96,6 +96,7 @@ export default function RootLayout() {
               name="circle/members"
               options={{ presentation: 'formSheet', headerShown: true, title: 'Members', sheetAllowedDetents: [ACCOUNT_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
             />
+            <Stack.Screen name="chat" options={{ headerShown: true, title: 'Ask the Bible' }} />
             <Stack.Screen name="share" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="plan/[id]/index" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
