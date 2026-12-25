@@ -32,11 +32,11 @@ import { versePhoto } from '@/lib/versePhoto';
 import { useVoice } from '@/lib/voice';
 import { useHasPlus } from '@/services/purchases';
 import { actions, useApp, type Background, type BibleVersion, type DayStep } from '@/store/app';
-import { alpha, colors, fonts, motion, radius, size, space } from '@/theme';
+import { colors, fonts, motion, radius, size, space } from '@/theme';
 
 type Step = DayStep | 'thanks';
 
-const HERO_HEIGHT = 440;
+const HERO_HEIGHT = 390;
 const TAB_BAR_SPACE = 96;
 const MAX_THANKS = 280;
 /** Keeps the "Pick a prayer" menu short enough to fit on a small phone. */
@@ -166,7 +166,7 @@ export default function Today() {
   };
 
   const dateLabel = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
-  const hello = `${displayName ? `${greeting(now)}, ${displayName}` : greeting(now)} ${moment.emoji}`;
+  const hello = `${displayName ? `${greeting(now)}, ${displayName}` : greeting(now)}\u00A0${moment.emoji}`;
 
   return (
     <View style={styles.screen}>
@@ -187,9 +187,9 @@ export default function Today() {
             <Motes height={HERO_HEIGHT + insets.top} />
           </>
         }
-        style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
+        style={[styles.hero, { minHeight: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
         <View style={styles.heroTop}>
-          <DropIn>
+          <DropIn style={styles.flex}>
             <T variant="label" color={colors.white}>{dateLabel}</T>
           </DropIn>
           <DropIn order={1}>
@@ -264,6 +264,7 @@ export default function Today() {
                 <Press
                   key={idea.label}
                   accessibilityRole="button"
+                  hitSlop={space.sm}
                   onPress={() => {
                     Haptics.selectionAsync();
                     setQuestion(idea.question);
@@ -368,10 +369,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   grow: { flexGrow: 1 },
   bold: { fontFamily: fonts.sansSemibold },
-  hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between' },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.touch },
+  hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between', gap: space.lg },
+  heroTop: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: size.touch },
   heroBottom: { gap: space.md },
-  heroLine: { opacity: alpha.soft, maxWidth: size.verseCard + size.tileWidth },
+  heroLine: { maxWidth: size.verseCard + size.tileWidth },
   weekGlass: { marginTop: space.sm, padding: space.sm, borderRadius: radius.pill, backgroundColor: colors.glass },
   sheet: { marginTop: -space.xxl, paddingHorizontal: space.lg, gap: space.md },
   card: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md },
@@ -379,7 +380,7 @@ const styles = StyleSheet.create({
   allDone: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.sageSoft },
   allDoneEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
   cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-  versePhoto: { aspectRatio: 3 / 2 },
+  versePhoto: { aspectRatio: 16 / 9 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.cream, padding: space.md, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

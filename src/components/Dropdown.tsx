@@ -75,7 +75,7 @@ export function Dropdown({ step, emoji, title, detail, done, open, onToggle, las
         </View>
         <View style={styles.flex}>
           <T variant="headline" color={done && !open ? colors.muted : colors.ink}>{title}</T>
-          <T variant="sub" color={colors.muted} numberOfLines={1}>{detail}</T>
+          <T variant="sub" color={colors.muted} numberOfLines={2}>{detail}</T>
         </View>
         <Chevron open={open} />
       </Press>

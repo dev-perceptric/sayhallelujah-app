@@ -239,7 +239,7 @@ export const TOPIC_PRAYERS: Session[] = [
     title: 'Awake at 3 a.m.',
     subtitle: 'Sleep',
     minutes: 3,
-    photo: 'nightLake',
+    photo: 'gethsemane',
     cover: 'sleep',
     premium: true,
     passage: { book: 19, chapter: 121, from: 3, to: 4 },

@@ -113,7 +113,7 @@ export const alpha = { faint: 0.55, soft: 0.8, pressed: 0.7, glass: 0.16, shadow
 
 /** Text styles. Sizes follow the iOS text style scale and grow with Dynamic Type. */
 export const type = {
-  display: { fontFamily: fonts.heading, fontSize: 42, lineHeight: 46, letterSpacing: -0.8 },
+  display: { fontFamily: fonts.heading, fontSize: 40, lineHeight: 44, letterSpacing: -0.8 },
   largeTitle: { fontFamily: fonts.heading, fontSize: 32, lineHeight: 38, letterSpacing: -0.6 },
   title: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 32, letterSpacing: -0.4 },
   verse: { fontFamily: fonts.reading, fontSize: 20, lineHeight: 29 },
