@@ -1,4 +1,4 @@
-/** Film-style photos made for SayHallelujah (FLUX.2 Turbo and Seedream 4.5). */
+/** Mostly film-style photos made for SayHallelujah (FLUX.2 Turbo and Seedream 4.5). */
 export const photos = {
   heroClose: require('@/assets/photos/hero-close.webp'),
   meadow: require('@/assets/photos/meadow.webp'),
@@ -23,6 +23,18 @@ export const photos = {
   headphones: require('@/assets/photos/headphones.webp'),
   group: require('@/assets/photos/group.webp'),
   bench: require('@/assets/photos/bench.webp'),
+  // Paintings of Jesus and free Bible photos. Where each one comes from is in docs/art.md.
+  sermon: require('@/assets/photos/sermon.webp'),
+  gethsemane: require('@/assets/photos/gethsemane.webp'),
+  wilderness: require('@/assets/photos/wilderness.webp'),
+  samaria: require('@/assets/photos/samaria.webp'),
+  emmaus: require('@/assets/photos/emmaus.webp'),
+  headOfChrist: require('@/assets/photos/head-of-christ.webp'),
+  healing: require('@/assets/photos/healing.webp'),
+  storm: require('@/assets/photos/storm.webp'),
+  bibleWindow: require('@/assets/photos/bible-window.webp'),
+  biblePicnic: require('@/assets/photos/bible-picnic.webp'),
+  bibleDesk: require('@/assets/photos/bible-desk.webp'),
 } as const;
 
 export type PhotoKey = keyof typeof photos;

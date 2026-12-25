@@ -27,6 +27,3 @@ export const STARTERS: Record<Topic, { question: string; photo: PhotoKey }> = {
 
 /** Fills the empty spots when someone picked only a few topics, or none. */
 export const DEFAULT_TOPICS: readonly Topic[] = ['Anxiety', 'Purpose', 'Thankfulness', 'Sleep'];
-
-/** Calm places to show above a verse. None show people, so the photo never seems to say who the verse is about. */
-export const VERSE_PHOTOS: readonly PhotoKey[] = ['meadow', 'dusk', 'path', 'lake', 'waves', 'pines', 'ocean', 'rose'];

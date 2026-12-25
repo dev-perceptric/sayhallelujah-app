@@ -187,7 +187,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'Jesus calms the storm',
     subtitle: 'Mark 4',
     minutes: 11,
-    photo: 'dusk',
+    photo: 'storm',
     premium: true,
     body: SLEEP_SCRIPTS['storm'] ?? [],
     passage: { book: 41, chapter: 4, from: 35, to: 41 },

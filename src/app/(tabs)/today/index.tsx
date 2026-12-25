@@ -28,6 +28,7 @@ import { verseForDay } from '@/data/verses';
 import { greeting, todayKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
+import { versePhoto } from '@/lib/versePhoto';
 import { useVoice } from '@/lib/voice';
 import { useHasPlus } from '@/services/purchases';
 import { actions, useApp, type Background, type BibleVersion, type DayStep } from '@/store/app';
@@ -227,6 +228,7 @@ export default function Today() {
           ) : null}
 
           <Dropdown step={1} emoji="📖" title="Read today's verse" detail={`${refLabel(verse)} · ${version}`} done={done.verse} open={open === 'verse'} onToggle={() => toggle('verse')}>
+            <Photo name={versePhoto(verse)} radius={radius.md} style={styles.versePhoto} />
             <T variant="verse">{verseLines ? passageText(verseLines) : ' '}</T>
             <View style={styles.actions}>
               <PillButton icon="share" label="Share verse" iconOnly onPress={() => router.push({ pathname: '/share', params: { book: verse.book, chapter: verse.chapter, from: verse.from, to: verse.to ?? verse.from } })} />
@@ -377,6 +379,7 @@ const styles = StyleSheet.create({
   allDone: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.sageSoft },
   allDoneEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
   cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  versePhoto: { aspectRatio: 3 / 2 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.cream, padding: space.md, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },

@@ -14,9 +14,10 @@ import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { chapterLabel, refLabel, type PassageRef } from '@/data/books';
-import { DEFAULT_TOPICS, SAMPLE, STARTERS, VERSE_PHOTOS } from '@/data/chat';
+import { DEFAULT_TOPICS, SAMPLE, STARTERS } from '@/data/chat';
 import { TOPICS } from '@/data/verses';
 import { chatParts } from '@/lib/chatParts';
+import { versePhoto } from '@/lib/versePhoto';
 import { askBible, ChatError } from '@/services/chat';
 import { LINKS, openLink } from '@/services/purchases';
 import { actions, getState, useApp } from '@/store/app';
@@ -31,7 +32,7 @@ const callHelp = () => Linking.openURL('tel:988');
 
 /**
  * A passage from the Bible on this phone, in the person's version, so the words are always real scripture.
- * `scenic` adds a photo on top, and the same verse always gets the same one.
+ * `scenic` adds a picture that goes with it on top.
  */
 function Passage({ passage, scenic }: { passage: PassageRef; scenic?: boolean }) {
   const version = useApp((s) => s.version);
@@ -52,7 +53,7 @@ function Passage({ passage, scenic }: { passage: PassageRef; scenic?: boolean })
 
   return (
     <Press accessibilityRole="button" accessibilityLabel={`${label}. ${text}`} accessibilityHint="Opens it to save, share or read more" onPress={open} style={styles.passage}>
-      {scenic ? <Photo name={VERSE_PHOTOS[(passage.chapter + passage.from) % VERSE_PHOTOS.length]!} style={styles.scene} /> : null}
+      {scenic ? <Photo name={versePhoto(passage)} style={styles.scene} /> : null}
       <View style={styles.passageBody}>
         {text ? <T variant={scenic ? 'verse' : 'quote'}>{text}</T> : null}
         <View style={styles.passageFoot}>
@@ -334,7 +335,7 @@ const styles = StyleSheet.create({
   answer: { gap: space.md },
   passage: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: colors.card },
   passageBody: { gap: space.sm, padding: space.lg },
-  scene: { height: size.tileWidth },
+  scene: { aspectRatio: 3 / 2 },
   passageFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   help: { gap: space.xs, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.peach },
   agreement: { gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
