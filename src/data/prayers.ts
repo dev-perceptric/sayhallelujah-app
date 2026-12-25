@@ -199,7 +199,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'The lost sheep',
     subtitle: 'Luke 15',
     minutes: 10,
-    photo: 'candle',
+    photo: 'goodShepherd',
     premium: true,
     body: SLEEP_SCRIPTS['lost-sheep'] ?? [],
     passage: { book: 42, chapter: 15, from: 3, to: 7 },

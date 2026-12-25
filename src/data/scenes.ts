@@ -21,6 +21,14 @@ export const SCENES: readonly { photo: PhotoKey; book: number; start: Spot; end:
   { photo: 'gethsemane', book: 40, start: [26, 36], end: [26, 46] },
   { photo: 'gethsemane', book: 41, start: [14, 32], end: [14, 42] },
   { photo: 'gethsemane', book: 42, start: [22, 39], end: [22, 46] },
+  { photo: 'goodShepherd', book: 19, start: [23, 1], end: [23, 6] },
+  { photo: 'goodShepherd', book: 23, start: [40, 11], end: [40, 11] },
+  { photo: 'goodShepherd', book: 40, start: [18, 12], end: [18, 14] },
+  { photo: 'goodShepherd', book: 42, start: [15, 3], end: [15, 7] },
+  { photo: 'goodShepherd', book: 43, start: [10, 1], end: [10, 30] },
+  { photo: 'walkingOnWater', book: 40, start: [14, 22], end: [14, 33] },
+  { photo: 'walkingOnWater', book: 41, start: [6, 45], end: [6, 52] },
+  { photo: 'walkingOnWater', book: 43, start: [6, 16], end: [6, 21] },
   { photo: 'emmaus', book: 42, start: [24, 13], end: [24, 35] },
 ];
 

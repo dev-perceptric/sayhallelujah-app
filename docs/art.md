@@ -17,6 +17,8 @@ This page helps you answer "are we allowed to use this picture?" for every image
 | `head-of-christ.webp` | Head of Christ | Rembrandt (1606–1669) | [The Met](https://www.metmuseum.org/art/collection/search/437404) | CC0 |
 | `healing.webp` | Christ Healing the Blind | El Greco (1541–1614) | [The Met](https://www.metmuseum.org/art/collection/search/436572) | CC0 |
 | `storm.webp` | Christ Asleep during the Tempest | Eugène Delacroix (1798–1863) | [The Met](https://www.metmuseum.org/art/collection/search/436176) | CC0 |
+| `good-shepherd.webp` | The Good Shepherd | Bernhard Plockhorst (1825–1907) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bernhard_Plockhorst_-_Good_Shephard.jpg) | Public domain |
+| `walking-on-water.webp` | The Disciples See Christ Walking on the Water | Henry Ossawa Tanner (1859–1937) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Disciples_See_Christ_Walking_on_the_Water,_by_Henry_Ossawa_Tanner.jpg) | Public domain |
 
 ## Bible photos
 

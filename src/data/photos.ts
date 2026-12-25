@@ -32,6 +32,8 @@ export const photos = {
   headOfChrist: require('@/assets/photos/head-of-christ.webp'),
   healing: require('@/assets/photos/healing.webp'),
   storm: require('@/assets/photos/storm.webp'),
+  goodShepherd: require('@/assets/photos/good-shepherd.webp'),
+  walkingOnWater: require('@/assets/photos/walking-on-water.webp'),
   bibleWindow: require('@/assets/photos/bible-window.webp'),
   biblePicnic: require('@/assets/photos/bible-picnic.webp'),
   bibleDesk: require('@/assets/photos/bible-desk.webp'),
