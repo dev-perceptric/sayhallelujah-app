@@ -1,6 +1,7 @@
 // Makes the web pages that blessing links open: website/b/<occasion>/, the card data and the link previews.
 // Run after changing src/lib/blessings.ts or src/lib/holyDays.ts: node scripts/make-blessing-pages.mjs
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createRequire } from 'node:module';
@@ -44,6 +45,9 @@ const data = {
 writeFileSync(`${OUT}/cards.js`, `// Made by scripts/make-blessing-pages.mjs\nwindow.CARDS = ${JSON.stringify(data, null, 1)};\n`);
 
 // No og:url on purpose: chat apps could swap the link for it and lose the card.
+// A new address whenever a file changes, so phones don't keep an old copy.
+const fresh = (file) => `/b/${file}?v=${createHash('sha256').update(readFileSync(`${OUT}/${file}`)).digest('hex').slice(0, 8)}`;
+
 const page = ({ id, label }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -63,13 +67,13 @@ const page = ({ id, label }) => `<!DOCTYPE html>
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/DancingScript-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/b/card.css">
+<link rel="stylesheet" href="${fresh('card.css')}">
 </head>
 <body data-occasion="${id}">
 <header><a href="/">SayHallelujah</a></header>
 <main id="app"><noscript>Please turn on JavaScript to open your card.</noscript></main>
-<script src="/b/cards.js"></script>
-<script src="/b/card.js"></script>
+<script src="${fresh('cards.js')}"></script>
+<script src="${fresh('card.js')}"></script>
 </body>
 </html>
 `;
