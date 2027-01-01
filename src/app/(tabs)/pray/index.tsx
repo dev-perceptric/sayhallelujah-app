@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Platform, RefreshControl, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { showToast } from '@/lib/toast';
+import { ExplorePill } from '@/components/ExploreMenu';
 import { CirclesList } from '@/components/CirclesList';
 import { Segmented } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
@@ -407,7 +408,14 @@ function Mine() {
 
 export default function Pray() {
   const insets = useSafeAreaInsets();
-  const [tab, setTab] = useState<Tab>('wall');
+  const { show, at } = useLocalSearchParams<{ show?: Tab; at?: string }>();
+  const [tab, setTab] = useState<Tab>(show ?? 'wall');
+  // The Explore menu opens one part of this tab, even when the tab is already on screen.
+  const [openedAt, setOpenedAt] = useState(at);
+  if (at !== openedAt) {
+    setOpenedAt(at);
+    if (show) setTab(show);
+  }
   const { posts, loaded, error, refreshing, refresh, updatePost, removePost } = useWall();
   const wall: WallActions = { refresh, updatePost, removePost };
   const prayedCount = useApp((s) => s.prayedFor.length);
@@ -433,7 +441,7 @@ export default function Pray() {
       <Photo name="prayWindow" scrim="hero" drift style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
         <View style={styles.heroTop}>
           <DropIn>
-            <T variant="label" color={colors.white}>Pray</T>
+            <ExplorePill onWhite />
           </DropIn>
           <DropIn order={1}>
             <Press haptic accessibilityRole="button" accessibilityLabel="Ask for prayer" onPress={() => router.push('/post')} style={styles.glassBtn}>

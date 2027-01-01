@@ -150,7 +150,7 @@ export default function Library() {
               ))}
             </ScrollView>
 
-            <SectionHeader title="Plans" />
+            <SectionHeader title="Plans" action="See all" onAction={() => router.push('/plans')} />
             <ChipRow scroll>
               {PLAN_GROUPS.map((item) => (
                 <Chip key={item} label={item} selected={planGroup === item} onPress={() => setPlanGroup(item)} />
@@ -162,7 +162,7 @@ export default function Library() {
               ))}
             </ScrollView>
 
-            <SectionHeader title="Watch and Listen" />
+            <SectionHeader title="Watch and Listen" action="See all" onAction={() => router.push('/watch')} />
             <ChipRow scroll>
               {PICK_TOPICS.map((item) => (
                 <Chip key={item} label={item} selected={topic === item} onPress={() => setTopic(item)} />

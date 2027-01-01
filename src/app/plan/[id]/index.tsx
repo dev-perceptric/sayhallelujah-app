@@ -35,7 +35,7 @@ export default function PlanScreen() {
     <ScrollView style={styles.root} contentInsetAdjustmentBehavior="never">
       <Photo name={plan.photo} scrim="full" style={styles.header}>
         <T variant="label" color={colors.white}>{plan.label}</T>
-        <T variant="largeTitle" color={colors.white}>{plan.title}</T>
+        <T variant="largeTitle" color={colors.white} style={styles.title}>{plan.title}</T>
         <T variant="sub" color={colors.white}>{total} days · {plan.minutes} min a day{start ? ` · Starts ${shortDay(start, todayKey())}` : ''}</T>
         <Progress value={count / total} light />
         <T variant="caption" color={colors.white}>{count} of {total} done</T>
@@ -87,21 +87,22 @@ export default function PlanScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
-  header: { minHeight: size.planHeader, padding: space.xl, paddingTop: size.planHeader / space.xxs, justifyContent: 'flex-end', gap: space.sm },
-  list: { padding: space.lg },
+  header: { minHeight: size.planHeader, padding: space.xl, paddingTop: size.planHeader / space.xxs, justifyContent: 'flex-end', gap: space.md },
+  title: { lineHeight: size.touch },
+  list: { padding: space.lg, paddingTop: space.xxl, paddingBottom: space.huge },
   actions: { gap: space.sm, marginBottom: space.lg },
-  section: { marginTop: space.lg, marginBottom: space.sm },
+  section: { marginTop: space.xxl, marginBottom: space.md },
   row: { flexDirection: 'row', gap: space.md },
   rail: { alignItems: 'center' },
   line: { flex: 1, width: size.border, backgroundColor: colors.line },
   lineDone: { backgroundColor: colors.sage },
   hidden: { opacity: 0 },
-  card: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.xs, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
-  cardNext: { backgroundColor: colors.sageSoft, paddingVertical: space.xl },
+  card: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.sm, paddingHorizontal: space.lg, paddingVertical: space.xl, borderRadius: radius.md, backgroundColor: colors.card },
+  cardNext: { backgroundColor: colors.sageSoft, paddingVertical: space.xxl },
   play: { width: size.play, height: size.play, borderRadius: radius.pill, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
   badge: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.fieldBg, alignItems: 'center', justifyContent: 'center' },
   badgeDone: { backgroundColor: colors.sageText },
   badgeNext: { backgroundColor: colors.card, borderWidth: size.border + size.hairline, borderColor: colors.sage },
-  flex: { flex: 1, gap: space.xxs },
+  flex: { flex: 1, gap: space.sm },
   semibold: { fontFamily: fonts.sansSemibold },
 });
