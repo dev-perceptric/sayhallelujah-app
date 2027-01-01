@@ -155,7 +155,7 @@ export default function Ask() {
           ) : null}
           {problem === 'limit' ? <LimitCard /> : null}
           {problem && problem !== 'limit' ? <View style={styles.facts}><T variant="callout">{PROBLEMS[problem]}</T></View> : null}
-          {problem ? <T variant="sub" color={colors.muted}>If you or someone else isn&apos;t safe, please call 911 or your local emergency number.</T> : null}
+          {problem ? <T variant="sub" color={colors.muted}>If you&apos;re thinking about hurting yourself, call or text 988 in the US, any time. If anyone is in danger, call 911 or your local emergency number.</T> : null}
         </ScrollView>
 
         <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, space.md) }]}>

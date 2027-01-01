@@ -3,6 +3,7 @@
 # Run as root from this folder:  sudo bash setup.sh
 # Safe to run again: it keeps the existing secrets and data, then applies any new migrations.
 set -euo pipefail
+trap 'printf "\n\033[1;31mxx\033[0m Stopped early at line %s. Nothing was lost. Send Claude this message.\n" "$LINENO" >&2' ERR
 
 APP=sayhallelujah
 DOMAIN=db.sayhallelujah.app
@@ -200,7 +201,8 @@ esac
 if [ "$ses_ready" = 1 ]; then
   for other_env in $(for d in $existing_dirs; do echo "$d/.env"; done) "$base_dir"/*/.env; do
     [ "$other_env" = "$DIR/.env" ] && continue
-    other_host=$(grep '^SMTP_HOST=' "$other_env" 2>/dev/null | head -1 | cut -d= -f2-)
+    # Some apps have no email settings, and that's fine.
+    other_host=$(grep '^SMTP_HOST=' "$other_env" 2>/dev/null | head -1 | cut -d= -f2- || true)
     case "$other_host" in
       email-smtp.*.amazonaws.com) ;;
       *) continue ;;
@@ -445,7 +447,7 @@ fi
 say "Waiting for the HTTPS certificate"
 public_health=000
 for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  public_health=$(curl -s -o /dev/null -w '%{http_code}' -m 10 "https://$DOMAIN/auth/v1/health" || true)
+  public_health=$(curl -s -o /dev/null -w '%{http_code}' -m 10 -H "apikey: $(get_env ANON_KEY)" "https://$DOMAIN/auth/v1/health" || true)
   [ "$public_health" = "200" ] && break
   sleep 5
 done

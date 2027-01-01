@@ -88,7 +88,7 @@ It starts in testing mode: only people in `app_private.moderators` see the Ask b
 
 ```sql
 update app_private.ask_settings set mode = 'everyone';  -- or 'testers', or 'off'
-update app_private.ask_settings set free_daily = 3, plus_daily = 50, all_daily = 5000;
+update app_private.ask_settings set free_daily = 5, plus_daily = 50, all_daily = 5000;
 select * from app_private.ask_totals order by 1 desc limit 30;
 ```
 
