@@ -4,6 +4,7 @@
 # It only adds its own container (and route file, if you use those). Run it again any time.
 #
 # From your Mac, inside this repo:
+#   ssh <you>@149.56.19.140 'mkdir -p sayhallelujah-website/site'
 #   rsync -a --delete --exclude app-demo.html website/ <you>@149.56.19.140:sayhallelujah-website/site/
 #   scp server/website/setup.sh <you>@149.56.19.140:sayhallelujah-website/
 #   ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-website/setup.sh'
