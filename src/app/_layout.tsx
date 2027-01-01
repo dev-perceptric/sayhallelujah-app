@@ -101,6 +101,8 @@ export default function RootLayout() {
               options={{ presentation: 'formSheet', headerShown: true, title: 'Members', sheetAllowedDetents: [ACCOUNT_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
             />
             <Stack.Screen name="share" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="blessing" options={{ presentation: 'modal', headerShown: true, title: 'Send a blessing' }} />
+            <Stack.Screen name="holy-day/[day]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="plan/[id]/index" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
             <Stack.Screen name="plan/[id]/[day]" options={{ headerShown: true, title: '' }} />

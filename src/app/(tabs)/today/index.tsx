@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { Progress, SectionHeader } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
 import { dropdownLayout } from '@/components/Dropdown';
+import { HolyDaySoonCard } from '@/components/HolyDays';
 import { Icon, type IconName } from '@/components/Icon';
 import { Tick } from '@/components/Motion';
 import { PillButton } from '@/components/PillButton';
@@ -20,7 +21,7 @@ import { SkyTint } from '@/components/Sky';
 import { StepCard } from '@/components/StepCard';
 import { StreakPill, WeekRow } from '@/components/Streak';
 import { T } from '@/components/T';
-import { LookBackCard, PlanCard, QuickLinks, TomorrowCard } from '@/components/TodayCards';
+import { BlessingInvite, LookBackCard, PlanCard, QuickLinks, TomorrowCard } from '@/components/TodayCards';
 import { VoiceFace } from '@/components/VoiceFace';
 import { refLabel } from '@/data/books';
 import type { PhotoKey } from '@/data/photos';
@@ -296,6 +297,7 @@ function Day({ today }: { today: DayKey }) {
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
           {streak.doneToday ? <DropIn order={1}><TomorrowCard today={today} /></DropIn> : null}
+          <HolyDaySoonCard today={today} />
           <RecapCard />
           <LookBackCard today={today} />
 
@@ -316,6 +318,7 @@ function Day({ today }: { today: DayKey }) {
           {plans.map((plan) => <PlanCard key={plan.id} plan={plan} today={today} />)}
           {evening ? null : tonightTiles}
 
+          <BlessingInvite />
           <QuickLinks
             links={[
               { icon: 'heart', title: 'Need a prayer right now?', detail: 'One minute each, for hard moments and happy ones.', onPress: () => router.push('/prayers/now') },

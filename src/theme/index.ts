@@ -38,6 +38,8 @@ export const fonts = {
   sans: 'PlusJakartaSans-Regular',
   sansMedium: 'PlusJakartaSans-Medium',
   sansSemibold: 'PlusJakartaSans-SemiBold',
+  /** Handwriting, for the blessing cards only. */
+  script: 'DancingScript-SemiBold',
 } as const;
 
 export const fontFiles = {
@@ -46,6 +48,7 @@ export const fontFiles = {
   [fonts.sans]: require('@expo-google-fonts/plus-jakarta-sans/400Regular/PlusJakartaSans_400Regular.ttf'),
   [fonts.sansMedium]: require('@expo-google-fonts/plus-jakarta-sans/500Medium/PlusJakartaSans_500Medium.ttf'),
   [fonts.sansSemibold]: require('@expo-google-fonts/plus-jakarta-sans/600SemiBold/PlusJakartaSans_600SemiBold.ttf'),
+  [fonts.script]: require('@expo-google-fonts/dancing-script/600SemiBold/DancingScript_600SemiBold.ttf'),
 };
 
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32, huge: 48 } as const;

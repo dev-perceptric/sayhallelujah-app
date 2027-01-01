@@ -45,6 +45,12 @@ export const monthGrid = (key: DayKey): (DayKey | null)[] => {
   return [...Array.from({ length: blanks }, () => null), ...days];
 };
 
+/** The first day of the month a number of months away. */
+export const addMonths = (key: DayKey, months: number): DayKey => {
+  const date = fromKey(key);
+  return toKey(new Date(date.getFullYear(), date.getMonth() + months, 1, NOON));
+};
+
 export const monthName = (key: DayKey): string => fromKey(key).toLocaleDateString('en-US', { month: 'long' });
 
 export const shortDay = (key: DayKey, today: DayKey): string => {
