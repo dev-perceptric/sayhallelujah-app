@@ -13,6 +13,7 @@ import { useReminders } from '@/services/reminders';
 import { useAccountSync } from '@/services/sync';
 import { applyAppearance } from '@/services/appearance';
 import { WidgetSync } from '@/services/widgets';
+import { ExploreMenu } from '@/components/ExploreMenu';
 import { Toaster } from '@/components/Toaster';
 import { useScheme } from '@/lib/useScheme';
 import { useApp } from '@/store/app';
@@ -106,6 +107,9 @@ export default function RootLayout() {
             <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="plan/[id]/index" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
             <Stack.Screen name="plan/[id]/[day]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="plans" options={{ headerShown: true, title: 'Bible plans' }} />
+            <Stack.Screen name="watch" options={{ headerShown: true, title: 'Songs and films' }} />
+            <Stack.Screen name="holy-days" options={{ headerShown: true, title: 'Holy days' }} />
             <Stack.Screen name="devotional/index" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="devotional/[day]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="prayers/[group]" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
@@ -113,6 +117,7 @@ export default function RootLayout() {
             <Stack.Screen name="sleep" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
           </Stack.Protected>
         </Stack>
+        <ExploreMenu />
         <Toaster />
       </SQLiteProvider>
     </Suspense>

@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: space.xxs },
   tomorrow: { minHeight: size.banner, justifyContent: 'center', gap: space.xs, padding: space.lg },
   lookBack: { gap: space.xs, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
-  plan: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.xs },
+  plan: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.sm },
   planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },
   invite: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.peach, overflow: 'hidden' },
   fan: { flexDirection: 'row' },

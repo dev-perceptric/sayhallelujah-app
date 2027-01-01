@@ -49,7 +49,7 @@ export default function PlanDayScreen() {
   return (
     <>
       <Stack.Screen options={{ title: label }} />
-      <Screen>
+      <Screen contentStyle={styles.page}>
         {day.photo ? (
           <Photo name={day.photo} scrim="bottom" radius={radius.lg} style={styles.photo}>
             <View style={styles.photoText}>
@@ -67,7 +67,7 @@ export default function PlanDayScreen() {
         <T variant="sub" color={colors.sageText}>{refLabel(day.passage)} · {version}</T>
         {verses ? (
           verses.map((verse) => (
-            <T key={verse.verse} variant="reading">
+            <T key={verse.verse} variant="scripture">
               <Text style={styles.num}>{`${verse.verse} `}</Text>
               {verse.text}
             </T>
@@ -78,7 +78,7 @@ export default function PlanDayScreen() {
         {day.prayer ? (
           <View style={styles.prayer}>
             <T variant="label" color={colors.sageText}>Pray</T>
-            <T variant="reading">{day.prayer}</T>
+            <T variant="scripture">{day.prayer}</T>
           </View>
         ) : null}
         <Card style={styles.prompt}>
@@ -93,11 +93,12 @@ export default function PlanDayScreen() {
 }
 
 const styles = StyleSheet.create({
+  page: { paddingHorizontal: space.xl, gap: space.xl },
   loading: { marginVertical: space.xxl },
   photo: { minHeight: size.planHeader, padding: space.lg, flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
-  photoText: { flex: 1, gap: space.xxs },
+  photoText: { flex: 1, gap: space.sm },
   /** No lineHeight here: iOS spaces a whole paragraph by its first character, which would squash the verse. */
   num: { fontFamily: fonts.sansSemibold, fontSize: type.caption.fontSize, color: colors.sageText },
-  prayer: { gap: space.xs, marginTop: space.md },
-  prompt: { backgroundColor: colors.sageSoft, borderColor: colors.sageSoft, gap: space.xs },
+  prayer: { gap: space.md, marginTop: space.md },
+  prompt: { backgroundColor: colors.sageSoft, borderColor: colors.sageSoft, padding: space.xl, gap: space.md },
 });

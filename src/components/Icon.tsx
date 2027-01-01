@@ -12,6 +12,7 @@ const ICONS = {
   book: { ios: 'book', other: 'menu_book' },
   person: { ios: 'person.crop.circle', other: 'account_circle' },
   check: { ios: 'checkmark', other: 'check' },
+  grid: { ios: 'square.grid.2x2', other: 'grid_view' },
   close: { ios: 'xmark', other: 'close' },
   plus: { ios: 'plus', other: 'add' },
   play: { ios: 'play.fill', other: 'play_arrow' },

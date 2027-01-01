@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { Progress, SectionHeader } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
 import { dropdownLayout } from '@/components/Dropdown';
+import { ExplorePill } from '@/components/ExploreMenu';
 import { HolyDaySoonCard } from '@/components/HolyDays';
 import { Icon, type IconName } from '@/components/Icon';
 import { Tick } from '@/components/Motion';
@@ -204,14 +205,13 @@ function Day({ today }: { today: DayKey }) {
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + TAB_BAR_SPACE }}>
       <View style={styles.page}>
-        <View style={styles.top}>
-          <View style={styles.flex}>
-            <DropIn><T variant="label" color={colors.muted}>{dateLabel}</T></DropIn>
-            <DropWords text={hello} variant="title" order={1} />
-          </View>
-          <DropIn order={1}>
-            <StreakPill streak={streak.current} onPress={() => router.push('/me')} />
-          </DropIn>
+        <DropIn style={styles.top}>
+          <ExplorePill onWhite />
+          <StreakPill streak={streak.current} onPress={() => router.push('/me')} />
+        </DropIn>
+        <View>
+          <DropIn><T variant="label" color={colors.muted}>{dateLabel}</T></DropIn>
+          <DropWords text={hello} variant="title" order={1} />
         </View>
         <DropIn order={2}><WeekRow streak={streak} /></DropIn>
         <DropIn order={3} style={styles.progress}>
@@ -320,7 +320,7 @@ function Day({ today }: { today: DayKey }) {
             </>
           ) : null}
 
-          <SectionHeader title={plans.some((plan) => planDays[progressKey(plan.id)]?.length) ? 'Keep going' : 'Start a plan'} action="All plans" onAction={() => router.push('/library')} />
+          <SectionHeader title={plans.some((plan) => planDays[progressKey(plan.id)]?.length) ? 'Keep going' : 'Start a plan'} action="All plans" onAction={() => router.push('/plans')} />
           {plans.map((plan) => <PlanCard key={plan.id} plan={plan} today={today} />)}
           {evening ? null : tonightTiles}
 
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   grow: { flexGrow: 1 },
   bold: { fontFamily: fonts.sansSemibold },
   page: { paddingHorizontal: space.lg, gap: space.md },
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   progress: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   steps: { gap: space.sm },
   verse: { minHeight: size.verseMin, justifyContent: 'center' },

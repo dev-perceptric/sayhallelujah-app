@@ -128,6 +128,10 @@ export const holyDaysInMonth = (day: DayKey): readonly DatedHolyDay[] => holyDay
 export const nextHolyDay = (day: DayKey): DatedHolyDay | undefined =>
   [...holyDaysIn(yearOf(day)), ...holyDaysIn(yearOf(day) + 1)].find((item) => item.day >= day);
 
+/** The next year of holy days, soonest first. */
+export const holyDaysAhead = (today: DayKey): readonly DatedHolyDay[] =>
+  [...holyDaysIn(yearOf(today)), ...holyDaysIn(yearOf(today) + 1)].filter((item) => item.day >= today).slice(0, HOLY_DAYS.length);
+
 const SOON_DAYS = 3;
 /** A holy day that is today or in the next few days. */
 export const holyDaySoon = (today: DayKey): DatedHolyDay | undefined => {

@@ -125,6 +125,8 @@ export const type = {
   title: { fontFamily: fonts.heading, fontSize: 26, lineHeight: 32, letterSpacing: -0.4 },
   verse: { fontFamily: fonts.reading, fontSize: 20, lineHeight: 29 },
   reading: { fontFamily: fonts.sans, fontSize: 19, lineHeight: 31 },
+  /** For a page of Scripture, where the lines need more room. */
+  scripture: { fontFamily: fonts.sans, fontSize: 19, lineHeight: 35 },
   quote: { fontFamily: fonts.sansMedium, fontSize: 18, lineHeight: 26 },
   headline: { fontFamily: fonts.sansSemibold, fontSize: 17, lineHeight: 22 },
   title3: { fontFamily: fonts.heading, fontSize: 20, lineHeight: 25 },
