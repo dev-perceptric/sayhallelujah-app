@@ -11,3 +11,9 @@ export const shareText = async (message: string): Promise<boolean> => {
     return false;
   }
 };
+
+/** Shares a link, or copies it when the browser has no share sheet. */
+export const shareLink = async (url: string): Promise<void> => {
+  if (navigator.share) await navigator.share({ url });
+  else await navigator.clipboard.writeText(url);
+};

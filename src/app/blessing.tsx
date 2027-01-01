@@ -16,9 +16,10 @@ import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
 import type { PhotoKey } from '@/data/photos';
 import { BLESSING_PHOTOS, BLESSING_PIXELS, BLESSING_SHAPE, holyOccasion, OCCASIONS, standalone, type Occasion } from '@/lib/blessings';
+import { blessingLink, linkPageWorks } from '@/lib/blessingLink';
 import { todayKey } from '@/lib/dates';
 import { holyDayOn, holyDaySoon } from '@/lib/holyDays';
-import { shareText } from '@/services/shareText';
+import { shareLink, shareText } from '@/services/shareText';
 import { shareViewAsImage } from '@/services/shareImage';
 import { useApp } from '@/store/app';
 import { colors, fonts, radius, size, space, type } from '@/theme';
@@ -28,7 +29,7 @@ const MAX_NOTE = 140;
 /** The card takes at most this much of the screen, so the fields below it stay in view. */
 const CARD_SHARE = 0.46;
 
-/** Write a card for someone: pick the moment, add a few words, and send it as a picture. */
+/** Write a card for someone: pick the moment, add a few words, and send it as a link or a picture. */
 export default function Blessing() {
   const params = useLocalSearchParams<{ day?: string }>();
   const insets = useSafeAreaInsets();
@@ -65,15 +66,25 @@ export default function Blessing() {
   const sendText = () =>
     shareText([to.trim() && `For ${to.trim()}`, note.trim(), `"${verse}" ${refLabel(passage)}`, from.trim() && `With love, ${from.trim()}`, 'sayhallelujah.app'].filter(Boolean).join('\n\n'));
 
-  const send = async () => {
+  const sendPicture = async () => {
     if (!card.current || !verse) return;
+    const shared = await shareViewAsImage(card.current, BLESSING_PIXELS, 'Send a blessing');
+    if (!shared) await sendText();
+  };
+
+  /** The link opens the card in any browser. If that page can't be reached, the card still goes out as a picture. */
+  const sendLink = async () => {
+    if (!(await linkPageWorks(occasion.id))) return sendPicture();
+    return shareLink(blessingLink({ occasion: occasion.id, photo, to: to.trim(), note: note.trim(), from: from.trim(), passage, version }));
+  };
+
+  const run = async (task: () => Promise<void>) => {
+    Haptics.selectionAsync();
     setBusy(true);
     try {
-      const shared = await shareViewAsImage(card.current, BLESSING_PIXELS, 'Send a blessing');
-      if (shared) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      else await sendText();
+      await task();
     } catch {
-      Alert.alert('Could not make the card', 'Try again in a moment.');
+      Alert.alert('Could not send the card', 'Try again in a moment.');
     } finally {
       setBusy(false);
     }
@@ -119,11 +130,11 @@ export default function Blessing() {
 
         <View style={styles.more}>
           <PillButton icon="refresh" label="Another verse" onPress={() => setVerseIndex((index) => index + 1)} />
-          <PillButton icon="textformat" label="Send as text" onPress={sendText} />
+          <PillButton icon="share" label="Send as a picture" onPress={() => run(sendPicture)} />
         </View>
       </Screen>
       <View style={[styles.foot, { paddingBottom: insets.bottom + space.md }]}>
-        <Button label={busy ? 'Making your card…' : 'Send card'} icon="share" variant="ink" disabled={busy || !verse} onPress={send} />
+        <Button label={busy ? 'One moment…' : 'Send card'} icon="share" variant="ink" disabled={busy || !verse} onPress={() => run(sendLink)} />
       </View>
     </View>
   );
