@@ -21,7 +21,7 @@ const PRAYER_MESSAGES: Writer[] = [
 const EVENING_MESSAGES: Writer[] = [
   ({ minutes }) => ({ title: 'Still time today 🌙', body: `${minutes} minutes before bed keeps your streak going.` }),
   ({ verse }) => ({ title: 'End the day with God 💛', body: `Read ${verse} and give thanks for one thing from today.` }),
-  () => ({ title: "Don't lose your streak 🔥", body: "You haven't prayed yet today. It only takes a few minutes." }),
+  () => ({ title: 'A quiet minute with God 🕯️', body: "There's still time today. One small prayer is enough." }),
 ];
 
 const MESSAGES: Record<Exclude<ReminderKind, 'recap'>, Writer[]> = { prayer: PRAYER_MESSAGES, evening: EVENING_MESSAGES };

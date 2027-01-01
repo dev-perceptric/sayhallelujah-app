@@ -20,7 +20,7 @@ type Scrim = 'none' | 'card' | 'bottom' | 'full' | 'left' | 'hero' | 'player';
 const SCRIMS: Record<Scrim, string | undefined> = {
   none: undefined,
   // A step card: darkest under the words, and dark enough for the arrow on the right.
-  card: 'linear-gradient(90deg, rgba(29,26,16,0.74) 0%, rgba(29,26,16,0.58) 60%, rgba(29,26,16,0.34) 100%)',
+  card: 'linear-gradient(90deg, rgba(29,26,16,0.88) 0%, rgba(29,26,16,0.72) 45%, rgba(29,26,16,0.26) 100%)',
   bottom: 'linear-gradient(180deg, rgba(29,26,16,0.05) 30%, rgba(29,26,16,0.62) 100%)',
   full: 'linear-gradient(180deg, rgba(29,26,16,0.35) 0%, rgba(29,26,16,0.45) 50%, rgba(29,26,16,0.7) 100%)',
   left: 'linear-gradient(90deg, rgba(29,26,16,0.62) 0%, rgba(29,26,16,0.15) 100%)',
@@ -59,8 +59,8 @@ type Props = {
   faces?: boolean;
 };
 
-export function Photo({ name, scrim = 'none', radius = 0, style, children, label, drift, scrollY, overlay, faces }: Props) {
-  const gradient = SCRIMS[scrim];
+/** The photo on its own layer, so only photos that move carry the cost of animation. */
+function MovingImage({ name, drift, scrollY }: Pick<Props, 'name' | 'drift' | 'scrollY'>) {
   const reduce = useReducedMotion();
   const t = useSharedValue(0);
 
@@ -81,16 +81,21 @@ export function Photo({ name, scrim = 'none', radius = 0, style, children, label
     };
   });
 
-  const still = !drift && !scrollY;
+  return (
+    <Animated.View style={[StyleSheet.absoluteFill, moving]}>
+      <Image source={photos[name]} style={StyleSheet.absoluteFill} contentFit="cover" transition={motion.base} />
+    </Animated.View>
+  );
+}
 
+export function Photo({ name, scrim = 'none', radius = 0, style, children, label, drift, scrollY, overlay, faces }: Props) {
+  const gradient = SCRIMS[scrim];
   return (
     <View style={[styles.wrap, { borderRadius: radius }, style]} accessible={Boolean(label)} accessibilityLabel={label} accessibilityRole={label ? 'image' : undefined}>
-      {still ? (
-        <Image source={photos[name]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={faces ? FACE_POSITION : undefined} transition={150} />
+      {drift || scrollY ? (
+        <MovingImage name={name} drift={drift} scrollY={scrollY} />
       ) : (
-        <Animated.View style={[StyleSheet.absoluteFill, moving]}>
-          <Image source={photos[name]} style={StyleSheet.absoluteFill} contentFit="cover" transition={motion.base} />
-        </Animated.View>
+        <Image source={photos[name]} style={[StyleSheet.absoluteFill, faces && styles.faces]} contentFit="cover" contentPosition={faces ? FACE_POSITION : undefined} transition={motion.fast} />
       )}
       {overlay}
       {gradient ? <View style={[StyleSheet.absoluteFill, { backgroundImage: gradient }]} pointerEvents="none" /> : null}
@@ -99,4 +104,6 @@ export function Photo({ name, scrim = 'none', radius = 0, style, children, label
   );
 }
 
-const styles = StyleSheet.create({ wrap: { overflow: 'hidden' } });
+const styles = StyleSheet.create({
+  /** Wider than the card, so a face in the middle moves right, clear of the words. */
+  faces: { right: undefined, width: '130%' }, wrap: { overflow: 'hidden' } });

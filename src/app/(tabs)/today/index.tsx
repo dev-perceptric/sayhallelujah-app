@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,16 +20,18 @@ import { SkyTint } from '@/components/Sky';
 import { StepCard } from '@/components/StepCard';
 import { StreakPill, WeekRow } from '@/components/Streak';
 import { T } from '@/components/T';
+import { LookBackCard, PlanCard, QuickLinks, TomorrowCard } from '@/components/TodayCards';
 import { VoiceFace } from '@/components/VoiceFace';
 import { refLabel } from '@/data/books';
 import type { PhotoKey } from '@/data/photos';
-import { countDone, dayLabel, featuredPlan, planLength, progressKey, startsOn } from '@/data/plans';
+import { plansForToday, progressKey } from '@/data/plans';
 import { eveningForDay, prayerForDay, prayersForDay, sessionById } from '@/data/prayers';
 import { verseForDay } from '@/data/verses';
 import { devotionalFor, devotionalPhoto, monthDay } from '@/lib/devotional';
-import { dayOfYear, greeting, todayKey, shortDay } from '@/lib/dates';
+import { dayOfYear, greeting, type DayKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
+import { useClockHour, useToday } from '@/lib/useToday';
 import { useVoice } from '@/lib/voice';
 import { useHasPlus } from '@/services/purchases';
 import { actions, useApp, type Background, type BibleVersion, type DayStep } from '@/store/app';
@@ -47,7 +49,6 @@ const FIVE_PM = 17;
 const MIDNIGHT = 24;
 /** Longer verses use smaller words, so the other steps stay in view. */
 const LONG_VERSE = 90;
-/** The burst starts near the card, a bit under the middle of the screen. */
 
 /** The greeting changes with the time of day, and the verse gets a different photo each day. */
 const MOMENTS: readonly { until: number; photos: readonly PhotoKey[]; emoji: string }[] = [
@@ -86,14 +87,19 @@ const DEFAULT_QUESTION = 'One small thing is enough.';
 const STEP_ORDER: readonly Step[] = ['verse', 'prayer', 'thanks'];
 
 const nudge = (doneToday: boolean, left: number): string => {
-  if (doneToday) return 'You showed up today. That matters. See you tomorrow.';
-  if (left === 0) return 'All done. Say it and close out the day.';
+  if (doneToday) return 'You showed up today. That matters.';
   return `${left} left, or say it now. Showing up is what counts.`;
 };
 
+/** Starts fresh each morning, with the new day's verse open and an empty gratitude box. */
 export default function Today() {
+  const today = useToday();
+  return <Day key={today} today={today} />;
+}
+
+function Day({ today }: { today: DayKey }) {
   const insets = useSafeAreaInsets();
-  const today = todayKey();
+  const hour = useClockHour();
   const now = new Date();
   const topics = useApp((s) => s.topics);
   const version = useApp((s) => s.version);
@@ -107,7 +113,7 @@ export default function Today() {
   const streak = useStreak();
   const devotional = devotionalFor(monthDay(today));
 
-  const moment = MOMENTS.find((item) => now.getHours() < item.until) ?? MOMENTS[0]!;
+  const moment = MOMENTS.find((item) => hour < item.until) ?? MOMENTS[0]!;
   const versePhoto = moment.photos[dayOfYear(today) % moment.photos.length] ?? 'walk';
   const verse = verseForDay(today, topics);
   const { data: verseLines } = usePassage(version, verse);
@@ -115,10 +121,8 @@ export default function Today() {
   const [prayerId, setPrayerId] = useState<string | null>(null);
   const prayer = (prayerId ? sessionById(prayerId) : undefined) ?? prayerForDay(today, topics, subscribed);
   const tonight = eveningForDay(today, topics, subscribed);
-  const { plan, dayNumber } = featuredPlan();
-  const planDone = countDone(plan, planDays[progressKey(plan.id)]);
-  const planStart = startsOn(plan.id);
-  const planNote = planStart ? `Starts ${shortDay(planStart, today)}` : dayNumber ? dayLabel(plan, dayNumber) : plan.label;
+  const plans = plansForToday(planDays);
+  const evening = hour >= FIVE_PM;
 
   const done: Record<Step, boolean> = {
     verse: steps.verse === today,
@@ -131,19 +135,34 @@ export default function Today() {
   const [question, setQuestion] = useState(DEFAULT_QUESTION);
   const allDone = doneCount === STEP_ORDER.length;
 
-  /** Finishing the last step gives a tap on the phone, once, when it happens. */
-  const wasAllDone = useRef(allDone);
-  useEffect(() => {
-    if (allDone && !wasAllDone.current) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    }
-    wasAllDone.current = allDone;
-  }, [allDone]);
+  const sayHallelujah = useCallback(() => {
+    if (streak.doneToday) return;
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    actions.sayHallelujah();
+    router.push('/celebrate');
+  }, [streak.doneToday]);
+
+  const prayed = done.prayer;
+  const thanked = done.thanks;
+  /** Finishing every step counts the day, so nobody loses a streak by missing the button. Waits until this screen is back in view. */
+  useFocusEffect(
+    useCallback(() => {
+      if (allDone) sayHallelujah();
+      // Coming back from the prayer opens the last step.
+      if (prayed && !thanked) setOpen((current) => (current === 'prayer' ? 'thanks' : current));
+    }, [allDone, sayHallelujah, prayed, thanked]),
+  );
 
   const toggle = (step: Step) => {
-    const next = open === step ? null : step;
-    setOpen(next);
-    if (next === 'verse') actions.markStep('verse');
+    // The verse is open from the start, so closing it or moving on means it was read.
+    if (open === 'verse' || step === 'verse') actions.markStep('verse');
+    setOpen(open === step ? null : step);
+  };
+
+  const finishVerse = () => {
+    Haptics.selectionAsync();
+    actions.markStep('verse');
+    setOpen(STEP_ORDER.find((step) => step !== 'verse' && !done[step]) ?? null);
   };
 
   const saveThanks = () => {
@@ -162,15 +181,18 @@ export default function Today() {
       { label: 'See every prayer', run: () => router.push('/library') },
     ]);
 
-  const sayHallelujah = () => {
-    if (streak.doneToday) return;
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    actions.sayHallelujah();
-    router.push('/celebrate');
-  };
-
   const dateLabel = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const hello = `${displayName ? `${greeting(now)}, ${displayName}` : greeting(now)} ${moment.emoji}`;
+
+  const tonightTiles = (
+    <>
+      <SectionHeader title={evening ? 'Wind down' : 'For tonight'} />
+      <View style={styles.tiles}>
+        <Tile photo="dusk" label={`Tonight · ${tonight.minutes} min`} title={tonight.title} icon="sparkle" onPress={() => router.push(`/player/${tonight.id}`)} />
+        <Tile photo="nightLake" label="Can't sleep?" title="Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
+      </View>
+    </>
+  );
 
   return (
     <View style={styles.screen}>
@@ -211,8 +233,10 @@ export default function Today() {
               <T variant={verseText.length > LONG_VERSE ? 'verse' : 'title'} color={colors.white}>{verseText}</T>
             </View>
             <View style={styles.actions}>
+              {done.verse ? null : <Button label="Amen" icon="check" variant="white" onPress={finishVerse} style={styles.grow} />}
               <PillButton icon="share" label="Share verse" iconOnly onPress={() => router.push({ pathname: '/share', params: { book: verse.book, chapter: verse.chapter, from: verse.from, to: verse.to ?? verse.from } })} />
-              <PillButton icon="book" label="Full chapter" onPress={() => {
+              <PillButton icon="book" label="Full chapter" iconOnly={!done.verse} onPress={() => {
+                actions.markStep('verse');
                 actions.setLastRead(verse.book, verse.chapter);
                 router.push('/bible');
               }} />
@@ -271,59 +295,33 @@ export default function Today() {
             />
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
+          {streak.doneToday ? <DropIn order={1}><TomorrowCard today={today} /></DropIn> : null}
           <RecapCard />
+          <LookBackCard today={today} />
 
+          {evening ? tonightTiles : null}
           {devotional ? (
             <>
               <SectionHeader title="Today's devotional" action="Earlier" onAction={() => router.push('/devotional')} />
-              <DropIn order={7}>
-                <Press accessibilityRole="button" accessibilityLabel={`${devotional.title}, one minute read`} onPress={() => router.push(`/devotional/${today}`)}>
-                  <Photo name={devotionalPhoto(today)} scrim="bottom" radius={radius.lg} style={styles.devotional}>
-                    <T variant="label" color={colors.white}>1 min read</T>
-                    <T variant="title" color={colors.white}>{devotional.title}</T>
-                  </Photo>
-                </Press>
-              </DropIn>
+              <Press accessibilityRole="button" accessibilityLabel={`${devotional.title}, one minute read`} onPress={() => router.push(`/devotional/${today}`)}>
+                <Photo name={devotionalPhoto(today)} scrim="bottom" radius={radius.lg} style={styles.devotional}>
+                  <T variant="label" color={colors.white}>1 min read</T>
+                  <T variant="title" color={colors.white}>{devotional.title}</T>
+                </Photo>
+              </Press>
             </>
           ) : null}
 
-          <SectionHeader title="For later" />
-          <DropIn order={7}>
-            <Press accessibilityRole="button" accessibilityLabel={`${plan.title}, open plan`} onPress={() => router.push(`/plan/${plan.id}`)}>
-              <Photo name={plan.photo} scrim="left" radius={radius.lg} style={styles.plan}>
-                <T variant="label" color={colors.white}>{planNote}</T>
-                <T variant="title" color={colors.white}>{plan.title}</T>
-                <View style={styles.planFoot}>
-                  <View style={styles.flex}><Progress value={planDone / planLength(plan)} light /></View>
-                  <T variant="caption" color={colors.white}>{planDone} of {planLength(plan)} read</T>
-                </View>
-              </Photo>
-            </Press>
-          </DropIn>
-          <DropIn order={8} style={styles.tiles}>
-            <Tile photo="dusk" label={`Tonight · ${tonight.minutes} min`} title={tonight.title} icon="sparkle" onPress={() => router.push(`/player/${tonight.id}`)} />
-            <Tile photo="nightLake" label="Can't sleep?" title="Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
-          </DropIn>
-          <DropIn order={9}>
-            <Press accessibilityRole="button" onPress={() => router.push('/prayers/now')} style={styles.wall}>
-              <View style={styles.wallIcon}><T style={styles.wallEmoji} accessible={false}>🕊️</T></View>
-              <View style={styles.flex}>
-                <T variant="headline">Need a prayer right now?</T>
-                <T variant="sub" color={colors.muted}>One minute each, for hard moments and happy ones.</T>
-              </View>
-              <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
-            </Press>
-          </DropIn>
-          <DropIn order={10}>
-            <Press accessibilityRole="button" onPress={() => router.push('/pray')} style={styles.wall}>
-              <View style={styles.wallIcon}><T style={styles.wallEmoji} accessible={false}>🤝</T></View>
-              <View style={styles.flex}>
-                <T variant="headline">Pray for someone today</T>
-                <T variant="sub" color={colors.muted}>Requests from people all over. One tap says you prayed.</T>
-              </View>
-              <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
-            </Press>
-          </DropIn>
+          <SectionHeader title={plans.some((plan) => planDays[progressKey(plan.id)]?.length) ? 'Keep going' : 'Start a plan'} action="All plans" onAction={() => router.push('/library')} />
+          {plans.map((plan) => <PlanCard key={plan.id} plan={plan} today={today} />)}
+          {evening ? null : tonightTiles}
+
+          <QuickLinks
+            links={[
+              { icon: 'heart', title: 'Need a prayer right now?', detail: 'One minute each, for hard moments and happy ones.', onPress: () => router.push('/prayers/now') },
+              { icon: 'people', title: 'Pray for someone today', detail: 'One tap tells them you prayed.', onPress: () => router.push('/pray') },
+            ]}
+          />
         </Animated.View>
       </View>
     </ScrollView>
@@ -363,12 +361,7 @@ const styles = StyleSheet.create({
   idea: { minHeight: size.chip - space.xs, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: colors.cream },
   ideaOn: { backgroundColor: colors.ink },
   stack: { gap: space.md, marginTop: space.sm },
-  plan: { minHeight: size.tileHeight, padding: space.xl, justifyContent: 'flex-end', gap: space.xs },
   devotional: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.xxs },
-  planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },
   tiles: { flexDirection: 'row', gap: space.md },
   tile: { height: size.tileHeight, padding: space.lg, justifyContent: 'space-between' },
-  wall: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
-  wallEmoji: { fontSize: size.icon, lineHeight: size.iconLarge },
-  wallIcon: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
 });

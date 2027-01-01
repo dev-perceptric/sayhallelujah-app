@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 
 import { GRACE_DAYS_PER_MONTH, useApp } from '@/store/app';
-import { addDays, fromKey, monthKey, todayKey, type DayKey } from './dates';
+import { addDays, fromKey, monthKey, type DayKey } from './dates';
+import { useToday } from './useToday';
 
 const MS_PER_DAY = 86_400_000;
 
@@ -44,8 +45,8 @@ export type StreakInfo = {
 export const useStreak = (): StreakInfo => {
   const prayedDays = useApp((s) => s.prayedDays);
   const graceDays = useApp((s) => s.graceDays);
+  const today = useToday();
   return useMemo(() => {
-    const today = todayKey();
     const prayed = new Set(prayedDays);
     const grace = new Set(graceDays);
     const covered = new Set([...prayedDays, ...graceDays]);
@@ -53,5 +54,5 @@ export const useStreak = (): StreakInfo => {
     const current = runFrom(covered, doneToday ? today : addDays(today, -1));
     const usedThisMonth = graceDays.filter((day) => monthKey(day) === monthKey(today)).length;
     return { current, longest: Math.max(current, longestRun(covered)), doneToday, graceLeft: Math.max(0, GRACE_DAYS_PER_MONTH - usedThisMonth), prayed, grace };
-  }, [prayedDays, graceDays]);
+  }, [prayedDays, graceDays, today]);
 };

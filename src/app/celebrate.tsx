@@ -17,6 +17,7 @@ import { Button } from '@/components/Button';
 import { Confetti } from '@/components/Confetti';
 import { Photo } from '@/components/Photo';
 import { T } from '@/components/T';
+import { milestoneAt, untilNext } from '@/lib/milestones';
 import { useStreak } from '@/lib/streak';
 import { colors, motion, radius, size, space, type } from '@/theme';
 
@@ -31,23 +32,12 @@ const ORB_GLOW = 40;
 const BIG_NUMBER = 72;
 const BURST_FROM = 0.42;
 
-/** Streaks worth a bigger moment, with what to say. */
-const MILESTONES: Partial<Record<string, { title: string; body: string }>> = {
-  '3': { title: '3 days in a row 🌱', body: 'A habit is starting to grow. Keep showing up.' },
-  '7': { title: 'One full week 🔥', body: 'Seven days with God. That is something to celebrate.' },
-  '14': { title: 'Two weeks strong 💪', body: 'Fourteen days. Prayer is becoming part of your day.' },
-  '30': { title: 'A whole month 🏆', body: 'Thirty days in a row. Look how far you have come.' },
-  '50': { title: '50 days 🌟', body: 'Fifty days of showing up. Keep going.' },
-  '100': { title: '100 days 👑', body: 'One hundred days with God. Hallelujah!' },
-  '365': { title: 'A full year 🎊', body: 'Every day for a year. Praise God!' },
-};
-
 export default function Celebrate() {
   const { kind } = useLocalSearchParams<{ kind?: string }>();
   const streak = useStreak();
   const insets = useSafeAreaInsets();
   const answered = kind === 'answered';
-  const milestone = answered ? undefined : MILESTONES[String(streak.current)];
+  const milestone = answered ? undefined : milestoneAt(streak.current);
 
   useEffect(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -56,7 +46,7 @@ export default function Celebrate() {
   const title = answered ? 'Praise God!' : (milestone?.title ?? 'Hallelujah!');
   const body = answered
     ? 'God answered. We moved this prayer to your answered list so you can look back and remember.'
-    : (milestone?.body ?? `That's ${streak.current} ${streak.current === 1 ? 'day' : 'days'} in a row. Come back tomorrow to keep it going.`);
+    : (milestone?.body ?? `That's ${streak.current} ${streak.current === 1 ? 'day' : 'days'} in a row. ${untilNext(streak.current) ?? 'See you tomorrow'}.`);
 
   const share = () =>
     Share.share({

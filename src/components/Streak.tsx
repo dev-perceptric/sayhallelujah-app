@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
-import { fromKey, todayKey, weekOf } from '@/lib/dates';
+import { fromKey, weekOf } from '@/lib/dates';
 import type { StreakInfo } from '@/lib/streak';
+import { useToday } from '@/lib/useToday';
 import { alpha, colors, fonts, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
 import { Tick } from './Motion';
@@ -14,12 +15,16 @@ export function StreakPill({ streak, onPress }: { streak: number; onPress?: () =
       haptic
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${streak} day streak`}
+      accessibilityLabel={streak === 0 ? 'Start your streak today' : `${streak} day streak`}
       hitSlop={space.sm}
       style={styles.pill}>
-      <T variant="caption" accessible={false}>🔥</T>
-      <Tick variant="caption" style={styles.pillText} value={streak} />
-      <T variant="caption" style={styles.pillText}>{streak === 1 ? 'day' : 'days'}</T>
+      <T variant="caption" accessible={false}>{streak === 0 ? '🌱' : '🔥'}</T>
+      {streak === 0 ? <T variant="caption" style={styles.pillText}>Start today</T> : (
+        <>
+          <Tick variant="caption" style={styles.pillText} value={streak} />
+          <T variant="caption" style={styles.pillText}>{streak === 1 ? 'day' : 'days'}</T>
+        </>
+      )}
     </Press>
   );
 }
@@ -27,7 +32,7 @@ export function StreakPill({ streak, onPress }: { streak: number; onPress?: () =
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
 
 export function WeekRow({ streak }: { streak: StreakInfo }) {
-  const today = todayKey();
+  const today = useToday();
   const week = weekOf(today);
   return (
     <View style={styles.week} accessibilityLabel={`This week: prayed ${week.filter((d) => streak.prayed.has(d)).length} of 7 days`}>

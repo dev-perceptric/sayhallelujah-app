@@ -1,6 +1,6 @@
 import Storage from 'expo-sqlite/kv-store';
 import { useSyncExternalStore } from 'react';
-import { Platform } from 'react-native';
+import { AppState as PhoneState, Platform } from 'react-native';
 
 import { clock, parseClock, type Clock } from '@/lib/clock';
 import { addDays, monthKey, todayKey, type DayKey } from '@/lib/dates';
@@ -173,8 +173,19 @@ const notify = (): void => listeners.forEach((listener) => listener());
 
 const scheduleSave = (): void => {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => backend.write(JSON.stringify(state)), SAVE_DELAY_MS);
+  saveTimer = setTimeout(() => {
+    saveTimer = undefined;
+    backend.write(JSON.stringify(state));
+  }, SAVE_DELAY_MS);
 };
+
+/** Saves at once when the app is put away, so the last tap is never lost. */
+PhoneState.addEventListener('change', (next) => {
+  if (next === 'active' || saveTimer === undefined) return;
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  backend.write(JSON.stringify(state));
+});
 
 export const getState = (): AppState => state;
 
@@ -296,12 +307,17 @@ export const actions = {
   toggleBookmark: (key: string) => setState((s) => ({ bookmarks: toggle(s.bookmarks, key) })),
   setLastRead: (book: number, chapter: number) => setState(() => ({ lastRead: { book, chapter } })),
 
+  /** The plan read from last goes to the end of the list, so Today can offer it first. */
   togglePlanDay: (planId: string, day: number) =>
-    setState((s) => ({ planDays: { ...s.planDays, [planId]: toggle(s.planDays[planId] ?? [], day) } })),
+    setState((s) => {
+      const { [planId]: done = [], ...rest } = s.planDays;
+      return { planDays: { ...rest, [planId]: toggle(done, day) } };
+    }),
 
   /** Deletes everything stored on this phone and returns to onboarding. */
   deleteEverything: () => {
     clearTimeout(saveTimer);
+    saveTimer = undefined;
     backend.clear();
     state = initialState;
     notify();

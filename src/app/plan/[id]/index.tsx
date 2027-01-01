@@ -10,7 +10,7 @@ import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
-import { calendarDay, countDone, dayLabel, planById, planLength, progressKey, startsOn } from '@/data/plans';
+import { calendarDay, countDone, dayLabel, nextPlanDay, planById, planLength, progressKey, startsOn } from '@/data/plans';
 import { shortDay, todayKey } from '@/lib/dates';
 import { shareText } from '@/services/shareText';
 import { useApp } from '@/store/app';
@@ -25,7 +25,7 @@ export default function PlanScreen() {
   if (!plan) return <Redirect href="/library" />;
   const today = calendarDay(plan.id);
   const start = startsOn(plan.id);
-  const nextDay = today && !done.includes(today) ? today : plan.days.findIndex((_, index) => !done.includes(index + 1)) + 1;
+  const nextDay = nextPlanDay(plan, done);
   const total = planLength(plan);
   const count = countDone(plan, done);
   const nextLabel = nextDay === today ? 'Today' : count > 0 ? 'Up next' : 'Start here';

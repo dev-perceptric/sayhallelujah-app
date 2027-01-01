@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { todayKey } from '@/lib/dates';
 import { recapHeadline, recapToShow, weekRecap } from '@/lib/recap';
+import { useToday } from '@/lib/useToday';
 import { useApp } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
@@ -17,7 +17,7 @@ export function RecapCard() {
   const prayerLog = useApp((s) => s.prayerLog);
   const gratitude = useApp((s) => s.gratitude);
   const myPrayers = useApp((s) => s.myPrayers);
-  const today = todayKey();
+  const today = useToday();
   const week = recapToShow(today);
   if (!week) return null;
   const recap = weekRecap({ prayedDays, prayerLog, gratitude, myPrayers }, week);
