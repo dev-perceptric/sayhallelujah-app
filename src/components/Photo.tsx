@@ -38,6 +38,9 @@ const PULL_RANGE = 300;
 const PULL_GROW = 1;
 const PULL_SHIFT = 0.5;
 
+/** How far down a cropped photo starts. */
+const FACE_POSITION = { top: '33%', left: '50%' } as const;
+
 type Props = {
   name: PhotoKey;
   scrim?: Scrim;
@@ -52,9 +55,11 @@ type Props = {
   scrollY?: SharedValue<number>;
   /** Drawn between the photo and the scrim, such as a color wash. */
   overlay?: ReactNode;
+  /** Crops toward the upper part of the photo, where faces usually are. */
+  faces?: boolean;
 };
 
-export function Photo({ name, scrim = 'none', radius = 0, style, children, label, drift, scrollY, overlay }: Props) {
+export function Photo({ name, scrim = 'none', radius = 0, style, children, label, drift, scrollY, overlay, faces }: Props) {
   const gradient = SCRIMS[scrim];
   const reduce = useReducedMotion();
   const t = useSharedValue(0);
@@ -81,7 +86,7 @@ export function Photo({ name, scrim = 'none', radius = 0, style, children, label
   return (
     <View style={[styles.wrap, { borderRadius: radius }, style]} accessible={Boolean(label)} accessibilityLabel={label} accessibilityRole={label ? 'image' : undefined}>
       {still ? (
-        <Image source={photos[name]} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} />
+        <Image source={photos[name]} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={faces ? FACE_POSITION : undefined} transition={150} />
       ) : (
         <Animated.View style={[StyleSheet.absoluteFill, moving]}>
           <Image source={photos[name]} style={StyleSheet.absoluteFill} contentFit="cover" transition={motion.base} />

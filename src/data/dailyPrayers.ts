@@ -10,7 +10,7 @@ export const MORNINGS: Session[] = [
     title: 'Sunday: get ready to worship',
     subtitle: 'Morning',
     minutes: 3,
-    photo: 'meadow',
+    photo: 'choir',
     premium: false,
     passage: { book: 19, chapter: 100, from: 1, to: 5 },
     body: [
@@ -30,7 +30,7 @@ export const MORNINGS: Session[] = [
     title: 'Monday: a fresh start',
     subtitle: 'Morning',
     minutes: 2,
-    photo: 'window',
+    photo: 'asianWomanJournal',
     premium: false,
     passage: { book: 25, chapter: 3, from: 22, to: 23 },
     body: [
@@ -48,7 +48,7 @@ export const MORNINGS: Session[] = [
     title: 'Tuesday: strength for today',
     subtitle: 'Morning',
     minutes: 2,
-    photo: 'hill',
+    photo: 'manMountain',
     premium: false,
     passage: { book: 23, chapter: 40, from: 31 },
     body: [
@@ -66,7 +66,7 @@ export const MORNINGS: Session[] = [
     title: 'Wednesday: wisdom',
     subtitle: 'Morning',
     minutes: 2,
-    photo: 'coffee',
+    photo: 'scroll',
     premium: false,
     passage: { book: 59, chapter: 1, from: 5 },
     body: [
@@ -84,7 +84,7 @@ export const MORNINGS: Session[] = [
     title: 'Thursday: a kind heart',
     subtitle: 'Morning',
     minutes: 2,
-    photo: 'walk',
+    photo: 'latinaMom',
     premium: false,
     passage: { book: 51, chapter: 3, from: 12 },
     body: [
@@ -102,7 +102,7 @@ export const MORNINGS: Session[] = [
     title: 'Friday: joy',
     subtitle: 'Morning',
     minutes: 2,
-    photo: 'grass',
+    photo: 'jesusChildren',
     premium: false,
     passage: { book: 19, chapter: 118, from: 24 },
     body: [
@@ -120,7 +120,7 @@ export const MORNINGS: Session[] = [
     title: 'Saturday: slow down',
     subtitle: 'Morning',
     minutes: 3,
-    photo: 'lake',
+    photo: 'deerStream',
     premium: false,
     passage: { book: 41, chapter: 6, from: 31 },
     body: [
@@ -147,7 +147,7 @@ export const EVENINGS: Session[] = [
     title: 'Sunday evening rest',
     subtitle: 'Evening',
     minutes: 5,
-    photo: 'dusk',
+    photo: 'churchCandles',
     premium: false,
     passage: { book: 1, chapter: 2, from: 1, to: 3 },
     body: [
@@ -173,7 +173,7 @@ export const EVENINGS: Session[] = [
     title: 'Where did you see God today?',
     subtitle: 'Evening',
     minutes: 3,
-    photo: 'pines',
+    photo: 'asianManWalk',
     premium: false,
     passage: { book: 19, chapter: 77, from: 11, to: 12 },
     body: [
@@ -193,7 +193,7 @@ export const EVENINGS: Session[] = [
     title: 'Hand over tomorrow',
     subtitle: 'Evening',
     minutes: 3,
-    photo: 'nightLake',
+    photo: 'oilLamp',
     premium: false,
     passage: { book: 40, chapter: 6, from: 34 },
     body: [
@@ -213,7 +213,7 @@ export const EVENINGS: Session[] = [
     title: 'Thank God for one person',
     subtitle: 'Evening',
     minutes: 3,
-    photo: 'group',
+    photo: 'asianGrandma',
     premium: false,
     passage: { book: 50, chapter: 1, from: 3 },
     body: [
@@ -233,7 +233,7 @@ export const EVENINGS: Session[] = [
     title: 'Say sorry and start again',
     subtitle: 'Evening',
     minutes: 3,
-    photo: 'candle',
+    photo: 'emptyTomb',
     premium: false,
     passage: { book: 62, chapter: 1, from: 9 },
     body: [
@@ -253,7 +253,7 @@ export const EVENINGS: Session[] = [
     title: 'Forgive before you sleep',
     subtitle: 'Evening',
     minutes: 3,
-    photo: 'waves',
+    photo: 'grandpaPray',
     premium: false,
     passage: { book: 49, chapter: 4, from: 26 },
     body: [

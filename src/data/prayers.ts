@@ -42,7 +42,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'Morning prayer for peace',
     subtitle: 'Start the day still',
     minutes: 2,
-    photo: 'rose',
+    photo: 'jesusShore',
     premium: false,
     body: [
       'Take a slow breath in, and let it out. You are here, and God is here with you.',
@@ -60,7 +60,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'When you feel anxious',
     subtitle: 'Peace',
     minutes: 2,
-    photo: 'lake',
+    photo: 'jesusWater',
     cover: 'peace',
     premium: false,
     help: true,
@@ -80,7 +80,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'A prayer for healing',
     subtitle: 'Healing',
     minutes: 2,
-    photo: 'grass',
+    photo: 'jesusHeal',
     cover: 'healing',
     premium: true,
     body: [
@@ -98,7 +98,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'Pray for your family',
     subtitle: 'Family',
     minutes: 2,
-    photo: 'hill',
+    photo: 'familyTable',
     cover: 'family',
     premium: true,
     body: [
@@ -116,7 +116,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'Before work',
     subtitle: 'Work',
     minutes: 2,
-    photo: 'coffee',
+    photo: 'jesusCarpenter',
     cover: 'work',
     premium: true,
     body: [
@@ -134,7 +134,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'When you are grieving',
     subtitle: 'Grief',
     minutes: 2,
-    photo: 'dusk',
+    photo: 'jesusThomas',
     cover: 'grief',
     premium: true,
     help: true,
@@ -153,7 +153,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'Give thanks',
     subtitle: 'Thankfulness',
     minutes: 2,
-    photo: 'meadow',
+    photo: 'grandmaBible',
     cover: 'thanks',
     premium: false,
     body: [
@@ -170,7 +170,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'Evening reflection',
     subtitle: 'Look back on your day',
     minutes: 2,
-    photo: 'pines',
+    photo: 'moonClouds',
     premium: false,
     body: [
       'Find a comfortable place and let your shoulders drop.',
@@ -187,7 +187,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'Jesus calms the storm',
     subtitle: 'Mark 4',
     minutes: 11,
-    photo: 'waves',
+    photo: 'jesusStorm',
     premium: true,
     body: SLEEP_SCRIPTS['storm'] ?? [],
     passage: { book: 41, chapter: 4, from: 35, to: 41 },
@@ -199,7 +199,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'The lost sheep',
     subtitle: 'Luke 15',
     minutes: 10,
-    photo: 'meadow',
+    photo: 'jesusSheep',
     premium: true,
     body: SLEEP_SCRIPTS['lost-sheep'] ?? [],
     passage: { book: 42, chapter: 15, from: 3, to: 7 },
@@ -211,7 +211,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'Psalm 23 at night',
     subtitle: 'Psalm 23',
     minutes: 11,
-    photo: 'lake',
+    photo: 'jesusLamb',
     premium: false,
     body: SLEEP_SCRIPTS['psalm-23'] ?? [],
     passage: { book: 19, chapter: 23, from: 1, to: 6 },
@@ -223,7 +223,7 @@ const FIRST_SESSIONS: Session[] = [
     title: 'He who keeps you',
     subtitle: 'Psalm 121',
     minutes: 10,
-    photo: 'dusk',
+    photo: 'mountainDawn',
     premium: true,
     body: SLEEP_SCRIPTS['psalm-121'] ?? [],
     passage: { book: 19, chapter: 121, from: 1, to: 8 },
@@ -243,16 +243,16 @@ export type PrayerGroup = { id: string; title: string; line: string; photo: Phot
 
 /** Topic tiles in the Library. */
 export const TOPIC_GROUPS: (PrayerGroup & { cover: CoverKey })[] = [
-  { id: 'peace', title: 'Peace', line: 'For anxious days.', photo: 'lake', cover: 'peace', sessions: topicPrayers('Anxiety') },
-  { id: 'healing', title: 'Healing', line: 'For your body, and for the people you love.', photo: 'grass', cover: 'healing', sessions: topicPrayers('Health') },
-  { id: 'family', title: 'Family', line: 'For the people closest to you.', photo: 'hill', cover: 'family', sessions: topicPrayers('Family') },
-  { id: 'work', title: 'Work', line: 'For the day ahead of you.', photo: 'coffee', cover: 'work', sessions: topicPrayers('Work') },
-  { id: 'money', title: 'Money', line: 'For tight months and big worries.', photo: 'window', cover: 'money', sessions: topicPrayers('Money') },
-  { id: 'relationships', title: 'Relationships', line: 'For friendship, marriage and making peace.', photo: 'bench', cover: 'relationships', sessions: topicPrayers('Relationships') },
-  { id: 'grief', title: 'Grief', line: 'For when you miss someone.', photo: 'dusk', cover: 'grief', sessions: topicPrayers('Grief') },
-  { id: 'thankfulness', title: 'Thankfulness', line: 'For the good things, big and small.', photo: 'meadow', cover: 'thanks', sessions: topicPrayers('Thankfulness') },
-  { id: 'purpose', title: 'Purpose', line: 'For when you need to know the next step.', photo: 'path', cover: 'purpose', sessions: topicPrayers('Purpose') },
-  { id: 'sleep', title: 'Sleep', line: 'For long nights and busy minds.', photo: 'nightLake', cover: 'sleep', sessions: topicPrayers('Sleep') },
+  { id: 'peace', title: 'Peace', line: 'For anxious days.', photo: 'noahDove', cover: 'peace', sessions: topicPrayers('Anxiety') },
+  { id: 'healing', title: 'Healing', line: 'For your body, and for the people you love.', photo: 'hospitalHands', cover: 'healing', sessions: topicPrayers('Health') },
+  { id: 'family', title: 'Family', line: 'For the people closest to you.', photo: 'soldierHome', cover: 'family', sessions: topicPrayers('Family') },
+  { id: 'work', title: 'Work', line: 'For the day ahead of you.', photo: 'farmer', cover: 'work', sessions: topicPrayers('Work') },
+  { id: 'money', title: 'Money', line: 'For tight months and big worries.', photo: 'breadWine', cover: 'money', sessions: topicPrayers('Money') },
+  { id: 'relationships', title: 'Relationships', line: 'For friendship, marriage and making peace.', photo: 'couplePray', cover: 'relationships', sessions: topicPrayers('Relationships') },
+  { id: 'grief', title: 'Grief', line: 'For when you miss someone.', photo: 'oldCouple', cover: 'grief', sessions: topicPrayers('Grief') },
+  { id: 'thankfulness', title: 'Thankfulness', line: 'For the good things, big and small.', photo: 'sunflowers', cover: 'thanks', sessions: topicPrayers('Thankfulness') },
+  { id: 'purpose', title: 'Purpose', line: 'For when you need to know the next step.', photo: 'jesusWalk', cover: 'purpose', sessions: topicPrayers('Purpose') },
+  { id: 'sleep', title: 'Sleep', line: 'For long nights and busy minds.', photo: 'desertStars', cover: 'sleep', sessions: topicPrayers('Sleep') },
 ];
 
 const NIGHTS_BEFORE_FIRST_EVENING = 3;
@@ -263,19 +263,19 @@ const EVENING_BY_WEEKDAY: Session[] = [
   ...EVENINGS.slice(NIGHTS_BEFORE_FIRST_EVENING),
 ];
 
-export const NOW_GROUP: PrayerGroup = { id: 'now', title: 'Right now', line: 'One minute each, for when you need God close.', photo: 'hands', sessions: NOW_PRAYERS };
+export const NOW_GROUP: PrayerGroup = { id: 'now', title: 'Right now', line: 'One minute each, for when you need God close.', photo: 'jesusHand', sessions: NOW_PRAYERS };
 export const MORNING_GROUP: PrayerGroup = {
   id: 'morning',
   title: 'Mornings',
   line: 'A prayer to start each day of the week.',
-  photo: 'window',
+  photo: 'galilee',
   sessions: [...pickById('morning-peace'), ...MORNINGS],
 };
 export const EVENING_GROUP: PrayerGroup = {
   id: 'evening',
   title: 'Evenings',
   line: 'Look back on your day with God, then let it go.',
-  photo: 'dusk',
+  photo: 'campfire',
   sessions: EVENING_BY_WEEKDAY,
 };
 

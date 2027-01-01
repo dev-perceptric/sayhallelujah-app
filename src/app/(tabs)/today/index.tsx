@@ -26,7 +26,7 @@ import type { PhotoKey } from '@/data/photos';
 import { featuredPlan } from '@/data/plans';
 import { eveningForDay, prayerForDay, prayersForDay, sessionById } from '@/data/prayers';
 import { verseForDay } from '@/data/verses';
-import { greeting, todayKey } from '@/lib/dates';
+import { dayOfYear, greeting, todayKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
 import { useVoice } from '@/lib/voice';
@@ -49,11 +49,23 @@ const LONG_VERSE = 90;
 /** The burst starts near the card, a bit under the middle of the screen. */
 const BURST_FROM = 0.62;
 
-/** The verse's photo and the greeting change with the time of day. */
-const MOMENTS: readonly { until: number; photo: PhotoKey; emoji: string }[] = [
-  { until: NOON, photo: 'walk', emoji: '☀️' },
-  { until: FIVE_PM, photo: 'pines', emoji: '🌤️' },
-  { until: MIDNIGHT, photo: 'dusk', emoji: '🌙' },
+/** The greeting changes with the time of day, and the verse gets a different photo each day. */
+const MOMENTS: readonly { until: number; photos: readonly PhotoKey[]; emoji: string }[] = [
+  {
+    until: NOON,
+    photos: ['walk', 'jesusShore', 'jesusWalk', 'crossHill', 'galileeTwo', 'jesusHill', 'mountainDawnTwo', 'churchCountryTwo', 'jesusWaterTwo', 'oliveTree', 'emptyTombTwo', 'riceTerraces', 'jesusPrayTwo', 'lilies', 'cherry'],
+    emoji: '☀️',
+  },
+  {
+    until: FIVE_PM,
+    photos: ['pines', 'lionLamb', 'jesusFishermen', 'rainbow', 'churchLight', 'jesusBreadCrowd', 'vineyard', 'noahArk', 'waterfallTwo', 'jesusWalkTwo', 'dove', 'chapelSea', 'ruthWheat', 'lavender', 'eden'],
+    emoji: '🌤️',
+  },
+  {
+    until: MIDNIGHT,
+    photos: ['dusk', 'jesusGardenTwo', 'bethlehem', 'desertStarsTwo', 'jesusFire', 'threeCrosses', 'lighthouse', 'jesusSupper', 'wiseMen', 'jesusDesert', 'chapelSnow', 'shepherdsNight', 'jesusStormTwo', 'desertDusk', 'jonahWhale'],
+    emoji: '🌙',
+  },
 ];
 
 const SOUND: Record<Background, string> = {
@@ -95,6 +107,7 @@ export default function Today() {
   const streak = useStreak();
 
   const moment = MOMENTS.find((item) => now.getHours() < item.until) ?? MOMENTS[0]!;
+  const versePhoto = moment.photos[dayOfYear(today) % moment.photos.length] ?? 'walk';
   const verse = verseForDay(today, topics);
   const { data: verseLines } = usePassage(version, verse);
   const verseText = verseLines ? passageText(verseLines) : ' ';
@@ -185,7 +198,7 @@ export default function Today() {
 
         <DropIn order={4} style={styles.steps}>
           <StepCard
-            photo={moment.photo}
+            photo={versePhoto}
             icon="book"
             label="Verse · 1 min"
             title={`${refLabel(verse)} · ${version}`}

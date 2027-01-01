@@ -71,6 +71,8 @@ export const PLAIN_BACKDROPS: Record<Plain, { background: string; text: string; 
   ink: { background: colors.night, text: light.cream, soft: light.cream },
 };
 
-export const BACKDROPS: readonly Backdrop[] = ['ocean', 'meadow', 'dusk', 'lake', 'rose', 'night', 'cream', 'sage', 'ink'];
+export const BACKDROPS: readonly Backdrop[] = [
+  'ocean', 'jesusWalk', 'crossHill', 'meadow', 'jesusWater', 'galilee', 'dusk', 'threeCrosses', 'noahDove', 'lake', 'sunflowers', 'lilies',
+  'rose', 'mountainDawn', 'lavender', 'bethlehem', 'desertStars', 'night', 'cream', 'sage', 'ink'];
 
 export const isPlain = (backdrop: Backdrop): backdrop is Plain => backdrop in PLAIN_BACKDROPS;

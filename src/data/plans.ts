@@ -16,7 +16,7 @@ export const PLANS: Plan[] = [
     id: 'advent',
     title: '25 Days of Hallelujah',
     label: 'Advent challenge',
-    photo: 'candle',
+    photo: 'nativity',
     minutes: 6,
     days: [
       day('A light in the darkness', 23, 9, 2, 7, 'Where do you need God\'s light this season?'),
@@ -50,7 +50,7 @@ export const PLANS: Plan[] = [
     id: 'new-year',
     title: 'Start the year with God',
     label: '21-day plan',
-    photo: 'path',
+    photo: 'mustard',
     minutes: 5,
     days: [
       day('Begin with God', 1, 1, 1, 5, 'What do you want God to start in you this year?'),
@@ -80,7 +80,7 @@ export const PLANS: Plan[] = [
     id: 'anxious-hearts',
     title: 'Psalms for anxious hearts',
     label: '7-day plan',
-    photo: 'lake',
+    photo: 'davidHarp',
     minutes: 5,
     days: [
       day('The Lord is my shepherd', 19, 23, 1, 6, 'Which line of this psalm do you need most today?'),
@@ -96,7 +96,7 @@ export const PLANS: Plan[] = [
     id: 'morning-praise',
     title: 'Morning praise',
     label: '7-day plan',
-    photo: 'ocean',
+    photo: 'creation',
     minutes: 4,
     days: [
       day('This is the day', 19, 118, 19, 24, 'Start today with one sentence of praise.'),

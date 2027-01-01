@@ -11,7 +11,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-panic',
     title: 'In a panic',
     theme: 'peace',
-    photo: 'lake',
+    photo: 'blackWomanPray',
     passage: { book: 19, chapter: 56, from: 3 },
     help: true,
     body: [
@@ -25,7 +25,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-overwhelmed',
     title: "When you're overwhelmed",
     theme: 'peace',
-    photo: 'waves',
+    photo: 'stormSea',
     passage: { book: 19, chapter: 61, from: 1, to: 2 },
     help: true,
     body: [
@@ -38,7 +38,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-angry',
     title: "When you're angry",
     theme: 'peace',
-    photo: 'ocean',
+    photo: 'waterfall',
     passage: { book: 20, chapter: 15, from: 1 },
     body: [
       'Stop for a moment. Unclench your hands, and breathe out slowly.',
@@ -50,7 +50,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-bad-news',
     title: 'After bad news',
     theme: 'comfort',
-    photo: 'dusk',
+    photo: 'womanRain',
     passage: { book: 19, chapter: 34, from: 18 },
     help: true,
     body: [
@@ -63,7 +63,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-no-words',
     title: "When you don't have words",
     theme: 'comfort',
-    photo: 'prayWindow',
+    photo: 'jesusPray',
     passage: { book: 45, chapter: 8, from: 26 },
     body: [
       "You don't need words for this one. Sit still, and let yourself be known.",
@@ -76,7 +76,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-hard-talk',
     title: 'Before a hard talk',
     theme: 'courage',
-    photo: 'bench',
+    photo: 'jesusWell',
     passage: { book: 59, chapter: 1, from: 19 },
     body: [
       'Let your shoulders drop before you go in.',
@@ -88,7 +88,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-tempted',
     title: "When you're tempted",
     theme: 'strength',
-    photo: 'path',
+    photo: 'danielLions',
     passage: { book: 46, chapter: 10, from: 13 },
     body: [
       "You noticed, and you stopped to pray. That's already a good step.",
@@ -100,7 +100,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-ashamed',
     title: 'When you feel ashamed',
     theme: 'forgiveness',
-    photo: 'rose',
+    photo: 'jesusPortrait',
     passage: { book: 45, chapter: 8, from: 1 },
     help: true,
     body: [
@@ -113,7 +113,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-waiting-room',
     title: 'In the hospital waiting room',
     theme: 'healing',
-    photo: 'hands',
+    photo: 'nurse',
     passage: { book: 19, chapter: 46, from: 1 },
     body: [
       "This waiting is hard. God is in this room, and He's with the person you love too.",
@@ -125,7 +125,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-exam',
     title: 'Before an exam',
     theme: 'courage',
-    photo: 'coffee',
+    photo: 'student',
     passage: { book: 55, chapter: 1, from: 7 },
     body: [
       'Breathe in slowly. Breathe out. Let your hands be still.',
@@ -137,7 +137,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-drive',
     title: 'Before you drive',
     theme: 'protection',
-    photo: 'hill',
+    photo: 'autumn',
     passage: { book: 19, chapter: 121, from: 7, to: 8 },
     body: [
       'Before you start the car, take one slow breath.',
@@ -149,7 +149,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-meal',
     title: 'Before a meal',
     theme: 'thankfulness',
-    photo: 'group',
+    photo: 'familyTableTwo',
     passage: { book: 19, chapter: 136, from: 25 },
     body: [
       'Look at the food in front of you, and take a breath before the first bite.',
@@ -161,7 +161,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-church',
     title: 'Before you walk into church',
     theme: 'worship',
-    photo: 'walk',
+    photo: 'churchCountry',
     passage: { book: 19, chapter: 122, from: 1 },
     body: [
       "Pause at the door for a moment. You're welcome here, however your week went.",
@@ -173,7 +173,7 @@ const PRAYERS: NowPrayer[] = [
     id: 'now-good-news',
     title: 'When something good happens',
     theme: 'joy',
-    photo: 'meadow',
+    photo: 'friendsLaugh',
     passage: { book: 19, chapter: 126, from: 3 },
     body: [
       'Stay with this moment. Let yourself smile.',

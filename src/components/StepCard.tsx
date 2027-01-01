@@ -35,7 +35,7 @@ export function StepCard({ photo, icon, label, title, done, open, onToggle, over
 
   return (
     <Animated.View layout={dropdownLayout} style={styles.wrap}>
-      <Photo name={photo} scrim={open ? 'full' : 'card'} overlay={open ? overlay : undefined} style={styles.photo}>
+      <Photo name={photo} faces scrim={open ? 'full' : 'card'} overlay={open ? overlay : undefined} style={styles.photo}>
         <Press
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
