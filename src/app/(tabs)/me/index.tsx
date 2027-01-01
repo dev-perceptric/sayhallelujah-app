@@ -3,20 +3,17 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Progress, Screen, SectionHeader } from '@/components/Controls';
 import { Icon } from '@/components/Icon';
+import { MonthCalendar } from '@/components/MonthCalendar';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
-import { fromKey, monthGrid, monthName, shortDay } from '@/lib/dates';
+import { shortDay } from '@/lib/dates';
 import { nextMilestone, untilNext } from '@/lib/milestones';
 import { useStreak } from '@/lib/streak';
 import { useToday } from '@/lib/useToday';
 import { useAccount } from '@/services/account';
 import { useApp } from '@/store/app';
-import { colors, fonts, radius, size, space } from '@/theme';
+import { colors, radius, size, space } from '@/theme';
 
-const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-const DAYS_PER_WEEK = WEEKDAYS.length;
-const PERCENT = 100;
-const CELL_WIDTH = `${PERCENT / DAYS_PER_WEEK}%` as const;
 const JOURNAL_PREVIEW = 2;
 
 function Stat({ value, label, last }: { value: string; label: string; last?: boolean }) {
@@ -35,7 +32,6 @@ export default function Me() {
   const minutes = useApp((s) => s.minutesPrayed);
   const prayedFor = useApp((s) => s.prayedFor.length);
   const gratitude = useApp((s) => s.gratitude);
-  const grid = monthGrid(today);
   const account = useAccount();
 
   return (
@@ -83,29 +79,8 @@ export default function Me() {
             <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
           </Card>
         ) : null}
-        <SectionHeader title={monthName(today)} action="Weekly recap" onAction={() => router.push('/recap')} />
-        <Card>
-          <View style={styles.month}>
-            {WEEKDAYS.map((day, index) => (
-              <View key={`${day}${index}`} style={styles.cell}>
-                <T variant="caption" color={colors.muted}>{day}</T>
-              </View>
-            ))}
-            {grid.map((day, index) => {
-              if (!day) return <View key={`blank${index}`} style={styles.cell} />;
-              const prayed = streak.prayed.has(day);
-              const grace = streak.grace.has(day);
-              const label = `${shortDay(day, today)}${prayed ? ', prayed' : ''}${grace ? ', grace day' : ''}`;
-              return (
-                <View key={day} style={styles.cell} accessible accessibilityLabel={label}>
-                  <View style={[styles.dot, prayed && styles.dotPrayed, grace && styles.dotGrace, day === today && styles.dotToday]}>
-                    <T variant="caption" color={prayed ? colors.night : day > today ? colors.muted : colors.ink}>{fromKey(day).getDate()}</T>
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        </Card>
+        <SectionHeader title="Your calendar" action="Weekly recap" onAction={() => router.push('/recap')} />
+        <MonthCalendar today={today} streak={streak} />
 
         <SectionHeader title="Gratitude journal" action="See all" onAction={() => router.push('/me/journal')} />
         {gratitude.length === 0 ? (
@@ -142,11 +117,4 @@ const styles = StyleSheet.create({
   entryLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
   save: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.peach, borderColor: colors.peach },
   saveEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
-  month: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space.xs },
-  cell: { width: CELL_WIDTH, alignItems: 'center', justifyContent: 'center', minHeight: size.day },
-  dot: { width: size.day - space.xs, height: size.day - space.xs, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  dotPrayed: { backgroundColor: colors.sage },
-  dotGrace: { backgroundColor: colors.sageSoft },
-  dotToday: { borderWidth: size.border, borderColor: colors.sage },
-  semibold: { fontFamily: fonts.sansSemibold },
 });

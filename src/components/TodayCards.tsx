@@ -10,6 +10,7 @@ import { devotionalFor, devotionalPhoto, monthDay } from '@/lib/devotional';
 import { useHasPlus } from '@/services/purchases';
 import { useApp } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
+import { Arch } from './Arch';
 import { Progress } from './Controls';
 import { Icon, type IconName } from './Icon';
 import { Photo } from './Photo';
@@ -79,6 +80,22 @@ export function PlanCard({ plan, today }: { plan: Plan; today: DayKey }) {
 
 export type QuickLink = { icon: IconName; title: string; detail: string; onPress: () => void };
 
+/** An invitation to send someone a card. */
+export function BlessingInvite() {
+  return (
+    <Press accessibilityRole="button" accessibilityLabel="Send a blessing. A card with a verse and a note from you." onPress={() => router.push('/blessing')} style={styles.invite}>
+      <View style={styles.flex}>
+        <T variant="title3">Send a blessing 💌</T>
+        <T variant="sub" color={colors.muted}>A pretty card with a verse and a note from you.</T>
+      </View>
+      <View style={styles.fan}>
+        <Arch photo="rose" width={size.thumb} height={size.step} style={styles.fanLeft} />
+        <Arch photo="lilies" width={size.thumb} height={size.step} style={styles.fanRight} />
+      </View>
+    </Press>
+  );
+}
+
 /** A short list of places to go, in one card. */
 export function QuickLinks({ links }: { links: readonly QuickLink[] }) {
   return (
@@ -105,6 +122,10 @@ const styles = StyleSheet.create({
   lookBack: { gap: space.xs, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
   plan: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.xs },
   planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },
+  invite: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.peach, overflow: 'hidden' },
+  fan: { flexDirection: 'row' },
+  fanLeft: { transform: [{ rotate: '-7deg' }] },
+  fanRight: { marginLeft: -space.lg, transform: [{ rotate: '6deg' }] },
   links: { paddingHorizontal: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
   link: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg },
   linkLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
