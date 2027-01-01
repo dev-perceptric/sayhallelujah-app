@@ -45,3 +45,18 @@ In evening reflections, a line that ends with a question is followed by a longer
 
 Edit the paragraphs, run the script again, then set each session's `minutes` in `prayers.ts` to the
 new length (the script prints nothing for this; read `seconds` in `src/data/audio.ts` and round up).
+
+## Sleep psalms, read by real people
+
+These are King James recordings by LibriVox volunteers. LibriVox releases them to the public domain in the US. The rules can
+differ in other countries, and each reader is named in the app.
+
+| Version | Source |
+| --- | --- |
+| a | https://librivox.org/the-book-of-psalms-king-james-version/ |
+| b | https://librivox.org/psalms-kjv-v-2-by-king-james-version/ |
+
+`scripts/make-psalms.py` cuts each psalm out of its longer recording, cleans light hiss, slows fast readers a little, and adds
+a pause after every verse. It writes `assets/audio/psalms/` and `src/data/psalms.ts`. It needs a work folder with the
+recordings in `raw/` (`a01.mp3`, `b07.mp3` and so on) and an `align.json` with the start of every verse. That file came from
+running the free `faster-whisper` tool on each recording and matching its words to the app's Bible.

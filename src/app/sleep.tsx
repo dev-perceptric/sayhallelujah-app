@@ -50,7 +50,7 @@ export default function Sleep() {
               variant="white"
               onPress={() => router.push(subscribed ? { pathname: '/player/[id]', params: { id: first.id, all: '1' } } : '/paywall')}
             />
-            {PSALM_SESSIONS.map((session) => <SleepRow key={session.id} session={session} detail={`${session.subtitle} · ${session.reader} · ${session.minutes} min`} />)}
+            {PSALM_SESSIONS.map((session) => <SleepRow key={session.id} session={session} detail={`${session.subtitle} · ${session.minutes} min`} />)}
           </>
         ) : null}
       </ScrollView>
