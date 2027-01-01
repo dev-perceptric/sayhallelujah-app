@@ -13,6 +13,8 @@ const ICONS = {
   person: { ios: 'person.crop.circle', other: 'account_circle' },
   check: { ios: 'checkmark', other: 'check' },
   grid: { ios: 'square.grid.2x2', other: 'grid_view' },
+  quiz: { ios: 'questionmark.bubble', other: 'quiz' },
+  wind: { ios: 'wind', other: 'air' },
   close: { ios: 'xmark', other: 'close' },
   plus: { ios: 'plus', other: 'add' },
   play: { ios: 'play.fill', other: 'play_arrow' },

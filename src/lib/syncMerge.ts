@@ -8,7 +8,7 @@ const SETTING_KEYS = [
 
 const LIST_KEYS = [
   'prayedDays', 'graceDays', 'myPostIds', 'hiddenPosts', 'bookmarks', 'gratitude', 'myPrayers', 'prayerLog',
-  'highlights', 'notes', 'planDays', 'steps', 'minutesPrayed', 'trialStartedOn', 'askedToSave',
+  'highlights', 'notes', 'planDays', 'quizDays', 'steps', 'minutesPrayed', 'trialStartedOn', 'askedToSave',
 ] as const satisfies readonly (keyof AppState)[];
 
 export const SYNCED_KEYS = [...SETTING_KEYS, ...LIST_KEYS];
@@ -68,6 +68,16 @@ const mergePlanDays = (local: Record<string, number[]>, remote: Record<string, u
     }),
   );
 
+/** Each day keeps the side that got further, since answers are in question order. */
+const mergeQuizDays = (local: Record<string, number[]>, remote: Record<string, unknown>): Record<string, number[]> => {
+  const merged = { ...local };
+  for (const [day, answers] of Object.entries(remote)) {
+    if (!Array.isArray(answers) || !answers.every((answer) => typeof answer === 'number')) continue;
+    if (answers.length > (local[day]?.length ?? 0)) merged[day] = answers;
+  }
+  return merged;
+};
+
 const laterStep = (local: AppState['steps'], remote: Record<string, unknown>): AppState['steps'] => {
   const verse = [local.verse, typeof remote.verse === 'string' ? remote.verse : undefined].filter(Boolean).sort().pop();
   const prayer = [local.prayer, typeof remote.prayer === 'string' ? remote.prayer : undefined].filter(Boolean).sort().pop();
@@ -113,6 +123,7 @@ export const mergeStates = (local: SyncedState, remote: Record<string, unknown>,
     highlights: prefer === 'local' ? { ...highlights, ...local.highlights } : { ...local.highlights, ...highlights },
     notes: mergeNotes(local.notes, notes),
     planDays: mergePlanDays(local.planDays, isRecord(remote.planDays) ? remote.planDays : {}),
+    quizDays: mergeQuizDays(local.quizDays, isRecord(remote.quizDays) ? remote.quizDays : {}),
     steps: laterStep(local.steps, isRecord(remote.steps) ? remote.steps : {}),
     minutesPrayed: Math.max(local.minutesPrayed, typeof remote.minutesPrayed === 'number' ? remote.minutesPrayed : 0),
     trialStartedOn: earliest(local.trialStartedOn, remote.trialStartedOn),

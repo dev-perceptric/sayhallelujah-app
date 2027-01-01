@@ -107,6 +107,8 @@ export default function RootLayout() {
             <Stack.Screen name="recap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
             <Stack.Screen name="plan/[id]/index" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
             <Stack.Screen name="plan/[id]/[day]" options={{ headerShown: true, title: '' }} />
+            <Stack.Screen name="calm" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+            <Stack.Screen name="quiz" options={{ headerShown: true, title: 'Bible quiz' }} />
             <Stack.Screen name="plans" options={{ headerShown: true, title: 'Bible plans' }} />
             <Stack.Screen name="watch" options={{ headerShown: true, title: 'Songs and films' }} />
             <Stack.Screen name="holy-days" options={{ headerShown: true, title: 'Holy days' }} />

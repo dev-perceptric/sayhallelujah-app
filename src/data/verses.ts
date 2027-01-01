@@ -9,6 +9,16 @@ export type Topic = (typeof TOPICS)[number];
 
 type DailyVerse = PassageRef & { topics: Topic[] };
 
+/** Short verses for Calm me now, one every two breaths. */
+export const CALM_VERSES: readonly PassageRef[] = [
+  { book: 19, chapter: 56, from: 3 },
+  { book: 60, chapter: 5, from: 7 },
+  { book: 19, chapter: 34, from: 4 },
+  { book: 40, chapter: 11, from: 28 },
+  { book: 19, chapter: 94, from: 19 },
+  { book: 19, chapter: 4, from: 8 },
+];
+
 /** Verses for the daily card. Text comes from the Bible database in the reader's chosen version. */
 export const DAILY_VERSES: DailyVerse[] = [
   { book: 19, chapter: 118, from: 24, topics: ['Thankfulness', 'Purpose'] },
