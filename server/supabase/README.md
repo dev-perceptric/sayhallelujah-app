@@ -15,8 +15,8 @@ Add an A record for `sayhallelujah.app`:
 From your Mac, inside this repo:
 
 ```bash
-scp -r server/supabase <you>@149.56.19.140:~/sayhallelujah-supabase
-ssh <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
+rsync -a server/supabase/ <you>@149.56.19.140:sayhallelujah-supabase/
+ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
 ```
 
 The script:
