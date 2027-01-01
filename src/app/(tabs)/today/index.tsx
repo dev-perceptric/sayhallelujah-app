@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
-import Animated, { FadeInDown, FadeOut, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { passageText, usePassage } from '@/bible/queries';
@@ -10,7 +10,7 @@ import { Button } from '@/components/Button';
 import { Confetti } from '@/components/Confetti';
 import { Progress, SectionHeader } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
-import { Dropdown, dropdownLayout } from '@/components/Dropdown';
+import { dropdownLayout } from '@/components/Dropdown';
 import { Icon, type IconName } from '@/components/Icon';
 import { Breathe, Tick } from '@/components/Motion';
 import { PillButton } from '@/components/PillButton';
@@ -18,6 +18,7 @@ import { RecapCard } from '@/components/RecapCard';
 import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
 import { Motes, SkyTint } from '@/components/Sky';
+import { StepCard } from '@/components/StepCard';
 import { StreakPill, WeekRow } from '@/components/Streak';
 import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
@@ -31,11 +32,10 @@ import { useStreak } from '@/lib/streak';
 import { useVoice } from '@/lib/voice';
 import { useHasPlus } from '@/services/purchases';
 import { actions, useApp, type Background, type BibleVersion, type DayStep } from '@/store/app';
-import { alpha, colors, fonts, motion, radius, size, space } from '@/theme';
+import { colors, fonts, radius, size, space } from '@/theme';
 
 type Step = DayStep | 'thanks';
 
-const HERO_HEIGHT = 440;
 const TAB_BAR_SPACE = 96;
 const MAX_THANKS = 280;
 /** Keeps the "Pick a prayer" menu short enough to fit on a small phone. */
@@ -44,17 +44,16 @@ const VERSIONS: readonly BibleVersion[] = ['KJV', 'WEB'];
 const NOON = 12;
 const FIVE_PM = 17;
 const MIDNIGHT = 24;
-/** How far you scroll before the hero text has faded out. */
-const HERO_FADE = 260;
-const HERO_LIFT = 0.25;
+/** Longer verses use smaller words, so the other steps stay in view. */
+const LONG_VERSE = 90;
 /** The burst starts near the card, a bit under the middle of the screen. */
 const BURST_FROM = 0.62;
 
-/** The photo and opening line change with the time of day. */
-const MOMENTS: readonly { until: number; photo: PhotoKey; emoji: string; line: string }[] = [
-  { until: NOON, photo: 'walk', emoji: '☀️', line: 'Before the day gets loud, take a few minutes with God.' },
-  { until: FIVE_PM, photo: 'pines', emoji: '🌤️', line: 'Halfway through the day. Breathe, and come back to Him.' },
-  { until: MIDNIGHT, photo: 'dusk', emoji: '🌙', line: 'The day is almost done. Hand it back to God.' },
+/** The verse's photo and the greeting change with the time of day. */
+const MOMENTS: readonly { until: number; photo: PhotoKey; emoji: string }[] = [
+  { until: NOON, photo: 'walk', emoji: '☀️' },
+  { until: FIVE_PM, photo: 'pines', emoji: '🌤️' },
+  { until: MIDNIGHT, photo: 'dusk', emoji: '🌙' },
 ];
 
 const SOUND: Record<Background, string> = {
@@ -98,6 +97,7 @@ export default function Today() {
   const moment = MOMENTS.find((item) => now.getHours() < item.until) ?? MOMENTS[0]!;
   const verse = verseForDay(today, topics);
   const { data: verseLines } = usePassage(version, verse);
+  const verseText = verseLines ? passageText(verseLines) : ' ';
   const [prayerId, setPrayerId] = useState<string | null>(null);
   const prayer = (prayerId ? sessionById(prayerId) : undefined) ?? prayerForDay(today, topics, subscribed);
   const tonight = eveningForDay(today, topics, subscribed);
@@ -125,15 +125,6 @@ export default function Today() {
     }
     wasAllDone.current = allDone;
   }, [allDone]);
-
-  const scrollY = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((event) => {
-    scrollY.value = event.contentOffset.y;
-  });
-  const heroText = useAnimatedStyle(() => ({
-    opacity: interpolate(scrollY.value, [0, HERO_FADE], [1, 0], 'clamp'),
-    transform: [{ translateY: Math.max(0, scrollY.value) * HERO_LIFT }],
-  }));
 
   const toggle = (step: Step) => {
     const next = open === step ? null : step;
@@ -169,65 +160,42 @@ export default function Today() {
 
   return (
     <View style={styles.screen}>
-    <Animated.ScrollView
+    <ScrollView
       style={styles.screen}
-      onScroll={onScroll}
-      scrollEventThrottle={16}
       contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingBottom: insets.bottom + TAB_BAR_SPACE }}>
-      <Photo
-        name={moment.photo}
-        scrim="hero"
-        drift
-        scrollY={scrollY}
-        overlay={
-          <>
-            <SkyTint />
-            <Motes height={HERO_HEIGHT + insets.top} />
-          </>
-        }
-        style={[styles.hero, { height: HERO_HEIGHT + insets.top, paddingTop: insets.top + space.sm }]}>
-        <View style={styles.heroTop}>
-          <DropIn>
-            <T variant="label" color={colors.white}>{dateLabel}</T>
-          </DropIn>
+      contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + TAB_BAR_SPACE }}>
+      <View style={styles.page}>
+        <View style={styles.top}>
+          <View style={styles.flex}>
+            <DropIn><T variant="label" color={colors.muted}>{dateLabel}</T></DropIn>
+            <DropWords text={hello} variant="title" order={1} />
+          </View>
           <DropIn order={1}>
             <StreakPill streak={streak.current} onPress={() => router.push('/me')} />
           </DropIn>
         </View>
-        <Animated.View style={[styles.heroBottom, heroText]}>
-          <DropWords text={hello} variant="display" color={colors.white} order={1} />
-          <DropIn order={4}>
-            <T variant="callout" color={colors.white} style={styles.heroLine}>{moment.line}</T>
-          </DropIn>
-          <DropIn order={5} style={styles.weekGlass}>
-            <WeekRow streak={streak} />
-          </DropIn>
-        </Animated.View>
-      </Photo>
-
-      <View style={styles.sheet}>
-        <DropIn order={5} style={styles.card}>
-          <View style={styles.cardHead}>
-            <T variant="title" accessibilityRole="header">Your time with God</T>
-            <View style={styles.count}>
-              <Tick variant="caption" color={allDone ? colors.sageText : colors.muted} style={styles.bold} value={doneCount} />
-              <T variant="caption" color={allDone ? colors.sageText : colors.muted} style={styles.bold}> of {STEP_ORDER.length}</T>
-            </View>
+        <DropIn order={2}><WeekRow streak={streak} /></DropIn>
+        <DropIn order={3} style={styles.progress}>
+          <View style={styles.flex}><Progress value={doneCount / STEP_ORDER.length} /></View>
+          <View style={styles.count}>
+            <Tick variant="caption" color={allDone ? colors.sageText : colors.muted} style={styles.bold} value={doneCount} />
+            <T variant="caption" color={allDone ? colors.sageText : colors.muted} style={styles.bold}> of {STEP_ORDER.length} done</T>
           </View>
-          <Progress value={doneCount / STEP_ORDER.length} />
-          {allDone && !streak.doneToday ? (
-            <Animated.View entering={FadeInDown.duration(motion.base)} exiting={FadeOut.duration(motion.fast)} style={styles.allDone}>
-              <T style={styles.allDoneEmoji} accessible={false}>🎉</T>
-              <View style={styles.flex}>
-                <T variant="headline" color={colors.sageText}>All 3 done!</T>
-                <T variant="sub" color={colors.sageText}>Say Hallelujah to close out the day.</T>
-              </View>
-            </Animated.View>
-          ) : null}
+        </DropIn>
 
-          <Dropdown step={1} emoji="📖" title="Read today's verse" detail={`${refLabel(verse)} · ${version}`} done={done.verse} open={open === 'verse'} onToggle={() => toggle('verse')}>
-            <T variant="verse">{verseLines ? passageText(verseLines) : ' '}</T>
+        <DropIn order={4} style={styles.steps}>
+          <StepCard
+            photo={moment.photo}
+            icon="book"
+            label="Verse · 1 min"
+            title={`${refLabel(verse)} · ${version}`}
+            done={done.verse}
+            open={open === 'verse'}
+            onToggle={() => toggle('verse')}
+            overlay={<><SkyTint /><Motes height={size.tileHeight} /></>}>
+            <View style={styles.verse}>
+              <T variant={verseText.length > LONG_VERSE ? 'verse' : 'title'} color={colors.white}>{verseText}</T>
+            </View>
             <View style={styles.actions}>
               <PillButton icon="share" label="Share verse" iconOnly onPress={() => router.push({ pathname: '/share', params: { book: verse.book, chapter: verse.chapter, from: verse.from, to: verse.to ?? verse.from } })} />
               <PillButton icon="book" label="Full chapter" onPress={() => {
@@ -236,17 +204,18 @@ export default function Today() {
               }} />
               <PillButton icon="chevronDown" label={version} trailing onPress={() => pick('Bible version', VERSIONS, actions.setVersion)} />
             </View>
-          </Dropdown>
+          </StepCard>
 
-          <Dropdown step={2} emoji="🙏" title={prayer.title} detail={`${prayer.minutes} min · read by ${voice}${SOUND[background]}`} done={done.prayer} open={open === 'prayer'} onToggle={() => toggle('prayer')}>
-            {prayer.body?.[0] ? <T variant="quote" color={colors.muted}>{prayer.body[0]}</T> : null}
+          <StepCard photo={prayer.photo} icon="hands" label={`Prayer · ${prayer.minutes} min`} title={prayer.title} done={done.prayer} open={open === 'prayer'} onToggle={() => toggle('prayer')}>
+            {prayer.body?.[0] ? <T variant="quote" color={colors.white}>{prayer.body[0]}</T> : null}
+            <T variant="sub" color={colors.white}>Read by {voice}{SOUND[background]}</T>
             <View style={styles.actions}>
-              <Button label={`Start · ${prayer.minutes} min`} icon="play" onPress={() => router.push(`/player/${prayer.id}`)} style={styles.grow} />
+              <Button label={`Start · ${prayer.minutes} min`} icon="play" variant="white" onPress={() => router.push(`/player/${prayer.id}`)} style={styles.grow} />
               <PillButton icon="chevronDown" label="Pick another" trailing onPress={choosePrayer} />
             </View>
-          </Dropdown>
+          </StepCard>
 
-          <Dropdown step={3} emoji="💛" title="Give thanks" detail={thanks ? thanks.text : 'Write down one good thing from today'} done={done.thanks} open={open === 'thanks'} onToggle={() => toggle('thanks')} last>
+          <StepCard photo="window" icon="heart" label="Give thanks · 1 min" title={thanks ? thanks.text : 'One good thing from today'} done={done.thanks} open={open === 'thanks'} onToggle={() => toggle('thanks')}>
             <TextInput
               value={draft}
               onChangeText={setDraft}
@@ -272,7 +241,7 @@ export default function Today() {
               ))}
             </View>
             <Button label={thanks ? 'Update' : 'Save'} variant="sage" disabled={!draft.trim()} onPress={saveThanks} />
-          </Dropdown>
+          </StepCard>
         </DropIn>
 
         <Animated.View layout={dropdownLayout} style={styles.stack}>
@@ -329,7 +298,7 @@ export default function Today() {
           </DropIn>
         </Animated.View>
       </View>
-    </Animated.ScrollView>
+    </ScrollView>
     <Confetti fire={burst} from={BURST_FROM} />
     </View>
   );
@@ -354,22 +323,17 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   grow: { flexGrow: 1 },
   bold: { fontFamily: fonts.sansSemibold },
-  hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between' },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.touch },
-  heroBottom: { gap: space.md },
-  heroLine: { opacity: alpha.soft, maxWidth: size.verseCard + size.tileWidth },
-  weekGlass: { marginTop: space.sm, padding: space.sm, borderRadius: radius.pill, backgroundColor: colors.glass },
-  sheet: { marginTop: -space.xxl, paddingHorizontal: space.lg, gap: space.md },
-  card: { backgroundColor: colors.card, borderRadius: radius.lg, paddingHorizontal: space.xl, paddingTop: space.xl, paddingBottom: space.xs, gap: space.md },
+  page: { paddingHorizontal: space.lg, gap: space.md },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  progress: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  steps: { gap: space.sm },
+  verse: { minHeight: size.verseMin, justifyContent: 'center' },
   count: { flexDirection: 'row', alignItems: 'baseline' },
-  allDone: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.sageSoft },
-  allDoneEmoji: { fontSize: size.iconLarge, lineHeight: size.iconLarge + space.sm },
-  cardHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
   input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.cream, padding: space.md, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  idea: { minHeight: size.chip - space.xs, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line },
-  ideaOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  idea: { minHeight: size.chip - space.xs, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: colors.cream },
+  ideaOn: { backgroundColor: colors.ink },
   stack: { gap: space.md, marginTop: space.sm },
   plan: { minHeight: size.tileHeight, padding: space.xl, justifyContent: 'flex-end', gap: space.xs },
   planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },

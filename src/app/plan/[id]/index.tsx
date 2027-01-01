@@ -40,15 +40,22 @@ export default function PlanScreen() {
               accessibilityRole="button"
               accessibilityLabel={`Day ${number}, ${day.title}${complete ? ', done' : ''}`}
               onPress={() => router.push(`/plan/${plan.id}/${number}`)}
-              style={[styles.row, next && styles.rowNext]}>
-              <View style={[styles.badge, complete && styles.badgeDone]}>
-                {complete ? <Icon name="check" size={size.iconSmall} color={colors.onInk} /> : <T variant="caption" style={styles.semibold}>{number}</T>}
+              style={styles.row}>
+              <View style={styles.rail}>
+                <View style={[styles.line, number === 1 && styles.hidden, (complete || next) && styles.lineDone]} />
+                <View style={[styles.badge, complete && styles.badgeDone, next && styles.badgeNext]}>
+                  {complete ? <Icon name="check" size={size.iconSmall} color={colors.onInk} /> : <T variant="caption" style={styles.semibold}>{number}</T>}
+                </View>
+                <View style={[styles.line, number === plan.days.length && styles.hidden, complete && styles.lineDone]} />
               </View>
+              <View style={[styles.card, next && styles.cardNext]}>
               <View style={styles.flex}>
-                <T variant="headline">{day.title}</T>
-                <T variant="caption" color={colors.muted}>{refLabel(day.passage)}</T>
+                {next ? <T variant="label" color={colors.sageText}>{done.length > 0 ? 'Up next' : 'Start here'}</T> : null}
+                <T variant="headline" color={complete ? colors.muted : colors.ink}>{day.title}</T>
+                <T variant="sub" color={colors.muted}>{refLabel(day.passage)} · {plan.minutes} min</T>
               </View>
-              <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
+              {next ? <View style={styles.play}><Icon name="play" size={size.icon} color={colors.night} /></View> : <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />}
+              </View>
             </Press>
           );
         })}
@@ -60,11 +67,18 @@ export default function PlanScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.cream },
   header: { minHeight: size.planHeader, padding: space.xl, paddingTop: size.planHeader / space.xxs, justifyContent: 'flex-end', gap: space.sm },
-  list: { padding: space.lg, gap: space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: colors.card, minHeight: size.touch },
-  rowNext: { borderColor: colors.sage, borderWidth: size.border },
+  list: { padding: space.lg },
+  row: { flexDirection: 'row', gap: space.md },
+  rail: { alignItems: 'center' },
+  line: { flex: 1, width: size.border, backgroundColor: colors.line },
+  lineDone: { backgroundColor: colors.sage },
+  hidden: { opacity: 0 },
+  card: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.xs, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
+  cardNext: { backgroundColor: colors.sageSoft, paddingVertical: space.xl },
+  play: { width: size.play, height: size.play, borderRadius: radius.pill, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
   badge: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.fieldBg, alignItems: 'center', justifyContent: 'center' },
   badgeDone: { backgroundColor: colors.sageText },
+  badgeNext: { backgroundColor: colors.card, borderWidth: size.border + size.hairline, borderColor: colors.sage },
   flex: { flex: 1, gap: space.xxs },
   semibold: { fontFamily: fonts.sansSemibold },
 });

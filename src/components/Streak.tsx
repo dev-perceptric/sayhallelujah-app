@@ -5,6 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { fromKey, todayKey, weekOf } from '@/lib/dates';
 import type { StreakInfo } from '@/lib/streak';
 import { alpha, colors, fonts, radius, size, space } from '@/theme';
+import { Icon } from './Icon';
 import { Breathe, Tick } from './Motion';
 import { Press } from './Press';
 import { T } from './T';
@@ -69,10 +70,11 @@ export function WeekRow({ streak }: { streak: StreakInfo }) {
           <Breathe
             key={day}
             active={isToday && !done}
-            style={[styles.day, done && styles.dayDone, isToday && !done && styles.dayToday, fromKey(day) > fromKey(today) && styles.dayFuture]}>
-            <T variant="caption" color={done ? colors.onInk : colors.ink} style={styles.dayText}>
-              {DAY_LETTERS[index]}
-            </T>
+            style={[styles.dayColumn, fromKey(day) > fromKey(today) && styles.dayFuture]}>
+            <T variant="caption" color={isToday ? colors.ink : colors.muted} style={isToday && styles.dayText}>{DAY_LETTERS[index]}</T>
+            <View style={[styles.day, done && styles.dayDone, isToday && !done && styles.dayToday]}>
+              {done ? <Icon name="check" size={size.iconSmall} color={colors.night} weight="semibold" /> : <T variant="sub" style={styles.dayText}>{fromKey(day).getDate()}</T>}
+            </View>
           </Breathe>
         );
       })}
@@ -84,9 +86,10 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, backgroundColor: colors.peach, paddingHorizontal: space.md, minHeight: size.chip - space.sm, borderRadius: radius.pill },
   pillText: { fontFamily: fonts.sansSemibold },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
-  day: { width: size.day, height: size.day, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card, borderWidth: size.hairline, borderColor: colors.line },
-  dayDone: { backgroundColor: colors.ink, borderColor: colors.ink },
-  dayToday: { backgroundColor: colors.sage, borderColor: colors.sage },
+  dayColumn: { alignItems: 'center', gap: space.xs },
+  day: { width: size.day, height: size.day, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: size.border, borderColor: colors.line },
+  dayDone: { backgroundColor: colors.sage, borderColor: colors.sage },
+  dayToday: { borderColor: colors.ink },
   dayFuture: { opacity: alpha.faint },
   dayText: { fontFamily: fonts.sansSemibold },
 });

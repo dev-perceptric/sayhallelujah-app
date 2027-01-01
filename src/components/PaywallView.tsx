@@ -39,6 +39,7 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
   };
 
   return (
+    <View style={styles.root}>
     <Screen contentStyle={[styles.content, { paddingTop: insets.top + space.sm }]}>
       <View style={styles.top}>
         {closeLabel ? (
@@ -66,15 +67,7 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
         ))}
       </View>
 
-      <View style={styles.included}>
-        {INCLUDED.map((item) => (
-          <View key={item} style={styles.includedRow}>
-            <Icon name="check" size={size.iconSmall} color={colors.sageText} weight="semibold" />
-            <T variant="callout">{item}</T>
-          </View>
-        ))}
-      </View>
-
+      <View style={styles.plans}>
       {PLAN_ORDER.map((id) => {
         const info = plans[id];
         const on = plan === id;
@@ -89,22 +82,38 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
           </Press>
         );
       })}
+      </View>
 
-      <Button label={busy ? 'One moment…' : 'Start my free week'} onPress={start} disabled={busy} haptic />
-      <T variant="caption" color={colors.muted} center>
-        {TRIAL_DAYS} days free, then {chosen.price} per {chosen.per}. Renews until you cancel. Cancel anytime in Settings at least a day before it renews.
-      </T>
+      <View style={styles.included}>
+        {INCLUDED.map((item) => (
+          <View key={item} style={styles.includedRow}>
+            <Icon name="check" size={size.iconSmall} color={colors.sageText} weight="semibold" />
+            <T variant="callout">{item}</T>
+          </View>
+        ))}
+      </View>
+
       <View style={styles.links}>
         <Press onPress={restorePurchases} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Restore purchases</T></Press>
         <Press onPress={() => openLink(LINKS.terms)} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Terms</T></Press>
         <Press onPress={() => openLink(LINKS.privacy)} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Privacy</T></Press>
       </View>
     </Screen>
+    <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
+      <Button label={busy ? 'One moment…' : 'Start my free week'} onPress={start} disabled={busy} haptic />
+      <T variant="caption" color={colors.muted} center>
+        {TRIAL_DAYS} days free, then {chosen.price} per {chosen.per}. Renews until you cancel. Cancel anytime in Settings at least a day before it renews.
+      </T>
+    </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.cream },
   flex: { flex: 1 },
+  plans: { gap: space.lg, marginTop: space.xs },
+  footer: { gap: space.sm, paddingTop: space.md, paddingHorizontal: space.xl, borderTopWidth: size.hairline, borderTopColor: colors.line, backgroundColor: colors.cream },
   content: { gap: space.lg, paddingHorizontal: space.xl },
   top: { alignItems: 'flex-end' },
   close: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.fieldBg, alignItems: 'center', justifyContent: 'center' },

@@ -71,6 +71,8 @@ export const size = {
   tileWidth: 150,
   tileHeight: 190,
   category: 88,
+  step: 84,
+  verseMin: 130,
   banner: 104,
   verseCard: 180,
   planHeader: 300,
