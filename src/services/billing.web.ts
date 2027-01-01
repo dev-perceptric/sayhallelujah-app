@@ -19,4 +19,6 @@ export const restorePlan = async (): Promise<PlusStatus> => ({ active: false, tr
 
 export const manageInStore = async (): Promise<void> => undefined;
 
+export const billingId = async (): Promise<string | null> => null;
+
 export const linkBillingAccount = async (_userId: string | null): Promise<void> => undefined;

@@ -135,6 +135,7 @@ export type Database = {
       remove_circle_member: { Args: { circle_id: string; member_id: string }; Returns: undefined };
       reset_circle_code: { Args: { circle_id: string }; Returns: string };
       rename_circle: { Args: { circle_id: string; name: string }; Returns: undefined };
+      ask_is_open: { Args: Record<string, never>; Returns: boolean };
       mark_circle_answered: { Args: { post_id: string; note?: string | null }; Returns: undefined };
     };
     Enums: { wall_topic: WallTopicDb; post_status: PostStatus };

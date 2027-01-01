@@ -73,6 +73,29 @@ ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
 
 To change the SMTP login later, run it with `SES_SMTP_RESET=1` in front of `bash`.
 
+## The Bible guide (Ask)
+
+`functions/ask` answers questions in the app through OpenAI. `guide.ts` holds its instructions, and `library.json` lists the plans and prayers it can suggest. Nothing people write is stored or logged on this server. The database only counts how many questions each person asked today.
+
+To set it up, run the setup with `ssh -t`, so it can ask for two keys:
+
+- **OpenAI API key.** Make one for this app alone, in its own OpenAI project. Then set a monthly budget for that project, so a busy month can't surprise you.
+- **RevenueCat public iOS key** (starts with `appl_`). Without it, people with Plus get the free limit.
+
+To change a key later, run it with `OPENAI_RESET=1` in front of `bash`.
+
+It starts in testing mode: only people in `app_private.moderators` see the Ask button. Change that in Studio's SQL editor:
+
+```sql
+update app_private.ask_settings set mode = 'everyone';  -- or 'testers', or 'off'
+update app_private.ask_settings set free_daily = 3, plus_daily = 50, all_daily = 5000;
+select * from app_private.ask_totals order by 1 desc limit 30;
+```
+
+`all_daily` is a ceiling for everyone together. Questions stop for the day once it's reached.
+
+Before opening it to everyone, go through the list in `docs/bible-guide.md`.
+
 ## Still to do
 
 - Before launch: revoke Apple tokens when someone deletes an account. Apple asks for this, and it needs the Apple signing key (.p8).

@@ -30,6 +30,7 @@ import { devotionalFor, devotionalPhoto, monthDay } from '@/lib/devotional';
 import { dayOfYear, greeting, todayKey, shortDay } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
+import { useGuideOpen } from '@/lib/useGuide';
 import { useVoice } from '@/lib/voice';
 import { useHasPlus } from '@/services/purchases';
 import { actions, useApp, type Background, type BibleVersion, type DayStep } from '@/store/app';
@@ -105,6 +106,7 @@ export default function Today() {
   const thanks = useApp((s) => s.gratitude.find((entry) => entry.day === today));
   const planDays = useApp((s) => s.planDays);
   const streak = useStreak();
+  const guideOpen = useGuideOpen();
   const devotional = devotionalFor(monthDay(today));
 
   const moment = MOMENTS.find((item) => now.getHours() < item.until) ?? MOMENTS[0]!;
@@ -272,6 +274,19 @@ export default function Today() {
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
           <RecapCard />
+
+          {guideOpen ? (
+            <DropIn order={7}>
+              <Press accessibilityRole="button" onPress={() => router.push('/ask')} style={styles.wall}>
+                <View style={styles.wallIcon}><T style={styles.wallEmoji} accessible={false}>💬</T></View>
+                <View style={styles.flex}>
+                  <T variant="headline">{"What's on your heart?"}</T>
+                  <T variant="sub" color={colors.muted}>Ask about the Bible, or get help putting a prayer into words.</T>
+                </View>
+                <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
+              </Press>
+            </DropIn>
+          ) : null}
 
           {devotional ? (
             <>

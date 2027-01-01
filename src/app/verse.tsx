@@ -11,6 +11,7 @@ import { Press } from '@/components/Press';
 import { T } from '@/components/T';
 import { chapterLabel, refLabel, verseKey, type PassageRef } from '@/data/books';
 import { showToast } from '@/lib/toast';
+import { useGuideOpen } from '@/lib/useGuide';
 import { actions, useApp, type Highlight } from '@/store/app';
 import { colors, fonts, highlightColors, radius, size, space, type } from '@/theme';
 
@@ -26,6 +27,7 @@ export default function VerseSheet() {
   const savedNote = useApp((s) => s.notes[key]?.text ?? '');
   const bookmarked = useApp((s) => s.bookmarks.includes(key));
   const { data } = usePassage(version, ref);
+  const guideOpen = useGuideOpen();
   const [note, setNote] = useState(savedNote);
   const text = passageText(data);
   const label = `${refLabel(ref)} ${version}`;
@@ -91,6 +93,10 @@ export default function VerseSheet() {
               router.dismissTo('/bible');
             }}
           />
+        ) : null}
+
+        {guideOpen ? (
+          <Button label="Ask about this verse" variant="card" icon="chat" onPress={() => router.replace({ pathname: '/ask', params: { q: `What does ${refLabel(ref)} mean?` } })} />
         ) : null}
 
         <View style={styles.actions}>

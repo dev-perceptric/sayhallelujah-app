@@ -21,6 +21,8 @@ Use these in App Store Connect under **App Privacy**. They match what the app do
 | Contact Info | Email Address | Only when someone saves their account with email or Sign in with Apple | Sign-in codes and account recovery |
 | Contact Info | Name | Only if someone types a name on a Prayer Wall post (they can post as Anonymous) | Shown on their post |
 | User Content | Other User Content | Prayer Wall posts and answered notes; for saved accounts, private prayers, gratitude journal and Bible notes | The Prayer Wall, and restoring data on a new phone |
+| User Content | Other User Content | Messages sent in Ask (only once Ask is in the app) | Writing the answer. Sent through our server to OpenAI, not stored on our server |
+| Sensitive Info | Sensitive Info | Messages sent in Ask can mention faith or health (only once Ask is in the app) | Writing the answer |
 | Identifiers | User ID | When someone opens the Prayer Wall or saves an account | Their account on our server and their subscription |
 | Purchases | Purchase History | When someone starts a trial or subscribes | Unlocking SayHallelujah Plus and restoring it |
 | Other Data | Other Data Types | For saved accounts: prayer days, minutes prayed, reminder times and app settings | Restoring streaks and settings on a new phone |
@@ -30,7 +32,7 @@ Use these in App Store Connect under **App Privacy**. They match what the app do
 Answer **No** for everything else, including:
 
 - **Health & Fitness.** The app only writes Mindful Minutes into Apple Health on the phone. It never reads health data and never sends it anywhere.
-- **Location, Contacts, Browsing History, Search History, Sensitive Info, Financial Info** (Apple handles payment), **Diagnostics, Usage Data** (no analytics), **Device ID.** The push address used for Prayer Wall alerts is a per-app token, not a device ID.
+- **Location, Contacts, Browsing History, Search History, Financial Info** (Apple handles payment), **Diagnostics, Usage Data** (no analytics), **Device ID.** The push address used for Prayer Wall alerts is a per-app token, not a device ID.
 
 ## Who else touches the data
 
@@ -39,6 +41,7 @@ Answer **No** for everything else, including:
 | Our own server (Supabase, self-hosted) | Account, posts, synced data, push address | Runs the Prayer Wall and sync |
 | Apple | Payment, Sign in with Apple, push delivery | Apple runs these |
 | RevenueCat | Subscription status and the account ID | Checks who has SayHallelujah Plus |
+| OpenAI | Messages sent in Ask, and a hashed account ID | Writes the answers in Ask |
 | Expo push service | Push address and alert text | Delivers Prayer Wall alerts to Apple |
 | Amazon SES | Email address and the sign-in code | Sends the 6-digit sign-in code |
 

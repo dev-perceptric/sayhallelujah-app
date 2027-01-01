@@ -107,6 +107,7 @@ export default function RootLayout() {
             <Stack.Screen name="devotional/index" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="devotional/[day]" options={{ headerShown: true, title: '' }} />
             <Stack.Screen name="prayers/[group]" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
+            <Stack.Screen name="ask" options={{ headerShown: true, title: 'Ask' }} />
             <Stack.Screen name="sleep" options={{ headerShown: true, headerTransparent: true, title: '', headerTintColor: colors.white }} />
           </Stack.Protected>
         </Stack>

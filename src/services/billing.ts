@@ -82,6 +82,9 @@ export const manageInStore = async (): Promise<void> => {
   await Purchases.showManageSubscriptions();
 };
 
+/** The ID RevenueCat knows this person by, so our server can check for Plus. */
+export const billingId = async (): Promise<string | null> => (configured ? Purchases.getAppUserID() : null);
+
 /** Ties the subscription to the saved account, so it follows the person to a new phone. */
 export const linkBillingAccount = async (userId: string | null): Promise<void> => {
   if (!configured) return;

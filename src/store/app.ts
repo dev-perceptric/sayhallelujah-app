@@ -19,6 +19,12 @@ export type Note = { text: string; updatedAt: string };
 /** One finished session, for the weekly recap. */
 export type PrayerLogEntry = { day: DayKey; sessionId: string; minutes: number };
 
+/** What the Bible guide noticed about a message: someone may hurt themselves, or someone isn't safe. */
+export type Urgent = 'none' | 'self_harm' | 'danger';
+export type GuideVerse = { book: number; chapter: number; from: number; to: number };
+/** One message with the Bible guide. `suggest` is a plan or prayer in the app, such as "plan:grief". */
+export type ChatMessage = { id: string; role: 'user' | 'assistant'; text: string; urgent?: Urgent; verses?: GuideVerse[]; prayer?: string | null; suggest?: string | null };
+
 /** Home screen steps. Each holds the last day it was done. */
 export type DayStep = 'verse' | 'prayer';
 
@@ -66,6 +72,10 @@ export type AppState = {
   /** Sunday evening note with the week's recap. */
   weeklyRecap: boolean;
   steps: Partial<Record<DayStep, DayKey>>;
+  /** Messages with the Bible guide. They stay on this phone and never sync. */
+  chat: ChatMessage[];
+  /** True once the person agreed to send messages to OpenAI through our server. */
+  chatAgreed: boolean;
   /** True once we have asked the person to save their account. */
   askedToSave: boolean;
   prayerLog: PrayerLogEntry[];
@@ -82,6 +92,8 @@ const SAVE_DELAY_MS = 250;
 export const GRACE_DAYS_PER_MONTH = 2;
 const DEFAULT_MINUTES: DailyMinutes = 5;
 const ID_RADIX = 36;
+/** Older messages drop off, so the saved state stays small. */
+const MAX_CHAT = 60;
 const ID_RANDOM_START = 2;
 const WEEKDAYS = 7;
 const MORNING_HOUR = 7;
@@ -121,6 +133,8 @@ const initialState: AppState = {
   bookmarks: [],
   planDays: {},
   askedToSave: false,
+  chat: [],
+  chatAgreed: false,
   prayerLog: [],
   syncedUserId: null,
   plus: null,
@@ -273,6 +287,15 @@ export const actions = {
   answerPrayer: (id: string) =>
     setState((s) => ({ myPrayers: s.myPrayers.map((p) => (p.id === id ? { ...p, answeredOn: todayKey() } : p)) })),
   removeMyPrayer: (id: string) => setState((s) => ({ myPrayers: s.myPrayers.filter((p) => p.id !== id) })),
+
+  agreeToChat: () => setState(() => ({ chatAgreed: true })),
+  addChat: (message: Omit<ChatMessage, 'id'>): string => {
+    const id = newId();
+    setState((s) => ({ chat: [...s.chat, { ...message, id }].slice(-MAX_CHAT) }));
+    return id;
+  },
+  removeChat: (id: string) => setState((s) => ({ chat: s.chat.filter((message) => message.id !== id) })),
+  clearChat: () => setState(() => ({ chat: [] })),
 
   setDisplayName: (displayName: string) => setState(() => ({ displayName })),
   markAskedToSave: () => setState(() => ({ askedToSave: true })),

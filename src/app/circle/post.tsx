@@ -16,8 +16,8 @@ import { colors, fonts, radius, size, space, type } from '@/theme';
 const MAX_LENGTH = 400;
 
 export default function CircleRequest() {
-  const { id, name } = useLocalSearchParams<{ id: string; name?: string }>();
-  const [text, setText] = useState('');
+  const { id, name, draft } = useLocalSearchParams<{ id: string; name?: string; draft?: string }>();
+  const [text, setText] = useState((draft ?? '').slice(0, MAX_LENGTH));
   const [sending, setSending] = useState(false);
   const body = text.trim();
   const ready = Boolean(body) && !sending;

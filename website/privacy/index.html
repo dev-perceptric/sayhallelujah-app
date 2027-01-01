@@ -69,7 +69,11 @@ footer .bar{flex-wrap:wrap;gap:12px}
   <h3>When you save your account</h3>
   <p>If you save your account with your email or Sign in with Apple, we store your email address so you can sign in again. We also store a copy of your streak, minutes prayed, private prayers, gratitude journal, notes and settings, so you get them back on a new phone. If you use Sign in with Apple and hide your email, we only see Apple's private relay address.</p>
 
-  <h3>Notifications</h3>
+  <h3>Ask, our AI Bible guide</h3>
+      <p>Ask is a chat where an AI (a computer program) answers questions about the Bible and helps you write prayers. It asks for your permission before your first message. When you send a message, that message and the last few in the chat go through our server to OpenAI, the company whose AI writes the answer. OpenAI also gets a scrambled code in place of your account ID, so it can spot misuse. OpenAI doesn't use these messages to train its AI, and usually deletes them within 30 days.</p>
+      <p>We don't store your messages on our server. We only count how many you send each day. Your chat is kept on your phone until you clear it.</p>
+
+      <h3>Notifications</h3>
   <p>Daily reminders, the evening nudge and the weekly recap are scheduled on your phone. For Prayer Wall alerts ("Someone prayed for you"), we store a push address for your phone so we can send them. You can turn these alerts off in Settings → Reminders.</p>
 
   <h3>Subscriptions</h3>
@@ -88,7 +92,8 @@ footer .bar{flex-wrap:wrap;gap:12px}
       <tr><td>Our own server</td><td>Your account, Prayer Wall posts, saved data and push address</td><td>Runs the Prayer Wall and keeps your saved data</td></tr>
       <tr><td>Apple</td><td>Payments, Sign in with Apple and push delivery</td><td>Apple runs these features</td></tr>
       <tr><td>RevenueCat</td><td>Subscription status and your account ID</td><td>Unlocks SayHallelujah Plus</td></tr>
-      <tr><td>Expo</td><td>Your push address and the alert text</td><td>Sends Prayer Wall alerts to Apple</td></tr>
+      <tr><td>OpenAI</td><td>Messages you send in Ask, and a scrambled code for your account</td><td>Writes the answers in Ask</td></tr>
+          <tr><td>Expo</td><td>Your push address and the alert text</td><td>Sends Prayer Wall alerts to Apple</td></tr>
       <tr><td>Amazon Web Services</td><td>Your email address and a 6-digit code</td><td>Sends your sign-in code</td></tr>
     </tbody>
   </table>
