@@ -28,7 +28,7 @@ const firstAdvent = (year: number): DayKey => {
   return addDays(christmas, -(fromKey(christmas).getDay() || 7) - 21);
 };
 
-const HOLY_DAYS: readonly HolyDay[] = [
+export const HOLY_DAYS: readonly HolyDay[] = [
   {
     id: 'epiphany', name: 'Epiphany', photo: 'wiseMen', date: fixed(1, 6), passage: { book: 40, chapter: 2, from: 10 },
     line: 'The wise men find Jesus.',
