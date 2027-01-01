@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Voices every session in src/data/prayers.ts with three voices, adds calm pauses,
+ * Voices every session in src/data/prayers.ts with two ElevenLabs voices, adds calm pauses,
  * and writes one track per session and voice to assets/audio/voice/<voice>/<id>.m4a.
  * It also writes src/data/audio.ts with each track and the time each paragraph starts.
  *
@@ -9,7 +9,6 @@
  * Clips are cached in scripts/.audio-cache, so a second run only voices changed text.
  *
  *   --new      Keep every recording the app already has and only make the missing ones.
- *   --missing  Print the clips still to voice, for scripts/voice-local.py, and stop.
  * A voice with any clip that could not be made is left out of src/data/audio.ts, and the
  * app hides it until a later run fills in the rest.
  */
@@ -21,26 +20,25 @@ import { join } from 'node:path';
 const ROOT = process.cwd();
 const CACHE = join(ROOT, 'scripts/.audio-cache');
 const OUT = join(ROOT, 'assets/audio/voice');
-const SAMPLE_RATE = 24000;
+const SAMPLE_RATE = 44100;
 const BYTES_PER_SECOND = SAMPLE_RATE * 2;
 const CONCURRENCY = 8;
-const RETRIES = 4;
+const RETRIES = 6;
 const ONLY_NEW = process.argv.includes('--new');
-const LIST_MISSING = process.argv.includes('--missing');
 
-/** Kokoro voices: warm American woman, calm American man, gentle British woman. */
+/** A warm American woman and a deep, calm American man. Costs $0.10 per 1,000 characters, per voice. */
+const MODEL = 'fal-ai/elevenlabs/tts/multilingual-v2';
 const VOICES = {
-  Grace: { model: 'fal-ai/kokoro/american-english', voice: 'af_heart' },
-  Daniel: { model: 'fal-ai/kokoro/american-english', voice: 'am_michael' },
-  Ruth: { model: 'fal-ai/kokoro/british-english', voice: 'bf_emma' },
+  Sarah: { stability: 0.45, similarity_boost: 0.75 },
+  Brian: { stability: 0.45, similarity_boost: 0.75 },
 };
 
 /** Prayers leave room to pray along; sleep stories are read slower, with longer rests between lines. */
 const PACE = {
-  prayer: { speed: 0.92, gap: 8, breath: 10, lead: 1.2, tail: 15 },
+  prayer: { speed: 0.88, gap: 8, breath: 10, lead: 1.2, tail: 15 },
   // A question in a reflection gets time to think about the answer.
-  reflection: { speed: 0.92, gap: 8, breath: 10, ponder: 16, lead: 1.2, tail: 15 },
-  sleep: { speed: 0.82, gap: 3.5, breath: 8, lead: 2, tail: 10 },
+  reflection: { speed: 0.88, gap: 8, breath: 10, ponder: 16, lead: 1.2, tail: 15 },
+  sleep: { speed: 0.8, gap: 3.5, breath: 8, lead: 2, tail: 10 },
 };
 
 const sessions = JSON.parse(
@@ -64,23 +62,32 @@ if (ONLY_NEW) {
 }
 const voiceNames = ONLY_NEW ? Object.keys(recorded) : Object.keys(VOICES);
 
-const clipFile = (voiceName, text, speed) => {
-  const { model, voice } = VOICES[voiceName];
-  const hash = createHash('sha1').update(`${model}|${voice}|${speed}|${text}`).digest('hex').slice(0, 16);
-  return join(CACHE, voiceName, `${hash}.wav`);
+/** What is sent for one paragraph. The lines around it are included so the tone carries over. */
+const clipRequest = (voiceName, body, index, speed) => ({
+  text: body[index],
+  voice: voiceName,
+  speed,
+  ...VOICES[voiceName],
+  previous_text: body[index - 1] ?? null,
+  next_text: body[index + 1] ?? null,
+});
+
+const clipFile = (voiceName, request) => {
+  const hash = createHash('sha1').update(`${MODEL}|${JSON.stringify(request)}`).digest('hex').slice(0, 16);
+  return join(CACHE, voiceName, `${hash}.mp3`);
 };
 
-async function voiceClip(voiceName, text, speed) {
-  const { model, voice } = VOICES[voiceName];
-  const file = clipFile(voiceName, text, speed);
+async function voiceClip(voiceName, body, index, speed) {
+  const request = clipRequest(voiceName, body, index, speed);
+  const file = clipFile(voiceName, request);
   if (existsSync(file)) return file;
   mkdirSync(join(CACHE, voiceName), { recursive: true });
   for (let attempt = 1; attempt <= RETRIES; attempt += 1) {
     try {
-      const response = await fetch(`https://fal.run/${model}`, {
+      const response = await fetch(`https://fal.run/${MODEL}`, {
         method: 'POST',
         headers: { Authorization: `Key ${process.env.FAL_KEY ?? 'proxy'}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: text, voice, speed }),
+        body: JSON.stringify(request),
       });
       if (!response.ok) {
         const error = new Error(`${response.status} ${await response.text()}`);
@@ -126,15 +133,6 @@ async function runPool(jobs) {
 }
 
 async function main() {
-  if (LIST_MISSING) {
-    const clips = voiceNames.flatMap((voiceName) =>
-      sessions
-        .filter((session) => !recorded[voiceName]?.[session.id])
-        .flatMap((session) => session.body.map((text) => ({ voice: VOICES[voiceName].voice, text, speed: PACE[session.kind].speed, file: clipFile(voiceName, text, PACE[session.kind].speed) }))),
-    );
-    console.log(JSON.stringify(clips.filter((clip) => !existsSync(clip.file))));
-    return;
-  }
   const clips = new Map();
   const failed = new Map();
   const jobs = [];
@@ -142,10 +140,10 @@ async function main() {
     for (const session of sessions) {
       if (recorded[voiceName]?.[session.id]) continue;
       const pace = PACE[session.kind];
-      session.body.forEach((text, index) => {
+      session.body.forEach((_, index) => {
         jobs.push(async () => {
           try {
-            clips.set(`${voiceName}|${session.id}|${index}`, await voiceClip(voiceName, text, pace.speed));
+            clips.set(`${voiceName}|${session.id}|${index}`, await voiceClip(voiceName, session.body, index, pace.speed));
           } catch (error) {
             failed.set(voiceName, String(error.message ?? error).slice(0, 160));
           }
@@ -187,7 +185,7 @@ async function main() {
       const out = trackFile(voiceName, session.id);
       execFileSync('ffmpeg', [
         '-v', 'error', '-y', '-f', 's16le', '-ar', `${SAMPLE_RATE}`, '-ac', '1', '-i', raw,
-        '-af', 'loudnorm=I=-19:TP=-2:LRA=11', '-ar', `${SAMPLE_RATE}`, '-c:a', 'aac', '-b:a', '40k', '-movflags', '+faststart', out,
+        '-af', 'loudnorm=I=-19:TP=-2:LRA=11', '-ar', `${SAMPLE_RATE}`, '-c:a', 'aac', '-b:a', '48k', '-movflags', '+faststart', out,
       ]);
       tracks[voiceName][session.id] = { cues, seconds: Math.round(bytes / BYTES_PER_SECOND) };
     }

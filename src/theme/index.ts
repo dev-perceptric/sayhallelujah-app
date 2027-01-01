@@ -62,6 +62,8 @@ export const size = {
   iconSmall: 14,
   iconLarge: 26,
   avatar: 34,
+  face: 24,
+  faceLarge: 112,
   day: 36,
   thumb: 56,
   play: 44,

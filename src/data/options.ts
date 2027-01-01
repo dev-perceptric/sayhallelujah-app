@@ -15,7 +15,7 @@ export const REMINDER_TIMES: { time: Clock; detail: string }[] = [
   { time: clock(21), detail: 'Evening reflection 🌙' },
 ];
 
-export const VOICES: Voice[] = ['Grace', 'Daniel', 'Ruth'];
+export const VOICES: Voice[] = ['Sarah', 'Brian'];
 export const BACKGROUNDS: Background[] = ['Piano', 'Rain', 'Choir', 'None'];
 
 /** Appearance choices in Settings, in the order they are shown. */

@@ -8,7 +8,7 @@ import { addDays, monthKey, todayKey, type DayKey } from '@/lib/dates';
 export type BibleVersion = 'KJV' | 'WEB';
 export type DailyMinutes = 3 | 5 | 10;
 export type Highlight = 'yellow' | 'green' | 'pink';
-export type Voice = 'Grace' | 'Daniel' | 'Ruth';
+export type Voice = 'Sarah' | 'Brian';
 export type Background = 'Piano' | 'Rain' | 'Choir' | 'None';
 export type Appearance = 'system' | 'light' | 'dark';
 export type WallTopic = 'Healing' | 'Family' | 'Work' | 'Thanks' | 'Other';
@@ -101,7 +101,7 @@ const initialState: AppState = {
   sameTime: true,
   eveningTime: DEFAULT_EVENING_TIME,
   version: 'KJV',
-  voice: 'Grace',
+  voice: 'Sarah',
   background: 'Piano',
   readRate: 1,
   appearance: 'system',

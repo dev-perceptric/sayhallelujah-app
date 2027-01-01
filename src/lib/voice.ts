@@ -5,7 +5,7 @@ import { useApp, type Voice } from '@/store/app';
 /** Voices whose recordings are all in the app. A voice still being recorded stays hidden. */
 export const READY_VOICES: readonly Voice[] = VOICES.filter((voice) => VOICE_TRACKS[voice]);
 
-const FALLBACK: Voice = READY_VOICES[0] ?? 'Grace';
+const FALLBACK: Voice = READY_VOICES[0] ?? 'Sarah';
 
 /** The chosen voice, or the first ready one if the chosen voice is not recorded yet. */
 export const useVoice = (): Voice => {

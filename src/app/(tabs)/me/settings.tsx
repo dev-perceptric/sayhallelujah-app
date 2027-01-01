@@ -4,7 +4,7 @@ import { Alert, Platform } from 'react-native';
 import { VERSION_NAMES } from '@/bible/queries';
 import { Group, Row, Screen, ToggleRow } from '@/components/Controls';
 import { APPEARANCE_LABELS, APPEARANCES, BACKGROUNDS, MINUTE_CHOICES } from '@/data/options';
-import { READY_VOICES, useVoice } from '@/lib/voice';
+import { useVoice } from '@/lib/voice';
 import { clockLabel } from '@/lib/clock';
 import { pick } from '@/lib/pick';
 import { useIsModerator } from '@/lib/useModerator';
@@ -114,7 +114,7 @@ export default function Settings() {
             })
           }
         />
-        <Row title="Voice" value={voice} onPress={() => pick('Voice', READY_VOICES, actions.setVoice)} />
+        <Row title="Voice" value={voice} onPress={() => router.push('/voice')} />
         <Row title="Background sound" value={state.background} onPress={() => pick('Background sound', BACKGROUNDS, actions.setBackground)} />
         <Row title="My topics" value={`${state.topics.length}`} onPress={() => router.push('/me/topics')} last />
       </Group>

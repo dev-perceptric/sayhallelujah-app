@@ -76,6 +76,10 @@ export default function RootLayout() {
               options={{ presentation: 'formSheet', headerShown: true, title: '', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }}
             />
             <Stack.Screen
+              name="voice"
+              options={{ presentation: 'formSheet', headerShown: true, title: 'Who reads to you?', sheetAllowedDetents: 'fitToContents', sheetGrabberVisible: true }}
+            />
+            <Stack.Screen
               name="pick/[id]"
               options={{ presentation: 'formSheet', headerShown: true, title: '', sheetAllowedDetents: [PICK_SHEET_HEIGHT, FULL_SHEET], sheetGrabberVisible: true }}
             />

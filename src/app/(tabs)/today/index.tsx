@@ -20,6 +20,7 @@ import { SkyTint } from '@/components/Sky';
 import { StepCard } from '@/components/StepCard';
 import { StreakPill, WeekRow } from '@/components/Streak';
 import { T } from '@/components/T';
+import { VoiceFace } from '@/components/VoiceFace';
 import { refLabel } from '@/data/books';
 import type { PhotoKey } from '@/data/photos';
 import { featuredPlan } from '@/data/plans';
@@ -217,7 +218,10 @@ export default function Today() {
 
           <StepCard photo={prayer.photo} icon="hands" label={`Prayer · ${prayer.minutes} min`} title={prayer.title} done={done.prayer} open={open === 'prayer'} onToggle={() => toggle('prayer')}>
             {prayer.body?.[0] ? <T variant="quote" color={colors.white}>{prayer.body[0]}</T> : null}
-            <T variant="sub" color={colors.white}>Read by {voice}{SOUND[background]}</T>
+            <View style={styles.reader}>
+              <VoiceFace voice={voice} width={size.face} />
+              <T variant="sub" color={colors.white} style={styles.flex}>Read by {voice}{SOUND[background]}</T>
+            </View>
             <View style={styles.actions}>
               <Button label={`Start · ${prayer.minutes} min`} icon="play" variant="white" onPress={() => router.push(`/player/${prayer.id}`)} style={styles.grow} />
               <PillButton icon="chevronDown" label="Pick another" trailing onPress={choosePrayer} />
@@ -324,6 +328,7 @@ function Tile({ photo, label, title, icon, onPress }: { photo: PhotoKey; label: 
 }
 
 const styles = StyleSheet.create({
+  reader: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   screen: { flex: 1, backgroundColor: colors.cream },
   flex: { flex: 1 },
   grow: { flexGrow: 1 },

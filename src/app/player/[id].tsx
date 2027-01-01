@@ -11,12 +11,13 @@ import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
+import { VoiceFace } from '@/components/VoiceFace';
 import { refLabel } from '@/data/books';
 import { BACKGROUNDS } from '@/data/options';
 import { sessionById, type Session } from '@/data/prayers';
 import { BACKGROUND_LOOPS, FADE_AFTER_SECONDS } from '@/data/sounds';
 import { pick } from '@/lib/pick';
-import { cueIndex, READY_VOICES, trackFor, useVoice } from '@/lib/voice';
+import { cueIndex, trackFor, useVoice } from '@/lib/voice';
 import { fadeOutBed, hideFromLockScreen, playBed, releaseBed, setBed, showOnLockScreen, startAudioSession, switchTrack } from '@/services/audio';
 import { logMindfulMinutes } from '@/services/health';
 import { useHasPlus } from '@/services/purchases';
@@ -59,10 +60,10 @@ const mainButtonState = (finished: boolean, playing: boolean): keyof typeof MAIN
 const loopFor = (background: Background) => (background === 'None' ? null : BACKGROUND_LOOPS[background]);
 
 /** A see-through pill on the photo that opens a menu of choices. */
-function MenuPill({ label, value, onPress }: { label: string; value: string; onPress: () => void }) {
+function MenuPill({ label, value, face, onPress }: { label: string; value: string; face?: ReactNode; onPress: () => void }) {
   return (
     <Press accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} accessibilityHint="Opens a list of choices" onPress={onPress} style={styles.pill}>
-      <T variant="sub" color={colors.white} style={styles.faint}>{label}</T>
+      {face ?? <T variant="sub" color={colors.white} style={styles.faint}>{label}</T>}
       <T variant="sub" color={colors.white} style={styles.semibold}>{value}</T>
       <Icon name="chevronDown" size={size.iconSmall} color={colors.white} weight="semibold" />
     </Press>
@@ -260,7 +261,7 @@ function Listen({ session }: { session: Session }) {
           </Press>
         </View>
         <View style={styles.menus}>
-          <MenuPill label="Voice" value={voice} onPress={() => pick('Voice', READY_VOICES, actions.setVoice)} />
+          <MenuPill label="Voice" value={voice} face={<VoiceFace voice={voice} width={size.face} />} onPress={() => router.push('/voice')} />
           <MenuPill label="Sound" value={background} onPress={() => pick('Background sound', BACKGROUNDS, actions.setBackground)} />
         </View>
       </View>

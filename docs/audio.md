@@ -13,40 +13,30 @@ with the screen locked, and from the lock screen controls.
 
 ## Voices
 
-| App name | Model voice |
-| --- | --- |
-| Grace | Kokoro `af_heart` (American) |
-| Daniel | Kokoro `am_michael` (American) |
-| Ruth | Kokoro `bf_emma` (British) |
+| App name | ElevenLabs voice | Face |
+| --- | --- | --- |
+| Sarah | `Sarah`, Multilingual v2 | `assets/voices/sarah.webp` |
+| Brian | `Brian`, Multilingual v2 | `assets/voices/brian.webp` |
 
-A voice only shows in the app once every clip for it exists. **Ruth is not finished yet**: the fal.ai
-balance ran out partway. To finish her, top up fal.ai and run:
+Both the voices and the faces are AI-made, and the voice picker (`src/app/voice.tsx`) says so. Names, faces and
+descriptions are in `src/data/voices.ts`. A voice only shows in the app once every clip for it exists.
+
+To record, run:
 
 ```bash
 NODE_USE_ENV_PROXY=1 node scripts/make-audio.mjs
 ```
 
-Clips are cached in `scripts/.audio-cache` (ignored by git), so only Ruth's missing lines get voiced.
-On a computer without the proxy, set `FAL_KEY` first. It costs about 2 cents per 1,000 characters.
+On a computer without the proxy, set `FAL_KEY` first. It costs $0.10 per 1,000 characters for each voice, or about
+$9.30 for everything in both voices. Clips are cached in `scripts/.audio-cache` (ignored by git), so a second run on the
+same computer only pays for lines that changed and the lines next to them.
 
 ## Adding new prayers
 
-The player only opens a prayer that has a recording. You can record new ones for free on your own computer,
-with the same Kokoro voices, and leave every recording the app already has as it is:
-
-1. Follow the setup steps at the top of `scripts/voice-local.py`. You only need to do this once.
-2. List the missing clips, voice them, then build the recordings:
+The player only opens a prayer that has a recording. This keeps every recording the app has and makes the missing ones:
 
 ```bash
-node scripts/make-audio.mjs --new --missing > /tmp/clips.json
-```
-
-```bash
-.venv/bin/python scripts/voice-local.py /tmp/clips.json <folder with the two model files>
-```
-
-```bash
-node scripts/make-audio.mjs --new
+NODE_USE_ENV_PROXY=1 node scripts/make-audio.mjs --new
 ```
 
 In evening reflections, a line that ends with a question is followed by a longer pause, so people have time to think.
