@@ -123,11 +123,42 @@
     const pictures = el('div', { class: 'rail', role: 'group', 'aria-label': 'Photo' });
     const chips = el('div', { class: 'rail', role: 'group', 'aria-label': 'Kind of card' });
     const status = el('p', { class: 'tip', role: 'status' });
-    const draw = () => holder.replaceChildren(sheet(card));
+    const press = (rail, chosen) => rail.childNodes.forEach((node) => node.setAttribute('aria-pressed', String(node.dataset.id === chosen)));
 
-    const drawPictures = () => pictures.replaceChildren(...[...new Set([occasions[card.occasion].photo, ...photos])].map((key) =>
-      el('button', { class: 'pic', type: 'button', 'aria-label': `Photo ${key}`, 'aria-pressed': String(key === card.photo), onclick: () => { card.photo = key; draw(); drawPictures(); } },
-        el('img', { src: `/b/photos/${key}.webp`, alt: '', loading: 'lazy' }))));
+    /* Updates the card in place, so nothing on the page moves while someone is choosing. */
+    const draw = () => {
+      const next = sheet(card);
+      const now = holder.firstChild;
+      if (!now) { holder.append(next); return; }
+      paint(now, occasions[card.occasion].paper);
+      const frame = now.querySelector('.frame');
+      frame.replaceChildren(frame.firstChild, ...[...next.querySelector('.frame').children].slice(1));
+    };
+
+    const fadePhoto = async () => {
+      const key = card.photo;
+      const picture = el('img', { class: 'fade', src: `/b/photos/${key}.webp`, alt: '' });
+      await picture.decode().catch(() => {});
+      if (key !== card.photo) return;
+      const frame = holder.querySelector('.window');
+      const old = [...frame.children];
+      picture.addEventListener('animationend', () => { old.forEach((node) => node.remove()); picture.classList.remove('fade'); }, { once: true });
+      frame.append(picture);
+      if (getComputedStyle(picture).animationName === 'none') picture.dispatchEvent(new Event('animationend'));
+    };
+    const pickPhoto = (key) => {
+      if (key === card.photo) return;
+      card.photo = key;
+      press(pictures, key);
+      fadePhoto();
+    };
+
+    const drawPictures = () => {
+      pictures.replaceChildren(...[...new Set([occasions[card.occasion].photo, ...photos])].map((key) =>
+        el('button', { class: 'pic', type: 'button', 'data-id': key, 'aria-label': `Photo ${key}`, 'aria-pressed': String(key === card.photo), onclick: () => pickPhoto(key) },
+          el('img', { src: `/b/photos/${key}.webp`, alt: '' }))));
+      pictures.scrollLeft = 0;
+    };
 
     const field = (label, key, max, tall) => {
       const input = el(tall ? 'textarea' : 'input', { maxlength: max, rows: tall ? 3 : null, autocomplete: 'off' });
@@ -140,12 +171,13 @@
     const note = field('Your note', 'note', LIMIT.note, true);
 
     const choose = (id) => {
+      if (id === card.occasion) return;
       const item = occasions[id];
       if (!card.note.trim() || card.note === occasions[card.occasion].note) { card.note = item.note; note.input.value = item.note; }
       Object.assign(card, { occasion: id, photo: item.photo, verse: item.verses[0] });
-      drawChips(); drawPictures(); draw();
+      press(chips, id); drawPictures(); draw(); fadePhoto();
     };
-    const drawChips = () => chips.replaceChildren(...ids.map((id) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(id === card.occasion), text: occasions[id].label, onclick: () => choose(id) })));
+    const drawChips = () => chips.replaceChildren(...ids.map((id) => el('button', { class: 'chip', type: 'button', 'data-id': id, 'aria-pressed': String(id === card.occasion), text: occasions[id].label, onclick: () => choose(id) })));
 
     const nextVerse = () => {
       const list = occasions[card.occasion].verses;
@@ -166,8 +198,8 @@
     };
 
     drawChips(); drawPictures(); draw();
-    show(el('h1', { text: card.to ? `A blessing for ${card.to}` : 'Send a blessing' }), holder, chips,
-      el('form', { onsubmit: (event) => event.preventDefault() }, to.node, from.node, note.node), pictures,
+    show(el('h1', { text: card.to ? `A blessing for ${card.to}` : 'Send a blessing' }), holder, chips, pictures,
+      el('form', { onsubmit: (event) => event.preventDefault() }, to.node, from.node, note.node),
       el('div', { class: 'btns' },
         el('button', { class: 'btn main', type: 'button', text: 'Send card', onclick: send }),
         el('button', { class: 'btn', type: 'button', text: 'Try another verse', onclick: nextVerse })), status);
