@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PhotoKey } from '@/data/photos';
 import { exploreOpen, hideExplore, showExplore, subscribeExplore } from '@/lib/explore';
+import { useGuideOpen } from '@/lib/useGuide';
 import { useToday } from '@/lib/useToday';
 import { colors, fonts, motion, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
@@ -14,6 +15,7 @@ import { Photo } from './Photo';
 import { PillButton } from './PillButton';
 import { Press } from './Press';
 import { T } from './T';
+import { QuickLinks } from './TodayCards';
 
 /** Leaves some of the page in view below the menu, so it's clear where it came from. */
 const MAX_SHARE = 0.9;
@@ -86,6 +88,7 @@ function Panel() {
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const today = useToday();
+  const guideOpen = useGuideOpen();
 
   const go = (href: Href) => {
     Haptics.selectionAsync();
@@ -106,6 +109,7 @@ function Panel() {
           </Press>
         </View>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.sections} showsVerticalScrollIndicator={false}>
+          {guideOpen ? <QuickLinks links={[{ icon: 'chat', title: 'Chat with the Bible guide', detail: 'Ask about a verse, or share what is on your heart.', onPress: () => go('/ask') }]} /> : null}
           {placesFor(today).map((section) => (
             <View key={section.title} style={styles.section}>
               <T variant="label" color={colors.muted} accessibilityRole="header">{section.title}</T>

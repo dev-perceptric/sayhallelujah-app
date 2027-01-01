@@ -298,14 +298,13 @@ function Day({ today }: { today: DayKey }) {
             />
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
+          {guideOpen ? (
+            <QuickLinks links={[{ icon: 'chat', title: 'Chat with the Bible guide', detail: 'Ask about a verse, or share what is on your heart.', onPress: () => router.push('/ask') }]} />
+          ) : null}
           {streak.doneToday ? <DropIn order={1}><TomorrowCard today={today} /></DropIn> : null}
           <HolyDaySoonCard today={today} />
           <RecapCard />
           <LookBackCard today={today} />
-
-          {guideOpen ? (
-            <QuickLinks links={[{ icon: 'chat', title: "What's on your heart?", detail: 'Ask about the Bible, or get help putting a prayer into words.', onPress: () => router.push('/ask') }]} />
-          ) : null}
 
           {evening ? tonightTiles : null}
           {devotional ? (
