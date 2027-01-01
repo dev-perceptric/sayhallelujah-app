@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
+import { Mark } from '@/components/Mark';
 import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
@@ -15,7 +15,7 @@ export default function Welcome() {
   return (
     <Photo name="heroClose" scrim="bottom" style={styles.root} label="A woman raising her arms to the sky in a golden field">
       <View style={[styles.content, { paddingBottom: insets.bottom + space.lg }]}>
-        <Icon name="sparkle" size={size.iconLarge} color={colors.sageSoft} />
+        <Mark size={size.step} />
         <T variant="display" color={colors.white} style={styles.title} accessibilityRole="header">
           Say Hallelujah.{'\n'}
           <T variant="display" color={colors.white} style={styles.second}>Every day.</T>

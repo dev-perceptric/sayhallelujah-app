@@ -36,7 +36,7 @@ function VerseCard({ verse }: { verse: GuideVerse }) {
   return (
     <Card onPress={open} label={`${refLabel(verse)}. ${passageText(data)}. Opens the chapter`} style={styles.verse}>
       <T variant="quote" numberOfLines={MAX_VERSE_LINES}>{passageText(data)}</T>
-      <T variant="sub" color={colors.sageText}>{refLabel(verse)} · {version}</T>
+      <T variant="sub" color={colors.accentText}>{refLabel(verse)} · {version}</T>
     </Card>
   );
 }
@@ -62,7 +62,7 @@ function PrayerCard({ prayer }: { prayer: string }) {
   };
   return (
     <View style={styles.prayer}>
-      <T variant="label" color={colors.sageText}>A prayer for you to say</T>
+      <T variant="label" color={colors.accentText}>A prayer for you to say</T>
       <T variant="reading">{prayer}</T>
       <View style={styles.actions}>
         <PillButton icon={saved ? 'check' : 'bookmark'} label={saved ? 'Saved' : 'Save'} onPress={saved ? () => undefined : save} />
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   mine: { alignSelf: 'flex-end', maxWidth: '85%', paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md, borderBottomRightRadius: space.xs, backgroundColor: colors.ink },
   answer: { gap: space.md },
   verse: { gap: space.sm },
-  prayer: { gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
+  prayer: { gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.accentSoft },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   suggestion: { paddingVertical: space.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm },

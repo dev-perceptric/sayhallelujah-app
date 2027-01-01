@@ -74,7 +74,7 @@ export default function Blocked() {
                 onPress={() => confirmUnblock(person)}
                 hitSlop={space.sm}
                 style={({ pressed }) => [styles.unblock, { opacity: pressed ? alpha.pressed : 1 }]}>
-                <T variant="sub" color={colors.sageText} style={styles.bold}>Unblock</T>
+                <T variant="sub" color={colors.accentText} style={styles.bold}>Unblock</T>
               </Pressable>
             </View>
           ))}

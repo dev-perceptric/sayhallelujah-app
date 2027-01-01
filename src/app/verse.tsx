@@ -114,7 +114,7 @@ export default function VerseSheet() {
 }
 
 const styles = StyleSheet.create({
-  root: { padding: space.xl, gap: space.lg, backgroundColor: colors.cream },
+  root: { padding: space.xl, gap: space.lg, backgroundColor: colors.page },
   flex: { flex: 1 },
   swatches: { flexDirection: 'row', gap: space.md },
   swatch: { width: size.touch, height: size.touch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: size.border, borderColor: 'transparent' },

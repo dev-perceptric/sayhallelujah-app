@@ -112,7 +112,7 @@ export default function CircleMembers() {
           <Button label="Share invite" icon="share" onPress={invite} style={styles.stretch} />
           {circle.owner ? (
             <Press accessibilityRole="button" onPress={newCode} hitSlop={space.sm}>
-              <T variant="sub" color={colors.sageText} style={styles.semibold}>Make a new code</T>
+              <T variant="sub" color={colors.accentText} style={styles.semibold}>Make a new code</T>
             </Press>
           ) : null}
         </View>

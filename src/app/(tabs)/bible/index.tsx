@@ -40,7 +40,7 @@ const SCROLL_LEAD = 140;
 
 /** The verse being read or pressed gets a soft tint; a highlighted verse keeps its color. */
 const verseTint = (active: boolean, highlight: Highlight | undefined) => {
-  if (active) return { backgroundColor: colors.sageSoft };
+  if (active) return { backgroundColor: colors.accentSoft };
   return highlight ? { backgroundColor: highlightColors[highlight] } : undefined;
 };
 
@@ -122,7 +122,7 @@ export default function Bible() {
       <Screen ref={scroller} contentStyle={[styles.content, listening && styles.contentListening]}>
         {tipSeen ? null : (
           <View style={styles.tip}>
-            <Icon name="sparkle" size={size.iconSmall} color={colors.sageText} />
+            <Icon name="sparkle" size={size.iconSmall} color={colors.accentText} />
             <T variant="sub" style={styles.flex}>Tap any verse to highlight it, add a note or share it.</T>
             <Press accessibilityRole="button" accessibilityLabel="Close tip" hitSlop={space.md} onPress={() => actions.seeTip(VERSE_TIP)}>
               <Icon name="close" size={size.iconSmall} color={colors.muted} />
@@ -203,12 +203,12 @@ const styles = StyleSheet.create({
   semibold: { fontFamily: fonts.sansSemibold },
   headerRight: { flexDirection: 'row', alignItems: 'center' },
   titleBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch, paddingHorizontal: space.md, borderRadius: radius.pill },
-  tip: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, marginBottom: space.lg, borderRadius: radius.sm, backgroundColor: colors.sageSoft },
+  tip: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, marginBottom: space.lg, borderRadius: radius.sm, backgroundColor: colors.accentSoft },
   headerBtn: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   versionBtn: { minWidth: size.touch, minHeight: size.chip - space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fieldBg },
   loading: { marginTop: space.huge },
   reading: { ...type.reading, color: colors.ink },
-  num: { fontFamily: fonts.sansSemibold, fontSize: type.caption.fontSize, color: colors.sageText },
+  num: { fontFamily: fonts.sansSemibold, fontSize: type.caption.fontSize, color: colors.accentText },
   nav: { flexDirection: 'row', gap: space.md, marginTop: space.xl },
   contentListening: { paddingBottom: BAR_ROOM },
   listen: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: space.sm, minHeight: size.chip, paddingLeft: space.xs, paddingRight: space.lg, marginBottom: space.lg, borderRadius: radius.pill, backgroundColor: colors.card },

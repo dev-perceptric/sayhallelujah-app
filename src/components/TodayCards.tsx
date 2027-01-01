@@ -48,7 +48,7 @@ export function LookBackCard({ today }: { today: DayKey }) {
   if (!found) return null;
   return (
     <Press accessibilityRole="button" accessibilityHint="Opens your gratitude journal" onPress={() => router.push('/me/journal')} style={styles.lookBack}>
-      <T variant="label" color={colors.sageText}>{found.label} you gave thanks for</T>
+      <T variant="label" color={colors.accentText}>{found.label} you gave thanks for</T>
       <T variant="quote" numberOfLines={3}>{found.text}</T>
     </Press>
   );
@@ -66,14 +66,17 @@ export function PlanCard({ plan, today }: { plan: Plan; today: DayKey }) {
   const title = going ? day.title : plan.title;
   return (
     <Press accessibilityRole="button" accessibilityLabel={going ? `Continue ${plan.title}. ${day.title}` : `${plan.title}, open plan`} onPress={() => router.push(going ? `/plan/${plan.id}/${next}` : `/plan/${plan.id}`)}>
-      <Photo name={plan.photo} scrim="left" radius={radius.lg} style={styles.plan}>
-        <T variant="label" color={colors.white}>{note}</T>
-        <T variant="title" color={colors.white}>{title}</T>
-        <View style={styles.planFoot}>
-          <View style={styles.flex}><Progress value={count / planLength(plan)} light /></View>
-          <T variant="caption" color={colors.white}>{count} of {planLength(plan)} read</T>
+      <View style={styles.plan}>
+        <Photo name={plan.photo} radius={radius.sm} style={styles.planPhoto} />
+        <View style={styles.planWords}>
+          <T variant="headline" numberOfLines={2}>{title}</T>
+          <T variant="sub" color={colors.muted} numberOfLines={1}>{note}</T>
+          <View style={styles.planFoot}>
+            <View style={styles.flex}><Progress value={count / planLength(plan)} /></View>
+            <T variant="caption" color={colors.muted}>{count} of {planLength(plan)}</T>
+          </View>
         </View>
-      </Photo>
+      </View>
     </Press>
   );
 }
@@ -103,7 +106,7 @@ export function QuickLinks({ links }: { links: readonly QuickLink[] }) {
       {links.map((link, index) => (
         <View key={link.title} style={index > 0 && styles.linkLine}>
           <Press accessibilityRole="button" accessibilityLabel={`${link.title}. ${link.detail}`} onPress={link.onPress} style={styles.link}>
-            <View style={styles.linkIcon}><Icon name={link.icon} color={colors.sageText} /></View>
+            <View style={styles.linkIcon}><Icon name={link.icon} color={colors.accentText} /></View>
             <View style={styles.flex}>
               <T variant="headline">{link.title}</T>
               <T variant="sub" color={colors.muted}>{link.detail}</T>
@@ -119,9 +122,11 @@ export function QuickLinks({ links }: { links: readonly QuickLink[] }) {
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: space.xxs },
   tomorrow: { minHeight: size.banner, justifyContent: 'center', gap: space.xs, padding: space.lg },
-  lookBack: { gap: space.xs, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
-  plan: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.sm },
-  planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },
+  lookBack: { gap: space.xs, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.accentSoft },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: space.lg, padding: space.md, borderRadius: radius.md, backgroundColor: colors.card },
+  planPhoto: { width: size.category, height: size.category },
+  planWords: { flex: 1, gap: space.xs, paddingRight: space.xs },
+  planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xs },
   invite: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: colors.peach, overflow: 'hidden' },
   fan: { flexDirection: 'row' },
   fanLeft: { transform: [{ rotate: '-7deg' }] },
@@ -129,5 +134,5 @@ const styles = StyleSheet.create({
   links: { paddingHorizontal: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
   link: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg },
   linkLine: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line },
-  linkIcon: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' },
+  linkIcon: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
 });

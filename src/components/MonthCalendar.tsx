@@ -65,7 +65,7 @@ function Day({ day, today, streak, holyDay }: { day: DayKey; today: DayKey; stre
   const face = (
     <>
       <View style={[styles.dot, prayed && styles.dotPrayed, grace && styles.dotGrace, day === today && styles.dotToday]}>
-        <T variant="caption" color={prayed ? colors.night : day > today && !holyDay ? colors.muted : colors.ink} style={holyDay && styles.strong}>{fromKey(day).getDate()}</T>
+        <T variant="caption" color={prayed ? colors.white : day > today && !holyDay ? colors.muted : colors.ink} style={holyDay && styles.strong}>{fromKey(day).getDate()}</T>
       </View>
       <View style={[styles.gold, holyDay && styles.goldOn]} />
     </>
@@ -82,9 +82,9 @@ const styles = StyleSheet.create({
   month: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { width: CELL_WIDTH, alignItems: 'center', justifyContent: 'center', minHeight: size.touch, gap: space.xxs },
   dot: { width: size.day - space.xs, height: size.day - space.xs, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  dotPrayed: { backgroundColor: colors.sage },
-  dotGrace: { backgroundColor: colors.sageSoft },
-  dotToday: { borderWidth: size.border, borderColor: colors.sage },
+  dotPrayed: { backgroundColor: colors.accent },
+  dotGrace: { backgroundColor: colors.accentSoft },
+  dotToday: { borderWidth: size.border, borderColor: colors.accent },
   strong: { fontFamily: fonts.sansSemibold },
   gold: { width: space.sm - space.xxs, height: space.sm - space.xxs, borderRadius: radius.pill },
   goldOn: { backgroundColor: colors.halo },

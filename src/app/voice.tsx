@@ -41,7 +41,7 @@ export default function VoiceSheet() {
                 <VoiceFace voice={voice} width={size.faceLarge} />
                 <View style={styles.name}>
                   <T variant="title3">{voice}</T>
-                  {on ? <Icon name="check" size={size.iconSmall} color={colors.sageText} weight="semibold" /> : null}
+                  {on ? <Icon name="check" size={size.iconSmall} color={colors.accentText} weight="semibold" /> : null}
                 </View>
                 <T variant="sub" color={colors.muted} center>{VOICE_INFO[voice].detail}</T>
               </Press>
@@ -55,9 +55,9 @@ export default function VoiceSheet() {
 }
 
 const styles = StyleSheet.create({
-  root: { padding: space.xl, gap: space.lg, backgroundColor: colors.cream },
+  root: { padding: space.xl, gap: space.lg, backgroundColor: colors.page },
   row: { flexDirection: 'row', gap: space.md },
   card: { flex: 1, alignItems: 'center', gap: space.sm, paddingVertical: space.xl, paddingHorizontal: space.md, borderRadius: radius.lg, borderWidth: size.border, borderColor: 'transparent', backgroundColor: colors.card },
-  cardOn: { borderColor: colors.sage, backgroundColor: colors.sageSoft },
+  cardOn: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   name: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
 });

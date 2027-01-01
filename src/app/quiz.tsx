@@ -36,7 +36,7 @@ function AnswerVerse({ passage }: { passage: PassageRef }) {
   return (
     <Press accessibilityRole="button" accessibilityHint="Opens the chapter" onPress={() => openChapter(passage)} style={styles.verse}>
       <T variant="quote">{passageText(data)}</T>
-      <T variant="sub" color={colors.sageText}>{refLabel(passage)} · {version}</T>
+      <T variant="sub" color={colors.accentText}>{refLabel(passage)} · {version}</T>
     </Press>
   );
 }
@@ -54,7 +54,7 @@ function Answer({ text, right, chosen, answered, onPress }: { text: string; righ
       onPress={onPress}
       style={[styles.answer, showRight && styles.right, missed && styles.missed, answered && !right && !chosen && styles.faded]}>
       <T variant="headline" style={styles.flex}>{text}</T>
-      {showRight ? <Icon name="check" size={size.icon} color={colors.sageText} weight="semibold" /> : null}
+      {showRight ? <Icon name="check" size={size.icon} color={colors.accentText} weight="semibold" /> : null}
       {missed ? <Icon name="close" size={size.iconSmall} color={colors.muted} weight="semibold" /> : null}
     </Press>
   );
@@ -65,22 +65,22 @@ function Result({ quiz, answers }: { quiz: Quiz; answers: readonly number[] }) {
   return (
     <Animated.View entering={revealIn} style={styles.block}>
       <View style={styles.score} accessible accessibilityLabel={`${scoreLine(score, answers.length)} You got ${score} of ${answers.length}.`}>
-        <T variant="display" color={colors.sageText}>{score} of {answers.length}</T>
+        <T variant="display" color={colors.accentText}>{score} of {answers.length}</T>
         <T variant="title">{scoreLine(score, answers.length)}</T>
         <T variant="callout" color={colors.muted} center>A new quiz comes tomorrow. Tap any question to read its chapter.</T>
       </View>
-      <Button label="Share my score" icon="share" variant="sage" onPress={() => shareText(shareQuiz(quiz.title, answers))} />
+      <Button label="Share my score" icon="share" variant="accent" onPress={() => shareText(shareQuiz(quiz.title, answers))} />
       {quiz.rows.map((row, index) => {
         const right = answers[index] === 0;
         return (
           <Press key={row[0]} accessibilityRole="button" accessibilityLabel={`${row[0]} ${row[1][0]}. ${right ? 'You got this one.' : 'You missed this one.'}`} accessibilityHint="Opens the chapter" onPress={() => openChapter(passageOf(row))} style={styles.review}>
             <View style={[styles.mark, right && styles.markRight]}>
-              <Icon name={right ? 'check' : 'book'} size={size.iconSmall} color={right ? colors.sageText : colors.muted} weight="semibold" />
+              <Icon name={right ? 'check' : 'book'} size={size.iconSmall} color={right ? colors.accentText : colors.muted} weight="semibold" />
             </View>
             <View style={styles.flex}>
               <T variant="sub" color={colors.muted}>{row[0]}</T>
               <T variant="headline">{row[1][0]}</T>
-              <T variant="caption" color={colors.sageText}>{refLabel(passageOf(row))}</T>
+              <T variant="caption" color={colors.accentText}>{refLabel(passageOf(row))}</T>
             </View>
             <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
           </Press>
@@ -134,7 +134,7 @@ export default function DailyQuiz() {
               </View>
               {isAnswered ? (
                 <Animated.View entering={revealIn} style={styles.block}>
-                  <T variant="headline" color={colors.sageText} accessibilityLiveRegion="polite">{chosen === 0 ? "That's right!" : `Good try. It's "${row[1][0]}."`}</T>
+                  <T variant="headline" color={colors.accentText} accessibilityLiveRegion="polite">{chosen === 0 ? "That's right!" : `Good try. It's "${row[1][0]}."`}</T>
                   <AnswerVerse passage={passageOf(row)} />
                   <Button label={at + 1 < quiz.rows.length ? 'Next question' : 'See my score'} onPress={() => setAt(at + 1)} />
                 </Animated.View>
@@ -151,19 +151,19 @@ export default function DailyQuiz() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: space.xs },
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.page },
   content: { padding: space.lg, paddingBottom: space.huge, gap: space.xl },
   photo: { height: size.verseMin, padding: space.lg, justifyContent: 'flex-end', gap: space.xs },
   progress: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   block: { gap: space.lg },
   answers: { gap: space.md },
   answer: { minHeight: size.thumb, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md, borderWidth: size.border, borderColor: colors.line, backgroundColor: colors.card },
-  right: { borderColor: colors.sage, backgroundColor: colors.sageSoft },
+  right: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
   missed: { backgroundColor: colors.peach, borderColor: colors.peach },
   faded: { opacity: alpha.faint },
   verse: { gap: space.sm, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
   score: { alignItems: 'center', gap: space.sm, paddingVertical: space.md },
   review: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
   mark: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fieldBg },
-  markRight: { backgroundColor: colors.sageSoft },
+  markRight: { backgroundColor: colors.accentSoft },
 });

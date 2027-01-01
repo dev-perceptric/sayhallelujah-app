@@ -69,11 +69,11 @@ export default function PlanScreen() {
               </View>
               <View style={[styles.card, next && styles.cardNext]}>
               <View style={styles.flex}>
-                {next ? <T variant="label" color={colors.sageText}>{nextLabel}</T> : null}
+                {next ? <T variant="label" color={colors.accentText}>{nextLabel}</T> : null}
                 <T variant="headline" color={complete ? colors.muted : colors.ink}>{day.title}</T>
                 <T variant="sub" color={colors.muted}>{day.name ? `${day.name} · ` : ''}{refLabel(day.passage)} · {plan.minutes} min</T>
               </View>
-              {next ? <View style={styles.play}><Icon name="play" size={size.icon} color={colors.night} /></View> : <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />}
+              {next ? <View style={styles.play}><Icon name="play" size={size.icon} color={colors.white} /></View> : <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />}
               </View>
             </Press>
             </Fragment>
@@ -86,7 +86,7 @@ export default function PlanScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.cream },
+  root: { flex: 1, backgroundColor: colors.page },
   header: { minHeight: size.planHeader, padding: space.xl, paddingTop: size.planHeader / space.xxs, justifyContent: 'flex-end', gap: space.md },
   title: { lineHeight: size.touch },
   list: { padding: space.lg, paddingTop: space.xxl, paddingBottom: space.huge },
@@ -95,14 +95,14 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.md },
   rail: { alignItems: 'center' },
   line: { flex: 1, width: size.border, backgroundColor: colors.line },
-  lineDone: { backgroundColor: colors.sage },
+  lineDone: { backgroundColor: colors.accent },
   hidden: { opacity: 0 },
   card: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, marginVertical: space.sm, paddingHorizontal: space.lg, paddingVertical: space.xl, borderRadius: radius.md, backgroundColor: colors.card },
-  cardNext: { backgroundColor: colors.sageSoft, paddingVertical: space.xxl },
-  play: { width: size.play, height: size.play, borderRadius: radius.pill, backgroundColor: colors.sage, alignItems: 'center', justifyContent: 'center' },
+  cardNext: { backgroundColor: colors.accentSoft, paddingVertical: space.xxl },
+  play: { width: size.play, height: size.play, borderRadius: radius.pill, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   badge: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.fieldBg, alignItems: 'center', justifyContent: 'center' },
-  badgeDone: { backgroundColor: colors.sageText },
-  badgeNext: { backgroundColor: colors.card, borderWidth: size.border + size.hairline, borderColor: colors.sage },
+  badgeDone: { backgroundColor: colors.accentText },
+  badgeNext: { backgroundColor: colors.card, borderWidth: size.border + size.hairline, borderColor: colors.accent },
   flex: { flex: 1, gap: space.sm },
   semibold: { fontFamily: fonts.sansSemibold },
 });

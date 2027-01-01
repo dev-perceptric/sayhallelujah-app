@@ -51,7 +51,7 @@ function ReviewCard({ post, onDecide }: { post: ReviewPost; onDecide: (post: Rev
       ) : null}
       <View style={styles.actions}>
         <Button label={choice.no} variant="outline" onPress={() => onDecide(post, 'rejected')} style={styles.flex} />
-        <Button label={choice.yes} variant="sage" onPress={() => onDecide(post, 'approved')} style={styles.flex} />
+        <Button label={choice.yes} variant="accent" onPress={() => onDecide(post, 'approved')} style={styles.flex} />
       </View>
     </View>
   );
@@ -126,9 +126,9 @@ const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg, gap: space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
-  badge: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.xxs, backgroundColor: colors.sageSoft },
+  badge: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.xxs, backgroundColor: colors.accentSoft },
   badgeHidden: { backgroundColor: colors.peach },
-  reasons: { gap: space.xxs, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.cream },
+  reasons: { gap: space.xxs, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.page },
   reasonsDanger: { backgroundColor: colors.peach },
   actions: { flexDirection: 'row', gap: space.md },
 });

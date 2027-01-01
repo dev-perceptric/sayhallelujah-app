@@ -203,29 +203,29 @@ function PostCard({ post, prayed, mine, wall, moderator }: { post: WallPost; pra
       <T variant="quote" numberOfLines={expanded || !long ? undefined : PREVIEW_LINES}>{post.text}</T>
       {long ? (
         <Press accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded((value) => !value)} hitSlop={space.sm} style={styles.readMore}>
-          <T variant="sub" color={colors.sageText} style={styles.semibold}>{expanded ? 'Show less' : 'Read more'}</T>
-          <Chevron open={expanded} color={colors.sageText} />
+          <T variant="sub" color={colors.accentText} style={styles.semibold}>{expanded ? 'Show less' : 'Read more'}</T>
+          <Chevron open={expanded} color={colors.accentText} />
         </Press>
       ) : null}
 
       {post.answeredAt ? (
         <View style={styles.answeredNote}>
-          <T variant="sub" color={colors.sageText} style={styles.semibold}>🙌 God answered this</T>
+          <T variant="sub" color={colors.accentText} style={styles.semibold}>🙌 God answered this</T>
           {post.answerNote ? <T variant="callout">{post.answerNote}</T> : null}
         </View>
       ) : null}
 
       {waiting ? (
         <View style={styles.pending}>
-          <Icon name="lock" size={size.iconSmall} color={colors.sageText} />
-          <T variant="caption" color={colors.sageText} style={styles.flex}>{STATUS_NOTE[post.status]}</T>
+          <Icon name="lock" size={size.iconSmall} color={colors.accentText} />
+          <T variant="caption" color={colors.accentText} style={styles.flex}>{STATUS_NOTE[post.status]}</T>
         </View>
       ) : (
         <View style={styles.postFoot}>
           <Tick variant="caption" color={colors.muted} value={`${plural(post.prayers, 'person', 'people')} prayed`} />
           {mine ? null : (
             <View>
-              <PulseRing trigger={prayed} color={colors.sageText} grow={PILL_RING_GROW} />
+              <PulseRing trigger={prayed} color={colors.accentText} grow={PILL_RING_GROW} />
               <Press
                 accessibilityRole="button"
                 accessibilityState={{ selected: prayed }}
@@ -247,7 +247,7 @@ function PostCard({ post, prayed, mine, wall, moderator }: { post: WallPost; pra
 function Quiet({ topic }: { topic: string | null }) {
   return (
     <DropIn order={FIRST_CARD_ORDER} style={styles.quiet}>
-      <View style={styles.quietIcon}><Icon name="hands" color={colors.sageText} size={size.iconLarge} /></View>
+      <View style={styles.quietIcon}><Icon name="hands" color={colors.accentText} size={size.iconLarge} /></View>
       <T variant="title" center>{topic ? `Nothing about ${topic.toLowerCase()} yet` : 'The wall is quiet right now 🕊️'}</T>
       <T variant="sub" color={colors.muted} center>
         Requests show up here after a quick read from our team. Share what you need prayer for, and people will pray with you.
@@ -370,7 +370,7 @@ function Mine() {
 
       {prayers.length === 0 ? (
         <DropIn order={FIRST_CARD_ORDER} style={styles.quiet}>
-          <View style={styles.quietIcon}><Icon name="pencil" color={colors.sageText} size={size.iconLarge} /></View>
+          <View style={styles.quietIcon}><Icon name="pencil" color={colors.accentText} size={size.iconLarge} /></View>
           <T variant="title" center>Start your prayer list</T>
           <T variant="sub" color={colors.muted} center>
             Write down the people and things you are praying for. When God comes through, mark it answered and look back on it later.
@@ -387,7 +387,7 @@ function Mine() {
       {answered.length > 0 ? (
         <Animated.View layout={dropdownLayout}>
           <Press accessibilityRole="button" accessibilityState={{ expanded: showAnswered }} onPress={() => setShowAnswered((value) => !value)} style={styles.answeredHead}>
-            <Icon name="sparkle" size={size.iconSmall} color={colors.sageText} />
+            <Icon name="sparkle" size={size.iconSmall} color={colors.accentText} />
             <T variant="headline" style={styles.flex}>🙌 Answered prayers · {answered.length}</T>
             <Chevron open={showAnswered} />
           </Press>
@@ -470,7 +470,7 @@ export default function Pray() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1, gap: space.xxs },
   semibold: { fontFamily: fonts.sansSemibold },
   hero: { paddingHorizontal: space.xl, paddingBottom: space.huge, justifyContent: 'space-between' },
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
   heroBottom: { gap: space.sm },
   heroLine: { opacity: alpha.soft },
   glassBtn: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.glass, alignItems: 'center', justifyContent: 'center' },
-  sheet: { marginTop: -space.xxl, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.md, backgroundColor: colors.cream, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
+  sheet: { marginTop: -space.xxl, paddingTop: space.lg, paddingHorizontal: space.lg, gap: space.md, backgroundColor: colors.page, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg },
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   loading: { marginVertical: space.xxl },
   post: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg, gap: space.md },
@@ -486,12 +486,12 @@ const styles = StyleSheet.create({
   avatar: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, backgroundColor: colors.peach, alignItems: 'center', justifyContent: 'center' },
   more: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center', marginRight: -space.md },
   readMore: { flexDirection: 'row', alignItems: 'center', gap: space.xs, alignSelf: 'flex-start' },
-  pending: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.sageSoft, borderRadius: radius.sm, padding: space.md },
+  pending: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.accentSoft, borderRadius: radius.sm, padding: space.md },
   postFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   prayBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.chip, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line },
-  prayBtnOn: { backgroundColor: colors.sageText, borderColor: colors.sageText },
+  prayBtnOn: { backgroundColor: colors.accentText, borderColor: colors.accentText },
   quiet: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl, paddingHorizontal: space.lg, backgroundColor: colors.card, borderRadius: radius.lg },
-  quietIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+  quietIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   quietBtn: { alignSelf: 'stretch', marginTop: space.sm },
   composer: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: colors.card, borderRadius: radius.md, paddingLeft: space.lg, paddingRight: space.sm, paddingVertical: space.sm },
   input: { flex: 1, minHeight: size.touch, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink },
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   prayerHead: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.lg },
   prayerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingBottom: space.lg, paddingLeft: size.icon + space.md },
   dot: { width: size.icon, height: size.icon, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  dotDone: { backgroundColor: colors.sage, borderColor: colors.sage },
+  dotDone: { backgroundColor: colors.accent, borderColor: colors.accent },
   answeredNote: { gap: space.xxs, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.peach },
   answeredHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: size.touch, marginTop: space.sm, paddingHorizontal: space.xs },
 });

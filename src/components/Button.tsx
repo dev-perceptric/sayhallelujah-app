@@ -1,12 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { StyleSheet, type ColorValue, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, fonts, radius, size, space, alpha } from '@/theme';
+import { colors, radius, size, space, alpha } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Press } from './Press';
 import { T } from './T';
 
-type Variant = 'ink' | 'white' | 'card' | 'sage' | 'outline' | 'danger' | 'ghost' | 'glass';
+type Variant = 'ink' | 'white' | 'card' | 'accent' | 'outline' | 'danger' | 'ghost' | 'glass';
 
 type Props = {
   label: string;
@@ -25,14 +25,14 @@ const FILL: Record<Variant, { bg: ColorValue; fg: ColorValue; border?: ColorValu
   ink: { bg: colors.ink, fg: colors.onInk },
   white: { bg: colors.white, fg: colors.night },
   card: { bg: colors.card, fg: colors.ink },
-  sage: { bg: colors.sage, fg: colors.night },
+  accent: { bg: colors.accent, fg: colors.white },
   outline: { bg: 'transparent', fg: colors.ink, border: colors.ink },
   danger: { bg: colors.danger, fg: colors.white },
   ghost: { bg: 'transparent', fg: colors.muted },
   glass: { bg: colors.glass, fg: colors.white },
 };
 
-export function Button({ label, onPress, variant = 'ink', icon, trailing, haptic, disabled, style, accessibilityHint }: Props) {
+export function Button({ label, onPress, variant = 'accent', icon, trailing, haptic, disabled, style, accessibilityHint }: Props) {
   const fill = FILL[variant];
   const press = () => {
     if (haptic) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -48,7 +48,7 @@ export function Button({ label, onPress, variant = 'ink', icon, trailing, haptic
       onPress={press}
       style={[styles.base, { backgroundColor: fill.bg, borderColor: fill.border ?? 'transparent', opacity: disabled ? alpha.pressed : 1 }, style]}>
       {icon && !trailing ? <Icon name={icon} color={fill.fg} size={size.icon} /> : null}
-      <T variant="button" color={fill.fg} style={variant === 'sage' && styles.serif}>
+      <T variant="button" color={fill.fg}>
         {label}
       </T>
       {icon && trailing ? <Icon name={icon} color={fill.fg} size={size.icon} /> : null}
@@ -68,5 +68,4 @@ const styles = StyleSheet.create({
     gap: space.sm,
     overflow: 'hidden',
   },
-  serif: { fontFamily: fonts.heading, fontSize: space.xl, lineHeight: space.xxl },
 });

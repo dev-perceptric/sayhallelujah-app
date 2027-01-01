@@ -5,9 +5,9 @@ import { colors, fonts } from '@/theme';
 export default function TabsLayout() {
   return (
     <NativeTabs
-      tintColor={colors.ink}
-      iconColor={{ default: colors.muted, selected: colors.ink }}
-      labelStyle={{ default: { fontFamily: fonts.sansMedium, color: colors.muted }, selected: { fontFamily: fonts.sansMedium, color: colors.ink } }}
+      tintColor={colors.accentText}
+      iconColor={{ default: colors.muted, selected: colors.accentText }}
+      labelStyle={{ default: { fontFamily: fonts.sansMedium, color: colors.muted }, selected: { fontFamily: fonts.sansMedium, color: colors.accentText } }}
       backgroundColor={colors.card}
       minimizeBehavior="never">
       <NativeTabs.Trigger name="today">

@@ -30,7 +30,7 @@ export default function HolyDayScreen() {
     <Screen contentStyle={styles.page}>
       <Arch photo={holyDay.photo} width={size.verseCard + size.touch} height={size.planHeader} style={styles.arch} />
       <View style={styles.head}>
-        <T variant="label" color={colors.sageText} center>{date}{when.startsWith('In') || day === today ? ` · ${when}` : ''}</T>
+        <T variant="label" color={colors.accentText} center>{date}{when.startsWith('In') || day === today ? ` · ${when}` : ''}</T>
         <T variant="largeTitle" center accessibilityRole="header">{holyDay.name}</T>
         <T variant="quote" center>{holyDay.about}</T>
       </View>
@@ -38,7 +38,7 @@ export default function HolyDayScreen() {
         <T variant="verse" center>{standalone(passageText(data))}</T>
         <T variant="sub" color={colors.muted} center>{refLabel(holyDay.passage)} · {version}</T>
       </View>
-      <Button label="Send a blessing card" icon="mail" variant="sage" onPress={() => router.push({ pathname: '/blessing', params: { day } })} />
+      <Button label="Send a blessing card" icon="mail" variant="accent" onPress={() => router.push({ pathname: '/blessing', params: { day } })} />
       {plan ? <Button label={plan.label} variant="outline" onPress={() => router.push(`/plan/${plan.id}`)} /> : null}
       <T variant="caption" color={colors.muted} center>Dates follow the Western church calendar. Orthodox churches often keep Easter on another day.</T>
     </Screen>
@@ -49,5 +49,5 @@ const styles = StyleSheet.create({
   page: { gap: space.lg },
   arch: { alignSelf: 'center' },
   head: { gap: space.sm },
-  verse: { gap: space.sm, padding: space.xl, borderRadius: radius.md, backgroundColor: colors.sageSoft },
+  verse: { gap: space.sm, padding: space.xl, borderRadius: radius.md, backgroundColor: colors.accentSoft },
 });

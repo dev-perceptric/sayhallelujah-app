@@ -66,9 +66,9 @@ export type Backdrop = PhotoKey | Plain;
 
 /** Plain color cards and the text color that reads on each. */
 export const PLAIN_BACKDROPS: Record<Plain, { background: string; text: string; soft: string }> = {
-  cream: { background: light.cream, text: light.ink, soft: light.muted },
-  sage: { background: colors.sage, text: colors.white, soft: colors.white },
-  ink: { background: colors.night, text: light.cream, soft: light.cream },
+  cream: { background: light.page, text: light.ink, soft: light.muted },
+  sage: { background: colors.accent, text: colors.white, soft: colors.white },
+  ink: { background: colors.night, text: light.page, soft: light.page },
 };
 
 export const BACKDROPS: readonly Backdrop[] = [

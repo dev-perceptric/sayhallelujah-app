@@ -20,11 +20,11 @@ export function TimeField({ value, onChange, label }: TimeFieldProps) {
 
   return (
     <Press onPress={choose} accessibilityRole="button" accessibilityLabel={`${label}, ${clockLabel(value)}`} style={styles.pill}>
-      <T variant="callout" color={colors.sageText}>{clockLabel(value)}</T>
+      <T variant="callout" color={colors.accentText}>{clockLabel(value)}</T>
     </Press>
   );
 }
 
 const styles = StyleSheet.create({
-  pill: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.sm, backgroundColor: colors.cream },
+  pill: { paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.sm, backgroundColor: colors.page },
 });

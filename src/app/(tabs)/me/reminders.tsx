@@ -123,7 +123,7 @@ export default function Reminders() {
 const styles = StyleSheet.create({
   notice: { gap: space.sm },
   days: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xs },
-  day: { width: size.touch - space.xs, height: size.touch - space.xs, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream },
-  dayOn: { backgroundColor: colors.sage },
+  day: { width: size.touch - space.xs, height: size.touch - space.xs, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },
+  dayOn: { backgroundColor: colors.accent },
   web: { marginTop: space.md },
 });

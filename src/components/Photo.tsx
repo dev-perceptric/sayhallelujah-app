@@ -15,18 +15,19 @@ import Animated, {
 import { photos, type PhotoKey } from '@/data/photos';
 import { motion } from '@/theme';
 
-type Scrim = 'none' | 'card' | 'bottom' | 'full' | 'left' | 'hero' | 'player';
+type Scrim = 'none' | 'card' | 'bottom' | 'full' | 'left' | 'hero' | 'verse' | 'player';
 
 const SCRIMS: Record<Scrim, string | undefined> = {
   none: undefined,
   // A step card: darkest under the words, and dark enough for the arrow on the right.
-  card: 'linear-gradient(90deg, rgba(29,26,16,0.88) 0%, rgba(29,26,16,0.72) 45%, rgba(29,26,16,0.26) 100%)',
-  bottom: 'linear-gradient(180deg, rgba(29,26,16,0.05) 30%, rgba(29,26,16,0.62) 100%)',
-  full: 'linear-gradient(180deg, rgba(29,26,16,0.35) 0%, rgba(29,26,16,0.45) 50%, rgba(29,26,16,0.7) 100%)',
-  left: 'linear-gradient(90deg, rgba(29,26,16,0.62) 0%, rgba(29,26,16,0.15) 100%)',
-  hero: 'linear-gradient(180deg, rgba(29,26,16,0.4) 0%, rgba(29,26,16,0) 22%, rgba(29,26,16,0.05) 45%, rgba(29,26,16,0.68) 100%)',
+  card: 'linear-gradient(90deg, rgba(20,12,42,0.88) 0%, rgba(20,12,42,0.72) 45%, rgba(20,12,42,0.26) 100%)',
+  bottom: 'linear-gradient(180deg, rgba(20,12,42,0.05) 30%, rgba(20,12,42,0.62) 100%)',
+  full: 'linear-gradient(180deg, rgba(20,12,42,0.35) 0%, rgba(20,12,42,0.45) 50%, rgba(20,12,42,0.7) 100%)',
+  left: 'linear-gradient(90deg, rgba(20,12,42,0.62) 0%, rgba(20,12,42,0.15) 100%)',
+  verse: 'linear-gradient(180deg, rgba(20,12,42,0.34) 0%, rgba(20,12,42,0.1) 28%, rgba(20,12,42,0.5) 62%, rgba(20,12,42,0.82) 100%)',
+  hero: 'linear-gradient(180deg, rgba(20,12,42,0.4) 0%, rgba(20,12,42,0) 22%, rgba(20,12,42,0.05) 45%, rgba(20,12,42,0.68) 100%)',
   // Darker than `full`, so the prayer stays easy to read over a pale photo.
-  player: 'linear-gradient(180deg, rgba(29,26,16,0.62) 0%, rgba(29,26,16,0.66) 60%, rgba(29,26,16,0.8) 100%)',
+  player: 'linear-gradient(180deg, rgba(20,12,42,0.62) 0%, rgba(20,12,42,0.66) 60%, rgba(20,12,42,0.8) 100%)',
 };
 
 /** Slow zoom and pan, like a camera moving over a still photo. */

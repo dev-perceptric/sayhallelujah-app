@@ -44,10 +44,10 @@ function Agree() {
         <T variant="callout">Your messages go through our server to OpenAI, an outside company whose AI writes the answers. It also gets a scrambled code in place of your account, so it can spot misuse. Try to leave out full names and private details.</T>
         <T variant="callout">{"OpenAI doesn't train its AI on your messages, and usually deletes them within 30 days. We don't save them on our server. Your chat stays on this phone, and you can clear it any time."}</T>
       </View>
-      <Button label="Agree and start" variant="sage" onPress={actions.agreeToChat} />
+      <Button label="Agree and start" variant="accent" onPress={actions.agreeToChat} />
       <Button label="Not now" variant="ghost" onPress={() => router.back()} />
       <Press accessibilityRole="link" onPress={() => openLink(LINKS.privacy)} style={styles.center}>
-        <T variant="sub" color={colors.sageText}>Read our privacy policy</T>
+        <T variant="sub" color={colors.accentText}>Read our privacy policy</T>
       </Press>
     </Screen>
   );
@@ -149,7 +149,7 @@ export default function Ask() {
           {atRisk ? <HelpLine light /> : null}
           {waiting ? (
             <View style={styles.waiting} accessibilityLiveRegion="polite">
-              <ActivityIndicator color={colors.sageText} />
+              <ActivityIndicator color={colors.accentText} />
               <T variant="sub" color={colors.muted}>Finding the right words...</T>
             </View>
           ) : null}
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   welcome: { flexGrow: 1, justifyContent: 'center', gap: space.md },
   starters: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
   waiting: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  composer: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm, backgroundColor: colors.cream },
+  composer: { gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm, backgroundColor: colors.page },
   field: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, padding: space.xs, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.card },
   input: { flex: 1, minHeight: size.touch, maxHeight: MAX_INPUT_HEIGHT, paddingHorizontal: space.md, paddingTop: space.md, paddingBottom: space.md, fontFamily: fonts.sans, fontSize: type.body.fontSize, color: colors.ink },
   send: { width: size.touch, height: size.touch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },

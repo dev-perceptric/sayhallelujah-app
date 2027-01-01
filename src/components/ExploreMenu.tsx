@@ -20,7 +20,7 @@ import { QuickLinks } from './TodayCards';
 
 /** Leaves some of the page in view below the menu, so it's clear where it came from. */
 const MAX_SHARE = 0.9;
-const BACKDROP = 'rgba(29,26,16,0.45)';
+const BACKDROP = 'rgba(20,12,42,0.45)';
 
 type Place = { title: string; photo: PhotoKey; href: Href };
 
@@ -68,20 +68,20 @@ const placesFor = (today: string): readonly { title: string; places: readonly Pl
   },
 ];
 
-const openMenu = () => {
+export const openExplore = () => {
   Haptics.selectionAsync();
   showExplore();
 };
 
 /** The labeled button, for screens with room at the top. */
 export function ExplorePill({ onWhite }: { onWhite?: boolean }) {
-  return <PillButton icon="chevronDown" label="Explore" trailing onWhite={onWhite} onPress={openMenu} />;
+  return <PillButton icon="chevronDown" label="Explore" trailing onWhite={onWhite} onPress={openExplore} />;
 }
 
 /** The small version, for a navigation bar. */
 export function ExploreButton() {
   return (
-    <Press accessibilityRole="button" accessibilityLabel="Explore everything in the app" onPress={openMenu} style={styles.headerButton}>
+    <Press accessibilityRole="button" accessibilityLabel="Explore everything in the app" onPress={openExplore} style={styles.headerButton}>
       <Icon name="grid" />
     </Press>
   );
@@ -141,7 +141,7 @@ function Panel() {
 const styles = StyleSheet.create({
   headerButton: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   backdrop: { flex: 1, backgroundColor: BACKDROP },
-  panel: { backgroundColor: colors.cream, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, overflow: 'hidden' },
+  panel: { backgroundColor: colors.page, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: space.xl, paddingRight: space.md },
   close: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center' },
   scroll: { flexGrow: 0 },

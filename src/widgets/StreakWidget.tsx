@@ -28,13 +28,13 @@ const StreakWidget = (props: StreakWidgetProps, environment: WidgetEnvironment) 
   }
 
   return (
-    <HStack modifiers={[containerBackground('#F8F3EA', 'widget'), link]}>
+    <HStack modifiers={[containerBackground('#F8F6FD', 'widget'), link]}>
       <VStack alignment="leading" spacing={2}>
         <Text modifiers={[font({ size: 28 })]}>🔥</Text>
-        <Text modifiers={[font({ size: 44, weight: 'bold', design: 'rounded' }), foregroundStyle('#1D1A10')]}>{`${props.streak}`}</Text>
-        <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle('#1D1A10')]}>{`${days} in a row`}</Text>
+        <Text modifiers={[font({ size: 44, weight: 'bold', design: 'rounded' }), foregroundStyle('#17102B')]}>{`${props.streak}`}</Text>
+        <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle('#17102B')]}>{`${days} in a row`}</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(props.prayedToday ? '#5B6838' : '#675D4E')]}>
+        <Text modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(props.prayedToday ? '#5B2BC9' : '#655E78')]}>
           {props.prayedToday ? 'Prayed today ✓' : 'Pray today to keep it'}
         </Text>
       </VStack>

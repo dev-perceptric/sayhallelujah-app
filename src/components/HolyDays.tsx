@@ -16,7 +16,7 @@ export function HolyDayRow({ item, today, framed }: { item: DatedHolyDay; today:
     <Press accessibilityRole="button" accessibilityLabel={`${item.name}, ${when}. ${item.line}`} onPress={() => router.push(`/holy-day/${item.day}`)} style={[styles.row, framed && styles.framed]}>
       <Arch photo={item.photo} width={size.touch} height={size.thumb} />
       <View style={styles.flex}>
-        <T variant="label" color={colors.sageText}>{when}</T>
+        <T variant="label" color={colors.accentText}>{when}</T>
         <T variant="headline">{item.name}</T>
         <T variant="sub" color={colors.muted}>{item.line}</T>
       </View>

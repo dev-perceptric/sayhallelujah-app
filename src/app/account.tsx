@@ -237,8 +237,8 @@ export default function AccountScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.cream },
-  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream },
+  root: { flex: 1, backgroundColor: colors.page },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page },
   content: { padding: space.xl, gap: space.xl },
   flex: { flex: 1 },
   bold: { fontFamily: fonts.sansSemibold },

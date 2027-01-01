@@ -7,7 +7,7 @@ import { T } from './T';
 export function HeaderText({ label, onPress, strong, disabled }: { label: string; onPress: () => void; strong?: boolean; disabled?: boolean }) {
   return (
     <Pressable accessibilityRole="button" accessibilityState={{ disabled }} disabled={disabled} onPress={onPress} hitSlop={size.hairline} style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.disabled]}>
-      <T color={disabled ? colors.muted : colors.sageText} style={strong ? styles.strong : undefined}>
+      <T color={disabled ? colors.muted : colors.accentText} style={strong ? styles.strong : undefined}>
         {label}
       </T>
     </Pressable>

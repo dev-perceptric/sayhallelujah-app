@@ -47,7 +47,7 @@ export default function RootLayout() {
   if (!fontsLoaded && !fontError) return null;
 
   return (
-    <Suspense fallback={<View style={{ flex: 1, backgroundColor: colors.cream }} />}>
+    <Suspense fallback={<View style={{ flex: 1, backgroundColor: colors.page }} />}>
       <SQLiteProvider databaseName={BIBLE_DATABASE} assetSource={{ assetId: bibleAsset }} options={{ useNewConnection: false }} useSuspense>
         <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
         <WidgetSync />

@@ -58,7 +58,7 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
       <View style={styles.steps}>
         {STEPS.map((step) => (
           <View key={step.title} style={styles.step}>
-            <View style={styles.stepIcon}><Icon name={step.icon} size={size.iconSmall} color={colors.sageText} weight="semibold" /></View>
+            <View style={styles.stepIcon}><Icon name={step.icon} size={size.iconSmall} color={colors.accentText} weight="semibold" /></View>
             <View style={styles.flex}>
               <T variant="headline">{step.title}</T>
               <T variant="sub" color={colors.muted}>{step.body}</T>
@@ -73,7 +73,7 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
         const on = plan === id;
         return (
           <Press key={id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setPlan(id)} style={[styles.plan, on && styles.planOn]}>
-            {id === 'yearly' && savings > 0 ? <View style={styles.tag}><T variant="label" color={colors.ink}>Save {savings}%</T></View> : null}
+            {id === 'yearly' && savings > 0 ? <View style={styles.tag}><T variant="label" color={colors.white}>Save {savings}%</T></View> : null}
             <View style={styles.flex}>
               <T variant="headline">{info.title} · {info.price}</T>
               <T variant="sub" color={colors.muted}>{info.detail}</T>
@@ -87,20 +87,20 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
       <View style={styles.included}>
         {INCLUDED.map((item) => (
           <View key={item} style={styles.includedRow}>
-            <Icon name="check" size={size.iconSmall} color={colors.sageText} weight="semibold" />
+            <Icon name="check" size={size.iconSmall} color={colors.accentText} weight="semibold" />
             <T variant="callout">{item}</T>
           </View>
         ))}
       </View>
 
       <View style={styles.links}>
-        <Press onPress={restorePurchases} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Restore purchases</T></Press>
-        <Press onPress={() => openLink(LINKS.terms)} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Terms</T></Press>
-        <Press onPress={() => openLink(LINKS.privacy)} hitSlop={space.sm}><T variant="sub" color={colors.sageText}>Privacy</T></Press>
+        <Press onPress={restorePurchases} hitSlop={space.sm}><T variant="sub" color={colors.accentText}>Restore purchases</T></Press>
+        <Press onPress={() => openLink(LINKS.terms)} hitSlop={space.sm}><T variant="sub" color={colors.accentText}>Terms</T></Press>
+        <Press onPress={() => openLink(LINKS.privacy)} hitSlop={space.sm}><T variant="sub" color={colors.accentText}>Privacy</T></Press>
       </View>
     </Screen>
     <View style={[styles.footer, { paddingBottom: insets.bottom + space.md }]}>
-      <Button label={busy ? 'One moment…' : 'Start my free week'} onPress={start} disabled={busy} haptic />
+      <Button variant="accent" label={busy ? 'One moment…' : 'Start my free week'} onPress={start} disabled={busy} haptic />
       <T variant="caption" color={colors.muted} center>
         {TRIAL_DAYS} days free, then {chosen.price} per {chosen.per}. Renews until you cancel. Cancel anytime in Settings at least a day before it renews.
       </T>
@@ -110,24 +110,24 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.cream },
+  root: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
   plans: { gap: space.lg, marginTop: space.xs },
-  footer: { gap: space.sm, paddingTop: space.md, paddingHorizontal: space.xl, borderTopWidth: size.hairline, borderTopColor: colors.line, backgroundColor: colors.cream },
+  footer: { gap: space.sm, paddingTop: space.md, paddingHorizontal: space.xl, borderTopWidth: size.hairline, borderTopColor: colors.line, backgroundColor: colors.page },
   content: { gap: space.lg, paddingHorizontal: space.xl },
   top: { alignItems: 'flex-end' },
   close: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.fieldBg, alignItems: 'center', justifyContent: 'center' },
   closeText: { minHeight: size.touch, justifyContent: 'center' },
   steps: { gap: space.md },
   step: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  stepIcon: { width: size.icon + space.sm, height: size.icon + space.sm, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' },
+  stepIcon: { width: size.icon + space.sm, height: size.icon + space.sm, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   included: { gap: space.sm, padding: space.lg, backgroundColor: colors.peach, borderRadius: radius.md },
   includedRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   plan: { flexDirection: 'row', alignItems: 'center', padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: size.border, borderColor: colors.line },
-  planOn: { borderColor: colors.ink },
-  tag: { position: 'absolute', top: -space.md, right: space.lg, backgroundColor: colors.sage, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.xxs },
+  planOn: { borderColor: colors.accent },
+  tag: { position: 'absolute', top: -space.md, right: space.lg, backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: space.xxs },
   radio: { width: size.icon + space.xxs, height: size.icon + space.xxs, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  radioOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   radioDot: { width: space.sm, height: space.sm, borderRadius: radius.pill, backgroundColor: colors.onInk },
   links: { flexDirection: 'row', justifyContent: 'center', gap: space.xl },
 });

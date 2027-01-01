@@ -113,7 +113,7 @@ function RequestCard({ post, prayed, mine, owner, feed }: { post: CirclePost; pr
 
       {post.answeredAt ? (
         <View style={styles.answeredNote}>
-          <T variant="sub" color={colors.sageText} style={styles.semibold}>🙌 God answered this</T>
+          <T variant="sub" color={colors.accentText} style={styles.semibold}>🙌 God answered this</T>
           {post.answerNote ? <T variant="callout">{post.answerNote}</T> : null}
         </View>
       ) : null}
@@ -122,7 +122,7 @@ function RequestCard({ post, prayed, mine, owner, feed }: { post: CirclePost; pr
         <T variant="caption" color={colors.muted}>{plural(post.prayers, 'person', 'people')} prayed</T>
         {mine ? null : (
           <View>
-            <PulseRing trigger={prayed} color={colors.sageText} grow={PILL_RING_GROW} />
+            <PulseRing trigger={prayed} color={colors.accentText} grow={PILL_RING_GROW} />
             <Press
               accessibilityRole="button"
               accessibilityState={{ selected: prayed }}
@@ -205,7 +205,7 @@ export default function CircleScreen() {
 
       {circle && circle.members.length === 1 ? (
         <View style={styles.inviteCard}>
-          <View style={styles.inviteIcon}><Icon name="people" color={colors.sageText} size={size.iconLarge} /></View>
+          <View style={styles.inviteIcon}><Icon name="people" color={colors.accentText} size={size.iconLarge} /></View>
           <T variant="headline" center>Invite your people</T>
           <T variant="sub" color={colors.muted} center>
             Send the invite code {circle.code} to family or friends. Once they join, you can pray for each other here.
@@ -245,7 +245,7 @@ export default function CircleScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.page },
   content: { padding: space.lg, gap: space.md, paddingBottom: space.huge },
   gone: { alignItems: 'center', justifyContent: 'center', gap: space.md, padding: space.xl },
   flex: { flex: 1, gap: space.xxs },
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   faceOverlap: { marginLeft: -space.sm },
   faceMore: { backgroundColor: colors.fieldBg },
   inviteCard: { alignItems: 'center', gap: space.sm, padding: space.xl, borderRadius: radius.lg, backgroundColor: colors.card },
-  inviteIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+  inviteIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   empty: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl, paddingHorizontal: space.lg },
   post: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg, gap: space.md },
   postHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
@@ -267,5 +267,5 @@ const styles = StyleSheet.create({
   answeredNote: { gap: space.xxs, padding: space.md, borderRadius: radius.sm, backgroundColor: colors.peach },
   postFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   prayBtn: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.chip, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line },
-  prayBtnOn: { backgroundColor: colors.sageText, borderColor: colors.sageText },
+  prayBtnOn: { backgroundColor: colors.accentText, borderColor: colors.accentText },
 });

@@ -1,9 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 
-import { usePalette } from '@/lib/useScheme';
 import { alpha, colors, fonts, motion, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
 import { Press } from './Press';
@@ -49,7 +48,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       }}
       hitSlop={space.xs}
       style={[styles.chip, selected && styles.chipOn]}>
-      <T variant="sub" color={selected ? colors.onInk : colors.ink} style={styles.chipText}>
+      <T variant="sub" color={selected ? colors.white : colors.ink} style={styles.chipText}>
         {label}
       </T>
     </Press>
@@ -132,13 +131,11 @@ export function Option({ title, detail, selected, onPress }: { title: string; de
 /* ---------- Progress ---------- */
 
 const PERCENT = 100;
-/** The bar turns sage as it fills the last stretch. */
-const FULL_FROM = 0.99;
+/** The bar fills in the accent color. */
 
 export function Progress({ value, light }: { value: number; light?: boolean }) {
   const clamped = Math.min(1, Math.max(0, value));
   const fill = useSharedValue(clamped);
-  const ink = usePalette().ink;
 
   useEffect(() => {
     fill.value = withTiming(clamped, { duration: motion.slow });
@@ -146,7 +143,7 @@ export function Progress({ value, light }: { value: number; light?: boolean }) {
 
   const bar = useAnimatedStyle(() => ({
     width: `${fill.value * PERCENT}%`,
-    backgroundColor: light ? colors.white : interpolateColor(fill.value, [0, FULL_FROM, 1], [ink, ink, colors.sage]),
+    backgroundColor: light ? colors.white : colors.accent,
   }));
 
   return (
@@ -164,7 +161,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
       <T variant="title3" accessibilityRole="header">{title}</T>
       {action && onAction ? (
         <Pressable onPress={onAction} hitSlop={space.md} accessibilityRole="button">
-          <T variant="callout" color={colors.sageText}>{action}</T>
+          <T variant="callout" color={colors.accentText}>{action}</T>
         </Pressable>
       ) : null}
     </View>
@@ -198,7 +195,7 @@ export function ToggleRow({ title, value, onChange, last }: { title: string; val
   return (
     <View style={styles.row}>
       <T variant="body" style={styles.flex}>{title}</T>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.sage, false: colors.line }} thumbColor={colors.white} accessibilityLabel={title} />
+      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.accent, false: colors.line }} thumbColor={colors.white} accessibilityLabel={title} />
       {last ? null : <View style={styles.rowLine} />}
     </View>
   );
@@ -218,11 +215,11 @@ export function Empty({ title, body, children }: { title: string; body: string; 
 
 export const styles = StyleSheet.create({
   flex: { flex: 1 },
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.page },
   screenContent: { padding: space.lg, paddingBottom: space.huge, gap: space.md },
   card: { backgroundColor: colors.card, borderRadius: radius.md, padding: space.lg },
   chip: { minHeight: size.chip, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.card, justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   chipText: { fontFamily: fonts.sansMedium },
   chipRow: { flexDirection: 'row', gap: space.sm, paddingHorizontal: space.lg },
   wrap: { flexWrap: 'wrap', paddingHorizontal: 0 },
@@ -232,13 +229,13 @@ export const styles = StyleSheet.create({
   segThumb: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill, backgroundColor: colors.card, shadowColor: colors.night, shadowOpacity: alpha.shadow, shadowRadius: space.sm, shadowOffset: { width: 0, height: space.xxs } },
   segItem: { flex: 1, minHeight: size.chip, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   option: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card, borderWidth: size.border, borderColor: colors.line },
-  optionOn: { borderColor: colors.ink },
+  optionOn: { borderColor: colors.accent },
   radio: { width: size.icon + space.xxs, height: size.icon + space.xxs, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  radioOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  radioDot: { width: space.sm, height: space.sm, borderRadius: radius.pill, backgroundColor: colors.onInk },
+  radioOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  radioDot: { width: space.sm, height: space.sm, borderRadius: radius.pill, backgroundColor: colors.white },
   track: { height: size.progress, borderRadius: size.progress, backgroundColor: colors.line, overflow: 'hidden' },
   trackLight: { backgroundColor: 'rgba(255,255,255,0.3)' },
-  fill: { height: '100%', backgroundColor: colors.ink },
+  fill: { height: '100%' },
   section: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: space.lg },
   group: { gap: space.sm, marginTop: space.sm },
   groupTitle: { marginLeft: space.lg },

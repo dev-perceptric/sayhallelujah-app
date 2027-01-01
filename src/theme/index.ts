@@ -7,47 +7,47 @@ import { fixedColors } from './palette';
 export { palette, type Scheme } from './palette';
 
 /**
- * App colors. Most follow light and dark mode. `white`, `sage`, `night` and the glass and scrim
+ * App colors. Most follow light and dark mode. `white`, `accent`, `night` and the glass and scrim
  * colors stay the same, for text on photos and for the dark player screens.
  */
 export const colors = {
   ...fixedColors,
-  cream: toneColor('cream'),
+  page: toneColor('page'),
   /** Raised surfaces such as cards and sheets: white in light mode. */
   card: toneColor('card'),
   peach: toneColor('peach'),
   line: toneColor('line'),
   fieldBg: toneColor('fieldBg'),
   ink: toneColor('ink'),
-  /** Text and icons on an ink or sage-text fill. */
+  /** Text and icons on an ink or accent-text fill. */
   onInk: toneColor('onInk'),
   muted: toneColor('muted'),
-  sageText: toneColor('sageText'),
-  sageSoft: toneColor('sageSoft'),
+  accentText: toneColor('accentText'),
+  accentSoft: toneColor('accentSoft'),
   danger: toneColor('danger'),
   hlYellow: toneColor('hlYellow'),
   hlGreen: toneColor('hlGreen'),
   hlPink: toneColor('hlPink'),
 };
 
-/** Font family names. One family, Plus Jakarta Sans, loaded in the root layout. */
+/** Font family names. One family, Figtree, loaded in the root layout. */
 export const fonts = {
-  heading: 'PlusJakartaSans-Bold',
-  reading: 'PlusJakartaSans-Medium',
-  sansLight: 'PlusJakartaSans-Light',
-  sans: 'PlusJakartaSans-Regular',
-  sansMedium: 'PlusJakartaSans-Medium',
-  sansSemibold: 'PlusJakartaSans-SemiBold',
+  heading: 'Figtree-Bold',
+  reading: 'Figtree-Medium',
+  sansLight: 'Figtree-Light',
+  sans: 'Figtree-Regular',
+  sansMedium: 'Figtree-Medium',
+  sansSemibold: 'Figtree-SemiBold',
   /** Handwriting, for the blessing cards only. */
   script: 'DancingScript-SemiBold',
 } as const;
 
 export const fontFiles = {
-  [fonts.heading]: require('@expo-google-fonts/plus-jakarta-sans/700Bold/PlusJakartaSans_700Bold.ttf'),
-  [fonts.sansLight]: require('@expo-google-fonts/plus-jakarta-sans/300Light/PlusJakartaSans_300Light.ttf'),
-  [fonts.sans]: require('@expo-google-fonts/plus-jakarta-sans/400Regular/PlusJakartaSans_400Regular.ttf'),
-  [fonts.sansMedium]: require('@expo-google-fonts/plus-jakarta-sans/500Medium/PlusJakartaSans_500Medium.ttf'),
-  [fonts.sansSemibold]: require('@expo-google-fonts/plus-jakarta-sans/600SemiBold/PlusJakartaSans_600SemiBold.ttf'),
+  [fonts.heading]: require('@expo-google-fonts/figtree/700Bold/Figtree_700Bold.ttf'),
+  [fonts.sansLight]: require('@expo-google-fonts/figtree/300Light/Figtree_300Light.ttf'),
+  [fonts.sans]: require('@expo-google-fonts/figtree/400Regular/Figtree_400Regular.ttf'),
+  [fonts.sansMedium]: require('@expo-google-fonts/figtree/500Medium/Figtree_500Medium.ttf'),
+  [fonts.sansSemibold]: require('@expo-google-fonts/figtree/600SemiBold/Figtree_600SemiBold.ttf'),
   [fonts.script]: require('@expo-google-fonts/dancing-script/600SemiBold/DancingScript_600SemiBold.ttf'),
 };
 
@@ -80,6 +80,8 @@ export const size = {
   verseMin: 130,
   banner: 104,
   verseCard: 180,
+  hero: 260,
+  verseHero: 400,
   planHeader: 300,
   sparkle: 64,
   maxText: 1.4,
@@ -140,17 +142,17 @@ export const type = {
 
 export type TypeVariant = keyof typeof type;
 
-/** Shared native stack header look: cream bar, bold large title. */
+/** Shared native stack header look: page-colored bar, bold large title. */
 export const stackHeader = {
   headerShadowVisible: false,
   headerLargeTitleShadowVisible: false,
-  headerStyle: { backgroundColor: colors.cream },
-  headerLargeStyle: { backgroundColor: colors.cream },
+  headerStyle: { backgroundColor: colors.page },
+  headerLargeStyle: { backgroundColor: colors.page },
   headerTintColor: colors.ink,
   headerTitleStyle: { fontFamily: fonts.sansSemibold, fontSize: 17, color: colors.ink },
   headerLargeTitleStyle: { fontFamily: fonts.heading, fontSize: 34, color: colors.ink },
   headerBackButtonDisplayMode: 'minimal' as const,
-  contentStyle: { backgroundColor: colors.cream },
+  contentStyle: { backgroundColor: colors.page },
 };
 
 /** Verse highlight swatches, keyed by the stored highlight name. */

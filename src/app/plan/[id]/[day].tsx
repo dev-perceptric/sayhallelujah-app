@@ -64,7 +64,7 @@ export default function PlanDayScreen() {
             <T variant="title">{day.title}</T>
           </>
         )}
-        <T variant="sub" color={colors.sageText}>{refLabel(day.passage)} · {version}</T>
+        <T variant="sub" color={colors.accentText}>{refLabel(day.passage)} · {version}</T>
         {verses ? (
           verses.map((verse) => (
             <T key={verse.verse} variant="scripture">
@@ -77,15 +77,15 @@ export default function PlanDayScreen() {
         )}
         {day.prayer ? (
           <View style={styles.prayer}>
-            <T variant="label" color={colors.sageText}>Pray</T>
+            <T variant="label" color={colors.accentText}>Pray</T>
             <T variant="scripture">{day.prayer}</T>
           </View>
         ) : null}
         <Card style={styles.prompt}>
-          <T variant="label" color={colors.sageText}>{day.prayer ? 'One small thing' : 'Reflect'}</T>
+          <T variant="label" color={colors.accentText}>{day.prayer ? 'One small thing' : 'Reflect'}</T>
           <T variant="quote">{day.prompt}</T>
         </Card>
-        <Button label={complete ? 'Mark as not done' : 'Mark day complete'} variant={complete ? 'outline' : 'sage'} onPress={finish} />
+        <Button label={complete ? 'Mark as not done' : 'Mark day complete'} variant={complete ? 'outline' : 'accent'} onPress={finish} />
       </Screen>
       {burst > 0 ? <Confetti fire={burst} /> : null}
     </>
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
   photo: { minHeight: size.planHeader, padding: space.lg, flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
   photoText: { flex: 1, gap: space.sm },
   /** No lineHeight here: iOS spaces a whole paragraph by its first character, which would squash the verse. */
-  num: { fontFamily: fonts.sansSemibold, fontSize: type.caption.fontSize, color: colors.sageText },
+  num: { fontFamily: fonts.sansSemibold, fontSize: type.caption.fontSize, color: colors.accentText },
   prayer: { gap: space.md, marginTop: space.md },
-  prompt: { backgroundColor: colors.sageSoft, borderColor: colors.sageSoft, padding: space.xl, gap: space.md },
+  prompt: { backgroundColor: colors.accentSoft, borderColor: colors.accentSoft, padding: space.xl, gap: space.md },
 });

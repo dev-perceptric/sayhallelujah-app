@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: space.xl, gap: space.lg },
   middle: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg },
   breath: { width: CIRCLE * GLOW, height: CIRCLE * GLOW, alignItems: 'center', justifyContent: 'center' },
-  circle: { position: 'absolute', width: CIRCLE, height: CIRCLE, borderRadius: radius.pill, backgroundColor: colors.glass, borderWidth: size.border, borderColor: colors.sage },
+  circle: { position: 'absolute', width: CIRCLE, height: CIRCLE, borderRadius: radius.pill, backgroundColor: colors.glass, borderWidth: size.border, borderColor: colors.accent },
   glow: { borderColor: 'transparent' },
   verse: { minHeight: size.verseMin, justifyContent: 'center' },
   verseText: { gap: space.sm },

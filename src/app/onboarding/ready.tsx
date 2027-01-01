@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Card, Screen } from '@/components/Controls';
 import { Icon, type IconName } from '@/components/Icon';
+import { Mark } from '@/components/Mark';
 import { T } from '@/components/T';
 import { VERSION_NAMES } from '@/bible/queries';
 import { clockLabel } from '@/lib/clock';
@@ -26,13 +27,13 @@ export default function Ready() {
   return (
     <View style={[styles.root, { paddingBottom: insets.bottom + space.lg }]}>
       <Screen contentStyle={[styles.content, { paddingTop: insets.top + space.huge }]}>
-        <Icon name="sparkle" size={size.iconLarge + space.sm} color={colors.sage} />
+        <Mark size={size.step} />
         <T variant="largeTitle" accessibilityRole="header">Your plan is ready</T>
         <T variant="body" color={colors.muted}>{when}, {minutes} minutes with God.</T>
         <Card style={styles.card}>
           {rows.map((row) => (
             <View key={row.title} style={styles.row}>
-              <View style={styles.icon}><Icon name={row.icon} color={colors.sageText} /></View>
+              <View style={styles.icon}><Icon name={row.icon} color={colors.accentText} /></View>
               <View style={styles.flex}>
                 <T variant="headline">{row.title}</T>
                 <T variant="sub" color={colors.muted}>{row.detail}</T>
@@ -49,7 +50,7 @@ export default function Ready() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.cream },
+  root: { flex: 1, backgroundColor: colors.page },
   content: { gap: space.md, paddingHorizontal: space.xl },
   card: { gap: space.lg, marginTop: space.md },
   row: { flexDirection: 'row', gap: space.md, alignItems: 'center' },

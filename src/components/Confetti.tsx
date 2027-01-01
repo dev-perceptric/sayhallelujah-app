@@ -24,7 +24,7 @@ const HALF = 0.5;
 const WIDE = 1.8;
 const EXTRA_MS = 400;
 
-const PAPER = [colors.sage, colors.halo, colors.peach, colors.hlPink, colors.hlGreen, colors.white] as const;
+const PAPER = [colors.accent, colors.halo, colors.peach, colors.hlPink, colors.hlGreen, colors.white] as const;
 const DEFAULT_EMOJIS = ['🙌', '✨', '💛', '🎉'] as const;
 
 type Bit = {

@@ -37,7 +37,7 @@ function CircleCard({ circle }: { circle: Circle }) {
       onPress={() => router.push({ pathname: '/circle/[id]', params: { id: circle.id } })}
       style={styles.card}>
       <View style={styles.badge}>
-        <T variant="headline" color={colors.sageText}>{circle.name.charAt(0).toUpperCase()}</T>
+        <T variant="headline" color={colors.accentText}>{circle.name.charAt(0).toUpperCase()}</T>
       </View>
       <View style={styles.flex}>
         <T variant="callout" style={styles.semibold} numberOfLines={1}>{circle.name}</T>
@@ -67,7 +67,7 @@ export function CirclesList({ circles, loaded, error, onRetry }: { circles: Circ
       ) : null}
       {loaded && !error && circles.length === 0 ? (
         <DropIn order={FIRST_CARD_ORDER} style={styles.quiet}>
-          <View style={styles.quietIcon}><Icon name="people" color={colors.sageText} size={size.iconLarge} /></View>
+          <View style={styles.quietIcon}><Icon name="people" color={colors.accentText} size={size.iconLarge} /></View>
           <T variant="title" center>Pray with your people</T>
           <T variant="sub" color={colors.muted} center>
             A circle is a private group for family, friends or your church. Share requests that only they can see, and know when they pray.
@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   loading: { marginVertical: space.xxl },
   card: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
-  badge: { width: size.thumb, height: size.thumb, borderRadius: radius.md, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: size.thumb, height: size.thumb, borderRadius: radius.md, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   quiet: { alignItems: 'center', gap: space.sm, paddingVertical: space.xxl, paddingHorizontal: space.lg, backgroundColor: colors.card, borderRadius: radius.lg },
-  quietIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.sageSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
+  quietIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center', marginBottom: space.xs },
   quietBtn: { alignSelf: 'stretch', marginTop: space.sm },
 });

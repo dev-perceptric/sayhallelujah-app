@@ -94,9 +94,9 @@ const styles = StyleSheet.create({
   line: { borderBottomWidth: size.hairline, borderBottomColor: colors.line },
   head: { minHeight: size.touch + space.xl, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
   badge: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, borderWidth: size.border, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  badgeEmoji: { width: size.touch, height: size.touch, borderWidth: 0, backgroundColor: colors.cream },
+  badgeEmoji: { width: size.touch, height: size.touch, borderWidth: 0, backgroundColor: colors.page },
   emoji: { fontSize: size.icon, lineHeight: size.iconLarge },
-  badgeDone: { backgroundColor: colors.sage, borderColor: colors.sage },
+  badgeDone: { backgroundColor: colors.accent, borderColor: colors.accent },
   badgeText: { fontFamily: fonts.sansSemibold },
   body: { paddingBottom: space.lg, gap: space.md },
 });

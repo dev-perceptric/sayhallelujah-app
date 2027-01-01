@@ -7,12 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { passageText, usePassage } from '@/bible/queries';
 import { Button } from '@/components/Button';
-import { Progress, SectionHeader } from '@/components/Controls';
-import { DropIn, DropWords } from '@/components/DropIn';
+import { SectionHeader } from '@/components/Controls';
+import { DropIn } from '@/components/DropIn';
 import { dropdownLayout } from '@/components/Dropdown';
-import { ExplorePill } from '@/components/ExploreMenu';
+import { openExplore } from '@/components/ExploreMenu';
 import { HolyDaySoonCard } from '@/components/HolyDays';
 import { Icon, type IconName } from '@/components/Icon';
+import { MediaCard } from '@/components/MediaCard';
 import { Tick } from '@/components/Motion';
 import { PillButton } from '@/components/PillButton';
 import { RecapCard } from '@/components/RecapCard';
@@ -27,7 +28,7 @@ import { VoiceFace } from '@/components/VoiceFace';
 import { refLabel } from '@/data/books';
 import type { PhotoKey } from '@/data/photos';
 import { plansForToday, progressKey } from '@/data/plans';
-import { eveningForDay, prayerForDay, prayersForDay, sessionById } from '@/data/prayers';
+import { eveningForDay, prayerForDay, prayersForDay, sessionById, SLEEP_SESSIONS } from '@/data/prayers';
 import { verseForDay } from '@/data/verses';
 import { devotionalFor, devotionalPhoto, monthDay } from '@/lib/devotional';
 import { dayOfYear, greeting, type DayKey } from '@/lib/dates';
@@ -43,7 +44,11 @@ import { colors, fonts, radius, size, space } from '@/theme';
 
 type Step = DayStep | 'thanks';
 
+/** One of the round buttons under the verse. */
+type Shortcut = { icon: IconName; label: string; hint: string; onPress: () => void };
+
 const TAB_BAR_SPACE = 96;
+const SLEEP_SHOWN = 6;
 const MAX_THANKS = 280;
 /** Keeps the "Pick a prayer" menu short enough to fit on a small phone. */
 const MENU_PRAYERS = 8;
@@ -191,13 +196,23 @@ function Day({ today }: { today: DayKey }) {
   const hello = `${displayName ? `${greeting(now)}, ${displayName}` : greeting(now)} ${moment.emoji}`;
 
   const quiz = quizFor(today);
-  const tonightTiles = (
+  const shortcuts: readonly Shortcut[] = [
+    guideOpen
+      ? { icon: 'chat', label: 'Bible chat', hint: 'Chat with the Bible guide', onPress: () => router.push('/ask') }
+      : { icon: 'heart', label: 'Pray now', hint: 'One-minute prayers', onPress: () => router.push('/prayers/now') },
+    { icon: 'wind', label: 'Calm me', hint: 'Slow breathing with a verse', onPress: () => router.push('/calm') },
+    { icon: 'quiz', label: quizAnswers?.length === quiz.rows.length ? `${scoreOf(quizAnswers)} of ${quiz.rows.length}` : 'Quiz', hint: `Today's Bible quiz: ${quiz.title}`, onPress: () => router.push('/quiz') },
+    { icon: 'grid', label: 'Explore', hint: 'Everything in the app', onPress: openExplore },
+  ];
+  const tonightRow = (
     <>
-      <SectionHeader title={evening ? 'Wind down' : 'For tonight'} />
-      <View style={styles.tiles}>
-        <Tile photo="dusk" label={`Tonight · ${tonight.minutes} min`} title={tonight.title} icon="sparkle" onPress={() => router.push(`/player/${tonight.id}`)} />
-        <Tile photo="nightLake" label="Can't sleep?" title="Bible stories for bed" icon="moon" onPress={() => router.push('/sleep')} />
-      </View>
+      <SectionHeader title={evening ? 'Wind down' : 'For tonight'} action="See all" onAction={() => router.push('/sleep')} />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.row}>
+        {[tonight, ...SLEEP_SESSIONS.filter((session) => session.id !== tonight.id).slice(0, SLEEP_SHOWN)].map((session) => {
+          const locked = session.premium && !subscribed;
+          return <MediaCard key={session.id} title={session.title} detail={`${session.minutes} min`} photo={session.photo} locked={locked} onPress={() => router.push(locked ? '/paywall' : `/player/${session.id}`)} />;
+        })}
+      </ScrollView>
     </>
   );
 
@@ -209,34 +224,23 @@ function Day({ today }: { today: DayKey }) {
       contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingBottom: insets.bottom + TAB_BAR_SPACE }}>
       <View style={styles.page}>
         <DropIn style={styles.top}>
-          <ExplorePill onWhite />
+          <View style={styles.flex}>
+            <T variant="sub" color={colors.muted}>{dateLabel}</T>
+            <T variant="title" accessibilityRole="header">{hello}</T>
+          </View>
           <StreakPill streak={streak.current} onPress={() => router.push('/me')} />
         </DropIn>
-        <View>
-          <DropIn><T variant="label" color={colors.muted}>{dateLabel}</T></DropIn>
-          <DropWords text={hello} variant="title" order={1} />
-        </View>
-        <DropIn order={2}><WeekRow streak={streak} /></DropIn>
-        <DropIn order={3} style={styles.progress}>
-          <View style={styles.flex}><Progress value={doneCount / STEP_ORDER.length} /></View>
-          <View style={styles.count}>
-            <Tick variant="caption" color={allDone ? colors.sageText : colors.muted} style={styles.bold} value={doneCount} />
-            <T variant="caption" color={allDone ? colors.sageText : colors.muted} style={styles.bold}> of {STEP_ORDER.length} done</T>
-          </View>
-        </DropIn>
+        <DropIn order={1}><WeekRow streak={streak} /></DropIn>
 
-        <DropIn order={4} style={styles.steps}>
-          <StepCard
-            photo={versePhoto}
-            icon="book"
-            label="Verse · 1 min"
-            title={`${refLabel(verse)} · ${version}`}
-            done={done.verse}
-            open={open === 'verse'}
-            onToggle={() => toggle('verse')}
-            overlay={<SkyTint />}>
+        <DropIn order={2}>
+          <Photo name={versePhoto} scrim="verse" radius={radius.lg} overlay={<SkyTint />} style={styles.hero}>
+            <View style={styles.heroTop}>
+              <T variant="label" color={colors.white}>Verse of the day</T>
+              {done.verse ? <View style={styles.read} accessible accessibilityLabel="Read"><Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /></View> : null}
+            </View>
             <View style={styles.verse}>
-              <T variant={verseText.length > LONG_VERSE ? 'verse' : 'title'} color={colors.white}>{verseText}</T>
+              <T variant={verseText.length > LONG_VERSE ? 'title3' : 'largeTitle'} color={colors.white}>{verseText}</T>
+              <T variant="callout" color={colors.white}>{refLabel(verse)}</T>
             </View>
             <View style={styles.actions}>
               {done.verse ? null : <Button label="Amen" icon="check" variant="white" onPress={finishVerse} style={styles.grow} />}
@@ -248,21 +252,39 @@ function Day({ today }: { today: DayKey }) {
               }} />
               <PillButton icon="chevronDown" label={version} trailing onPress={() => pick('Bible version', VERSIONS, actions.setVersion)} />
             </View>
-          </StepCard>
+          </Photo>
+        </DropIn>
 
+        <DropIn order={3} style={styles.shortcuts}>
+          {shortcuts.map((shortcut) => (
+            <Press key={shortcut.hint} accessibilityRole="button" accessibilityLabel={shortcut.label} accessibilityHint={shortcut.hint} onPress={shortcut.onPress} style={styles.shortcut}>
+              <View style={styles.shortcutIcon}><Icon name={shortcut.icon} size={size.iconLarge} color={colors.accentText} /></View>
+              <T variant="sub" center style={styles.bold}>{shortcut.label}</T>
+            </Press>
+          ))}
+        </DropIn>
+
+        <DropIn order={4} style={styles.steps}>
+          <View style={styles.stepsHead}>
+            <T variant="title3" accessibilityRole="header">Your day</T>
+            <View style={styles.count}>
+              <Tick variant="sub" color={colors.accentText} style={styles.bold} value={doneCount} />
+              <T variant="sub" color={colors.accentText} style={styles.bold}> of {STEP_ORDER.length} done</T>
+            </View>
+          </View>
           <StepCard photo={prayer.photo} icon="hands" label={`Prayer · ${prayer.minutes} min`} title={prayer.title} done={done.prayer} open={open === 'prayer'} onToggle={() => toggle('prayer')}>
-            {prayer.body?.[0] ? <T variant="quote" color={colors.white}>{prayer.body[0]}</T> : null}
+            {prayer.body?.[0] ? <T variant="quote">{prayer.body[0]}</T> : null}
             <View style={styles.reader}>
               <VoiceFace voice={voice} width={size.face} />
-              <T variant="sub" color={colors.white} style={styles.flex}>Read by {voice}{SOUND[background]}</T>
+              <T variant="sub" color={colors.muted} style={styles.flex}>Read by {voice}{SOUND[background]}</T>
             </View>
             <View style={styles.actions}>
-              <Button label={`Start · ${prayer.minutes} min`} icon="play" variant="white" onPress={() => router.push(`/player/${prayer.id}`)} style={styles.grow} />
+              <Button label={`Start · ${prayer.minutes} min`} icon="play" variant="accent" onPress={() => router.push(`/player/${prayer.id}`)} style={styles.grow} />
               <PillButton icon="chevronDown" label="Pick another" trailing onPress={choosePrayer} />
             </View>
           </StepCard>
 
-          <StepCard photo="window" icon="heart" label="Give thanks · 1 min" title={thanks ? thanks.text : 'One good thing from today'} done={done.thanks} open={open === 'thanks'} onToggle={() => toggle('thanks')}>
+          <StepCard last photo="window" icon="heart" label="Give thanks · 1 min" title={thanks ? thanks.text : 'One good thing from today'} done={done.thanks} open={open === 'thanks'} onToggle={() => toggle('thanks')}>
             <TextInput
               value={draft}
               onChangeText={setDraft}
@@ -287,33 +309,26 @@ function Day({ today }: { today: DayKey }) {
                 </Press>
               ))}
             </View>
-            <Button label={thanks ? 'Update' : 'Save'} variant="sage" disabled={!draft.trim()} onPress={saveThanks} />
+            <Button label={thanks ? 'Update' : 'Save'} variant="accent" disabled={!draft.trim()} onPress={saveThanks} />
           </StepCard>
         </DropIn>
 
         <Animated.View layout={dropdownLayout} style={styles.stack}>
           <DropIn order={6}>
             <Button
-              label={streak.doneToday ? '🎉 Hallelujah! Done for today' : '🙌 Say Hallelujah'}
-              variant={streak.doneToday ? 'ink' : 'sage'}
+              label={streak.doneToday ? 'Hallelujah! Done for today' : 'Say Hallelujah'}
+              variant={streak.doneToday ? 'ink' : 'accent'}
               onPress={sayHallelujah}
               accessibilityHint="Marks today as done and keeps your streak going"
             />
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
-          <View style={styles.tiles}>
-            <Tile short photo={quiz.photo} label={quizLabel(quizAnswers, quiz.rows.length)} title={quiz.title} icon="quiz" onPress={() => router.push('/quiz')} />
-            <Tile short photo="ocean" label="Breathe · 1 min" title="Calm me now" icon="wind" onPress={() => router.push('/calm')} />
-          </View>
-          {guideOpen ? (
-            <QuickLinks links={[{ icon: 'chat', title: 'Chat with the Bible guide', detail: 'Ask about a verse, or share what is on your heart.', onPress: () => router.push('/ask') }]} />
-          ) : null}
           {streak.doneToday ? <DropIn order={1}><TomorrowCard today={today} /></DropIn> : null}
           <HolyDaySoonCard today={today} />
           <RecapCard />
           <LookBackCard today={today} />
 
-          {evening ? tonightTiles : null}
+          {evening ? tonightRow : null}
           {devotional ? (
             <>
               <SectionHeader title="Today's devotional" action="Earlier" onAction={() => router.push('/devotional')} />
@@ -328,7 +343,7 @@ function Day({ today }: { today: DayKey }) {
 
           <SectionHeader title={plans.some((plan) => planDays[progressKey(plan.id)]?.length) ? 'Keep going' : 'Start a plan'} action="All plans" onAction={() => router.push('/plans')} />
           {plans.map((plan) => <PlanCard key={plan.id} plan={plan} today={today} />)}
-          {evening ? null : tonightTiles}
+          {evening ? null : tonightRow}
 
           <BlessingInvite />
           <QuickLinks
@@ -344,45 +359,31 @@ function Day({ today }: { today: DayKey }) {
   );
 }
 
-const quizLabel = (answers: readonly number[] | undefined, total: number): string => {
-  if (!answers?.length) return 'Bible quiz · 1 min';
-  return answers.length < total ? 'Finish your quiz' : `Quiz · ${scoreOf(answers)} of ${total}`;
-};
-
-function Tile({ photo, label, title, icon, short, onPress }: { photo: PhotoKey; label: string; title: string; icon: IconName; short?: boolean; onPress: () => void }) {
-  return (
-    <Press accessibilityRole="button" accessibilityLabel={`${title}. ${label}`} onPress={onPress} style={styles.flex}>
-      <Photo name={photo} scrim={short ? 'full' : 'bottom'} radius={radius.md} style={[styles.tile, short && styles.shortTile]}>
-        <Icon name={icon} color={colors.white} size={size.icon} />
-        <View>
-          <T variant="label" color={colors.white}>{label}</T>
-          <T variant="headline" color={colors.white}>{title}</T>
-        </View>
-      </Photo>
-    </Press>
-  );
-}
-
 const styles = StyleSheet.create({
   reader: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  screen: { flex: 1, backgroundColor: colors.cream },
+  screen: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
   grow: { flexGrow: 1 },
   bold: { fontFamily: fonts.sansSemibold },
-  page: { paddingHorizontal: space.lg, gap: space.md },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  progress: { flexDirection: 'row', alignItems: 'center', gap: space.md },
-  steps: { gap: space.sm },
-  verse: { minHeight: size.verseMin, justifyContent: 'center' },
+  page: { paddingHorizontal: space.lg, gap: space.lg },
+  top: { flexDirection: 'row', alignItems: 'center', gap: space.md, justifyContent: 'space-between' },
+  hero: { minHeight: size.verseHero, padding: space.lg, justifyContent: 'space-between', gap: space.lg },
+  heroTop: { minHeight: size.iconLarge, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  read: { width: size.iconLarge, height: size.iconLarge, borderRadius: radius.pill, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  verse: { flexGrow: 1, justifyContent: 'flex-end', gap: space.sm },
+  shortcuts: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.sm },
+  shortcut: { flex: 1, alignItems: 'center', gap: space.sm },
+  shortcutIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  steps: { gap: space.md, marginTop: space.md },
+  stepsHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  bleed: { marginHorizontal: -space.lg, flexGrow: 0 },
+  row: { gap: space.md, paddingHorizontal: space.lg },
   count: { flexDirection: 'row', alignItems: 'baseline' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space.sm },
-  input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.cream, padding: space.md, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
+  input: { minHeight: size.banner, borderRadius: radius.sm, backgroundColor: colors.page, padding: space.md, fontFamily: fonts.sans, fontSize: size.icon, color: colors.ink, textAlignVertical: 'top' },
   ideas: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  idea: { minHeight: size.chip - space.xs, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: colors.cream },
+  idea: { minHeight: size.chip - space.xs, justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: colors.page },
   ideaOn: { backgroundColor: colors.ink },
   stack: { gap: space.md, marginTop: space.sm },
-  devotional: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.xxs },
-  tiles: { flexDirection: 'row', gap: space.md },
-  tile: { height: size.tileHeight, padding: space.lg, justifyContent: 'space-between' },
-  shortTile: { height: size.verseMin },
+  devotional: { minHeight: size.hero, padding: space.lg, justifyContent: 'flex-end', gap: space.xxs },
 });

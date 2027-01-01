@@ -91,7 +91,7 @@ export default function BibleSearch() {
 
         {reference ? (
           <Press accessibilityRole="button" accessibilityLabel={`Go to ${referenceTitle(reference)}`} onPress={() => openReference(reference)} style={styles.goRow}>
-            <Icon name="book" color={colors.sageText} />
+            <Icon name="book" color={colors.accentText} />
             <T variant="headline" style={styles.flex}>Go to {referenceTitle(reference)}</T>
             <Icon name="chevronRight" color={colors.muted} size={size.iconSmall} />
           </Press>
@@ -120,7 +120,7 @@ function Result({ hit, words, last }: { hit: SearchHit; words: readonly string[]
   const label = refLabel({ book: hit.book, chapter: hit.chapter, from: hit.verse });
   return (
     <Press accessibilityRole="button" accessibilityLabel={`${label}. ${hit.text}`} onPress={() => openVerse(hit.book, hit.chapter, hit.verse)} style={styles.result}>
-      <T variant="label" color={colors.sageText}>{label}</T>
+      <T variant="label" color={colors.accentText}>{label}</T>
       <Text style={styles.verse}>
         {markMatches(hit.text, words).map((part, index) => (
           <Text key={index} style={part.match ? styles.match : undefined}>{part.text}</Text>

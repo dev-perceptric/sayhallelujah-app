@@ -48,15 +48,15 @@ export default function DevotionalScreen() {
         </Photo>
         <Card style={styles.verse}>
           {verse ? <T variant="quote">{verse}</T> : <ActivityIndicator color={colors.muted} />}
-          <T variant="sub" color={colors.sageText}>{refLabel(passage)} · {version}</T>
+          <T variant="sub" color={colors.accentText}>{refLabel(passage)} · {version}</T>
         </Card>
         {reading.text.map((paragraph) => <T key={paragraph} variant="reading">{paragraph}</T>)}
         <View style={styles.ask}>
-          <T variant="label" color={colors.sageText}>Think about it</T>
+          <T variant="label" color={colors.accentText}>Think about it</T>
           <T variant="quote">{reading.ask}</T>
         </View>
         <View style={styles.actions}>
-          <Button label="Share" icon="share" variant="sage" onPress={share} style={styles.flex} />
+          <Button label="Share" icon="share" variant="accent" onPress={share} style={styles.flex} />
           <Button label={saved ? 'Verse saved' : 'Save verse'} icon={saved ? 'check' : 'bookmark'} variant="outline" onPress={save} style={styles.flex} />
         </View>
         <Button label="Earlier days" variant="ghost" onPress={() => router.push('/devotional')} />
@@ -68,7 +68,7 @@ export default function DevotionalScreen() {
 
 const styles = StyleSheet.create({
   photo: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.xxs },
-  verse: { backgroundColor: colors.sageSoft, borderColor: colors.sageSoft, gap: space.sm },
+  verse: { backgroundColor: colors.accentSoft, borderColor: colors.accentSoft, gap: space.sm },
   ask: { gap: space.xs, marginTop: space.md },
   actions: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
   flex: { flex: 1 },

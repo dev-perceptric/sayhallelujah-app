@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Chip, ChipRow, Empty, Screen, SectionHeader } from '@/components/Controls';
 import { Cover } from '@/components/Cover';
 import { Icon } from '@/components/Icon';
+import { MediaCard } from '@/components/MediaCard';
 import { Photo } from '@/components/Photo';
 import { PhotoTag } from '@/components/PhotoTag';
 import { PickCard } from '@/components/PickCard';
@@ -22,17 +23,6 @@ import { colors, radius, size, space } from '@/theme';
 const HALF = 2;
 const PSALMS_SHOWN = 5;
 const PERCENT = 100;
-
-function Tile({ title, detail, photo, locked, onPress }: { title: string; detail: string; photo: Session['photo']; locked?: boolean; onPress: () => void }) {
-  return (
-    <Press accessibilityRole="button" accessibilityLabel={`${title}, ${detail}${locked ? ', Plus' : ''}`} onPress={onPress}>
-      <Photo name={photo} scrim="bottom" radius={radius.md} style={styles.tile}>
-        <PhotoTag label={detail} icon={locked ? 'lock' : undefined} />
-        <T variant="headline" color={colors.white}>{title}</T>
-      </Photo>
-    </Press>
-  );
-}
 
 /** A small card for a one-minute prayer. */
 function NowCard({ session }: { session: Session }) {
@@ -101,7 +91,7 @@ export default function Library() {
         ) : (
           <>
             <Press accessibilityRole="button" onPress={() => router.push(`/plan/${featured.id}`)}>
-              <Photo name={featured.photo} scrim="full" radius={radius.lg} style={styles.featured}>
+              <Photo name={featured.photo} scrim="bottom" radius={radius.lg} style={styles.featured}>
                 <PhotoTag label={planDetail(featured, planDays)} />
                 <View>
                   <T variant="title" color={colors.white}>{featured.title}</T>
@@ -146,7 +136,7 @@ export default function Library() {
             <SectionHeader title="Sleep" action="See all" onAction={() => router.push('/sleep')} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
               {[...SLEEP_SESSIONS, ...PSALM_SESSIONS.slice(0, PSALMS_SHOWN)].map((session) => (
-                <Tile key={session.id} title={session.title} detail={`${session.minutes} min`} photo={session.photo} locked={session.premium && !subscribed} onPress={() => router.push(session.premium && !subscribed ? '/paywall' : `/player/${session.id}`)} />
+                <MediaCard key={session.id} title={session.title} detail={`${session.minutes} min`} photo={session.photo} locked={session.premium && !subscribed} onPress={() => router.push(session.premium && !subscribed ? '/paywall' : `/player/${session.id}`)} />
               ))}
             </ScrollView>
 
@@ -158,7 +148,7 @@ export default function Library() {
             </ChipRow>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
               {PLANS.filter((plan) => plan.group === planGroup).map((plan) => (
-                <Tile key={plan.id} title={plan.title} detail={planDetail(plan, planDays)} photo={plan.photo} onPress={() => router.push(`/plan/${plan.id}`)} />
+                <MediaCard key={plan.id} title={plan.title} detail={planDetail(plan, planDays)} photo={plan.photo} onPress={() => router.push(`/plan/${plan.id}`)} />
               ))}
             </ScrollView>
 
@@ -180,7 +170,7 @@ export default function Library() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: space.xxs },
-  featured: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'space-between', gap: space.lg },
+  featured: { minHeight: size.hero, padding: space.lg, justifyContent: 'space-between', gap: space.lg },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
   gridItem: { flexBasis: `${PERCENT / HALF - space.xs}%`, flexGrow: 1 },
   daily: { height: size.banner, padding: space.md, justifyContent: 'flex-end', gap: space.xxs },
@@ -188,7 +178,6 @@ const styles = StyleSheet.create({
   category: { height: size.category, padding: space.md, justifyContent: 'flex-end' },
   bleed: { marginHorizontal: -space.lg, flexGrow: 0 },
   rail: { gap: space.md, paddingHorizontal: space.lg },
-  tile: { width: size.tileWidth, height: size.tileHeight, padding: space.md, justifyContent: 'space-between', gap: space.xxs },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, minHeight: size.touch },
   thumb: { width: size.thumb, height: size.thumb },
 });

@@ -13,7 +13,7 @@ type Props = {
   trailing?: boolean;
   /** Shows only the icon. The label is still read by VoiceOver. */
   iconOnly?: boolean;
-  /** For use on a white surface instead of the cream page. */
+  /** For use on a white surface instead of the page color. */
   onWhite?: boolean;
 };
 
@@ -33,7 +33,7 @@ export function PillButton({ icon, label, onPress, trailing, iconOnly, onWhite }
 }
 
 const styles = StyleSheet.create({
-  pill: { minHeight: size.chip, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.cream },
+  pill: { minHeight: size.chip, flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.page },
   onWhite: { backgroundColor: colors.card },
   trailing: { flexDirection: 'row-reverse' },
   round: { width: size.chip, paddingHorizontal: 0, justifyContent: 'center' },

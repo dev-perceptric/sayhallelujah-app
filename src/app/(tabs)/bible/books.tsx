@@ -48,12 +48,12 @@ export default function Books() {
           headerLeft: () =>
             book ? (
               <Press accessibilityRole="button" onPress={() => setBook(null)} style={styles.headerBtn}>
-                <T color={colors.sageText}>Books</T>
+                <T color={colors.accentText}>Books</T>
               </Press>
             ) : null,
           headerRight: () => (
             <Press accessibilityRole="button" onPress={() => router.back()} style={styles.headerBtn}>
-              <T color={colors.sageText} style={styles.semibold}>Done</T>
+              <T color={colors.accentText} style={styles.semibold}>Done</T>
             </Press>
           ),
         }}

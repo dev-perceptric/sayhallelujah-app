@@ -37,7 +37,7 @@ export default function PrayerGroupScreen() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.cream },
+  root: { flex: 1, backgroundColor: colors.page },
   header: { height: size.planHeader, padding: space.xl, justifyContent: 'flex-end', gap: space.xs },
   list: { padding: space.lg, paddingBottom: space.huge, gap: space.xs },
 });

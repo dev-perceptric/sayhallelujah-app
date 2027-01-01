@@ -42,7 +42,7 @@ function Note({ toast }: { toast: Toast }) {
     <View style={[styles.wrap, { paddingTop: insets.top + space.sm }]} pointerEvents="box-none">
       <Animated.View entering={FadeIn.duration(ENTER_MS)} exiting={FadeOut.duration(EXIT_MS)} style={styles.toast} accessibilityLiveRegion="polite" accessibilityRole="alert">
         <View style={styles.icon}>
-          <Icon name={toast.icon} size={size.iconSmall} color={colors.night} weight="semibold" />
+          <Icon name={toast.icon} size={size.iconSmall} color={colors.white} weight="semibold" />
         </View>
         <T variant="sub" color={colors.onInk} style={styles.text}>{toast.text}</T>
         {toast.action ? (
@@ -55,7 +55,7 @@ function Note({ toast }: { toast: Toast }) {
               hideToast(toast.id);
             }}
             style={styles.action}>
-            <T variant="sub" color={colors.sage} style={styles.actionText}>{toast.action.label}</T>
+            <T variant="sub" color={colors.onInk} style={styles.actionText}>{toast.action.label}</T>
           </Press>
         ) : null}
       </Animated.View>
@@ -82,8 +82,8 @@ const styles = StyleSheet.create({
     shadowRadius: space.lg,
     shadowOffset: { width: 0, height: space.xs },
   },
-  icon: { width: size.avatar - space.xs, height: size.avatar - space.xs, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.sage },
+  icon: { width: size.avatar - space.xs, height: size.avatar - space.xs, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
   text: { flexShrink: 1, fontFamily: fonts.sansMedium },
   action: { minHeight: size.touch - space.md, justifyContent: 'center', paddingLeft: space.xs },
-  actionText: { fontFamily: fonts.sansSemibold },
+  actionText: { fontFamily: fonts.sansSemibold, textDecorationLine: 'underline' },
 });

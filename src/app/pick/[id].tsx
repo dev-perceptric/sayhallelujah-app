@@ -55,7 +55,7 @@ function Detail({ pick }: { pick: Pick }) {
         </Photo>
       )}
       <View style={styles.heading}>
-        <T variant="label" color={colors.sageText} center>{isSong ? 'Song' : 'Film'} · {pick.topic}</T>
+        <T variant="label" color={colors.accentText} center>{isSong ? 'Song' : 'Film'} · {pick.topic}</T>
         <T variant="title" center accessibilityRole="header">{pick.title}</T>
         <T variant="callout" color={colors.muted} center>{isSong ? pick.artist : pick.year}</T>
       </View>

@@ -20,7 +20,7 @@ export function SafetyNumbers() {
         <Press key={number.tel} accessibilityRole="button" accessibilityHint="Calls this number" onPress={() => Linking.openURL(`tel:${number.tel}`)} style={styles.row}>
           <View style={styles.flex}>
             <T variant="sub" style={styles.flex}>{number.title}</T>
-            <T variant="sub" color={colors.sageText}>{number.detail}</T>
+            <T variant="sub" color={colors.accentText}>{number.detail}</T>
           </View>
           <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />
         </Press>
@@ -31,7 +31,7 @@ export function SafetyNumbers() {
 }
 
 const styles = StyleSheet.create({
-  box: { gap: space.sm, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.sageSoft },
+  box: { gap: space.sm, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.accentSoft },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: size.touch },
   flex: { flex: 1 },
 });

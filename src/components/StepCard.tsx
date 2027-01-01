@@ -5,7 +5,7 @@ import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated
 
 import type { PhotoKey } from '@/data/photos';
 import { colors, motion, radius, size, space } from '@/theme';
-import { Chevron, dropdownLayout, revealIn, revealOut } from './Dropdown';
+import { dropdownLayout, revealIn, revealOut } from './Dropdown';
 import { Icon, type IconName } from './Icon';
 import { PulseRing } from './Motion';
 import { Photo } from './Photo';
@@ -15,63 +15,77 @@ import { T } from './T';
 type Props = {
   photo: PhotoKey;
   icon: IconName;
-  /** Small line above the title, such as "Prayer · 2 min". */
+  /** Small line under the title, such as "Prayer · 2 min". */
   label: string;
   title: string;
   done: boolean;
   open: boolean;
   onToggle: () => void;
-  /** Drawn over the photo while the card is open, such as the sky's color. */
-  overlay?: ReactNode;
+  /** The last step has no line below its dot. */
+  last?: boolean;
   children: ReactNode;
 };
 
-/** A photo card that opens in place. Used for the steps on the Today screen. */
-export function StepCard({ photo, icon, label, title, done, open, onToggle, overlay, children }: Props) {
+/** One step of the day: a dot on the timeline and a card that opens in place. */
+export function StepCard({ photo, icon, label, title, done, open, onToggle, last, children }: Props) {
   const toggle = () => {
     Haptics.selectionAsync();
     onToggle();
   };
 
   return (
-    <Animated.View layout={dropdownLayout} style={styles.wrap}>
-      <Photo name={photo} faces={!open} scrim={open ? 'full' : 'card'} overlay={open ? overlay : undefined} style={styles.photo}>
+    <Animated.View layout={dropdownLayout} style={styles.step}>
+      <View style={styles.rail}>
+        <View style={[styles.dot, done && styles.dotDone]}>
+          <PulseRing trigger={done} />
+          {done ? (
+            <LayoutAnimationConfig skipEntering>
+              <Animated.View entering={FadeIn.duration(motion.base)}>
+                <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" />
+              </Animated.View>
+            </LayoutAnimationConfig>
+          ) : null}
+        </View>
+        {last ? null : <View style={[styles.line, done && styles.lineDone]} />}
+      </View>
+      <Animated.View layout={dropdownLayout} style={styles.card}>
         <Press
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
-          accessibilityLabel={`${label}. ${title}${done ? '. Done' : ''}`}
+          accessibilityLabel={`${title}. ${label}${done ? '. Done' : ''}`}
           onPress={toggle}
           style={styles.head}>
-          <View style={[styles.badge, done && styles.badgeDone]}>
-            <PulseRing trigger={done} />
-            <LayoutAnimationConfig skipEntering>
-              <Animated.View key={done ? 'done' : 'todo'} entering={FadeIn.duration(motion.base)}>
-                <Icon name={done ? 'check' : icon} size={size.icon} color={done ? colors.night : colors.white} weight="semibold" />
-              </Animated.View>
-            </LayoutAnimationConfig>
+          <View style={styles.words}>
+            <T variant="headline" numberOfLines={open ? undefined : 2}>{title}</T>
+            <View style={styles.label}>
+              <Icon name={icon} size={size.iconSmall} color={colors.accentText} />
+              <T variant="sub" color={colors.muted}>{label}</T>
+            </View>
           </View>
-          <View style={styles.flex}>
-            <T variant="label" color={colors.white}>{label}</T>
-            <T variant="headline" color={colors.white} numberOfLines={open ? undefined : 1}>{title}</T>
-          </View>
-          <Chevron open={open} color={colors.white} />
+          <Photo name={photo} radius={radius.sm} style={styles.photo} />
         </Press>
         {open ? (
           <Animated.View entering={revealIn} exiting={revealOut} style={styles.body}>
             {children}
           </Animated.View>
         ) : null}
-      </Photo>
+      </Animated.View>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, gap: space.xxs },
-  wrap: { borderRadius: radius.lg, overflow: 'hidden' },
-  photo: { backgroundColor: colors.night },
-  head: { minHeight: size.step, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
-  badge: { width: size.touch, height: size.touch, borderRadius: radius.pill, backgroundColor: colors.glass, alignItems: 'center', justifyContent: 'center' },
-  badgeDone: { backgroundColor: colors.sage },
+  step: { flexDirection: 'row', gap: space.md },
+  rail: { width: size.face, alignItems: 'center' },
+  dot: { marginTop: space.xxxl, width: size.face, height: size.face, borderRadius: radius.pill, borderWidth: space.xxs, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  dotDone: { backgroundColor: colors.accent, borderColor: colors.accent },
+  /** Reaches past the gap between cards to meet the next dot. */
+  line: { flex: 1, width: space.xxs, marginTop: space.xs, marginBottom: -(space.xxxl + space.sm), borderRadius: space.xxs, backgroundColor: colors.line },
+  lineDone: { backgroundColor: colors.accent },
+  card: { flex: 1, borderRadius: radius.md, backgroundColor: colors.card, overflow: 'hidden' },
+  head: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, paddingLeft: space.lg },
+  words: { flex: 1, gap: space.xs },
+  label: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
+  photo: { width: size.category, height: size.step - space.lg },
   body: { paddingHorizontal: space.lg, paddingBottom: space.lg, gap: space.lg },
 });

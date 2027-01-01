@@ -13,7 +13,7 @@ export function TimeField({ value, onChange, label }: TimeFieldProps) {
         selection={clockOn(value)}
         displayedComponents={['hourAndMinute']}
         onDateChange={(date) => onChange(clockOf(date))}
-        modifiers={[labelsHidden(), datePickerStyle('compact'), tint(colors.sageText), accessibilityLabel(label)]}
+        modifiers={[labelsHidden(), datePickerStyle('compact'), tint(colors.accentText), accessibilityLabel(label)]}
       />
     </Host>
   );

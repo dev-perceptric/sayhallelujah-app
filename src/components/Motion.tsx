@@ -23,7 +23,7 @@ const FLOAT_SIZE = 20;
 const HALF = 0.5;
 
 /** A ring that grows out and fades each time `trigger` changes. Sits behind a round control. */
-export function PulseRing({ trigger, color = colors.sage, grow = RING_GROW, style }: { trigger: unknown; color?: ColorValue; grow?: number; style?: StyleProp<ViewStyle> }) {
+export function PulseRing({ trigger, color = colors.accent, grow = RING_GROW, style }: { trigger: unknown; color?: ColorValue; grow?: number; style?: StyleProp<ViewStyle> }) {
   const reduce = useReducedMotion();
   const t = useSharedValue(1);
   const mounted = useRef(false);

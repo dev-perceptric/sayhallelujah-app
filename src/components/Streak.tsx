@@ -45,7 +45,7 @@ export function WeekRow({ streak }: { streak: StreakInfo }) {
             style={[styles.dayColumn, fromKey(day) > fromKey(today) && styles.dayFuture]}>
             <T variant="caption" color={isToday ? colors.ink : colors.muted} style={isToday && styles.dayText}>{DAY_LETTERS[index]}</T>
             <View style={[styles.day, done && styles.dayDone, isToday && !done && styles.dayToday]}>
-              {done ? <Icon name="check" size={size.iconSmall} color={colors.night} weight="semibold" /> : <T variant="sub" style={styles.dayText}>{fromKey(day).getDate()}</T>}
+              {done ? <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /> : <T variant="sub" style={styles.dayText}>{fromKey(day).getDate()}</T>}
             </View>
           </View>
         );
@@ -60,8 +60,8 @@ const styles = StyleSheet.create({
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   dayColumn: { alignItems: 'center', gap: space.xs },
   day: { width: size.day, height: size.day, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: size.border, borderColor: colors.line },
-  dayDone: { backgroundColor: colors.sage, borderColor: colors.sage },
-  dayToday: { borderColor: colors.ink },
+  dayDone: { backgroundColor: colors.accent, borderColor: colors.accent },
+  dayToday: { borderColor: colors.accent },
   dayFuture: { opacity: alpha.faint },
   dayText: { fontFamily: fonts.sansSemibold },
 });

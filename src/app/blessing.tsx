@@ -163,9 +163,9 @@ function Field({ label, value, onChange, placeholder, max, multiline }: FieldPro
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.cream },
+  root: { flex: 1, backgroundColor: colors.page },
   flex: { flex: 1 },
-  card: { alignSelf: 'center', borderRadius: radius.xs, overflow: 'hidden', boxShadow: '0 10px 28px rgba(29,26,16,0.18)' },
+  card: { alignSelf: 'center', borderRadius: radius.xs, overflow: 'hidden', boxShadow: '0 10px 28px rgba(20,12,42,0.18)' },
   rail: { flexGrow: 0, marginHorizontal: -space.lg },
   photos: { paddingHorizontal: space.lg, gap: space.xs },
   choice: { padding: space.xs, borderRadius: radius.xs, borderTopLeftRadius: size.iconLarge, borderTopRightRadius: size.iconLarge, borderWidth: size.border, borderColor: 'transparent' },
@@ -175,5 +175,5 @@ const styles = StyleSheet.create({
   input: { minHeight: size.touch, borderRadius: radius.sm, borderWidth: size.hairline, borderColor: colors.line, backgroundColor: colors.card, paddingHorizontal: space.md, paddingVertical: space.sm, fontFamily: fonts.sans, fontSize: type.body.fontSize, color: colors.ink },
   inputTall: { minHeight: size.step, textAlignVertical: 'top' },
   more: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
-  foot: { paddingHorizontal: space.lg, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.cream },
+  foot: { paddingHorizontal: space.lg, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.line, backgroundColor: colors.page },
 });

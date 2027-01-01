@@ -56,7 +56,7 @@ export default function Me() {
           </View>
           {next ? <Progress value={streak.current / next.days} /> : null}
           <View style={styles.graceRow}>
-            <Icon name="heart" size={size.iconSmall} color={colors.sageText} />
+            <Icon name="heart" size={size.iconSmall} color={colors.accentText} />
             <T variant="caption" color={colors.muted} style={styles.flex}>
               {streak.graceLeft === 0 ? 'Both grace days are used this month. New ones come next month.' : `${streak.graceLeft} grace ${streak.graceLeft === 1 ? 'day' : 'days'} left this month. If you miss a day, one covers it.`}
             </T>

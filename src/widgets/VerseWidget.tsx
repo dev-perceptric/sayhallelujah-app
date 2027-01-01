@@ -21,12 +21,12 @@ const VerseWidget = (props: VerseWidgetProps, environment: WidgetEnvironment) =>
 
   const small = environment.widgetFamily === 'systemSmall';
   return (
-    <HStack modifiers={[containerBackground('#F8F3EA', 'widget'), link]}>
+    <HStack modifiers={[containerBackground('#F8F6FD', 'widget'), link]}>
       <VStack alignment="leading" spacing={6}>
-        <Text modifiers={[font({ size: 11, weight: 'bold' }), foregroundStyle('#5B6838')]}>VERSE OF THE DAY</Text>
-        <Text modifiers={[font({ size: small ? 14 : 16, weight: 'medium' }), foregroundStyle('#1D1A10'), lineLimit(small ? 5 : 4)]}>{props.text}</Text>
+        <Text modifiers={[font({ size: 11, weight: 'bold' }), foregroundStyle('#5B2BC9')]}>VERSE OF THE DAY</Text>
+        <Text modifiers={[font({ size: small ? 14 : 16, weight: 'medium' }), foregroundStyle('#17102B'), lineLimit(small ? 5 : 4)]}>{props.text}</Text>
         <Spacer />
-        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle('#675D4E'), padding({ top: 2 })]}>{props.reference}</Text>
+        <Text modifiers={[font({ size: 12, weight: 'semibold' }), foregroundStyle('#655E78'), padding({ top: 2 })]}>{props.reference}</Text>
       </VStack>
       <Spacer />
     </HStack>

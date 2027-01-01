@@ -42,7 +42,7 @@ export function QuizStep({ step, title, body, next, children, canContinue = true
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.cream },
+  root: { flex: 1, backgroundColor: colors.page },
   content: { gap: space.md, paddingHorizontal: space.xl },
   top: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginLeft: -space.md, marginRight: -space.md, marginBottom: space.md },
   back: { width: size.touch, height: size.touch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
@@ -51,5 +51,5 @@ const styles = StyleSheet.create({
   dot: { flex: 1, height: size.progress, borderRadius: size.progress, backgroundColor: colors.line },
   dotOn: { backgroundColor: colors.ink },
   body: { marginBottom: space.sm },
-  footer: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.cream },
+  footer: { paddingHorizontal: space.xl, paddingTop: space.sm, backgroundColor: colors.page },
 });
