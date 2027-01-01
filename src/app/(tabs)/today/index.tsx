@@ -23,10 +23,10 @@ import { T } from '@/components/T';
 import { VoiceFace } from '@/components/VoiceFace';
 import { refLabel } from '@/data/books';
 import type { PhotoKey } from '@/data/photos';
-import { featuredPlan } from '@/data/plans';
+import { countDone, dayLabel, featuredPlan, planLength, progressKey, startsOn } from '@/data/plans';
 import { eveningForDay, prayerForDay, prayersForDay, sessionById } from '@/data/prayers';
 import { verseForDay } from '@/data/verses';
-import { dayOfYear, greeting, todayKey } from '@/lib/dates';
+import { dayOfYear, greeting, todayKey, shortDay } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
 import { useVoice } from '@/lib/voice';
@@ -114,7 +114,9 @@ export default function Today() {
   const prayer = (prayerId ? sessionById(prayerId) : undefined) ?? prayerForDay(today, topics, subscribed);
   const tonight = eveningForDay(today, topics, subscribed);
   const { plan, dayNumber } = featuredPlan();
-  const planDone = planDays[plan.id]?.length ?? 0;
+  const planDone = countDone(plan, planDays[progressKey(plan.id)]);
+  const planStart = startsOn(plan.id);
+  const planNote = planStart ? `Starts ${shortDay(planStart, today)}` : dayNumber ? dayLabel(plan, dayNumber) : plan.label;
 
   const done: Record<Step, boolean> = {
     verse: steps.verse === today,
@@ -273,11 +275,11 @@ export default function Today() {
           <DropIn order={7}>
             <Press accessibilityRole="button" accessibilityLabel={`${plan.title}, open plan`} onPress={() => router.push(`/plan/${plan.id}`)}>
               <Photo name={plan.photo} scrim="left" radius={radius.lg} style={styles.plan}>
-                <T variant="label" color={colors.white}>{dayNumber ? `${plan.label} · Day ${dayNumber} of ${plan.days.length}` : plan.label}</T>
+                <T variant="label" color={colors.white}>{planNote}</T>
                 <T variant="title" color={colors.white}>{plan.title}</T>
                 <View style={styles.planFoot}>
-                  <View style={styles.flex}><Progress value={planDone / plan.days.length} light /></View>
-                  <T variant="caption" color={colors.white}>{planDone} of {plan.days.length} read</T>
+                  <View style={styles.flex}><Progress value={planDone / planLength(plan)} light /></View>
+                  <T variant="caption" color={colors.white}>{planDone} of {planLength(plan)} read</T>
                 </View>
               </Photo>
             </Press>

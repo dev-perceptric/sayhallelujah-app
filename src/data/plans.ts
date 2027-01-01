@@ -1,8 +1,21 @@
 /* eslint-disable ts-patterns/no-magic-numbers -- content data: scripture references */
+import { ashWednesday, easterSunday } from '@/lib/easter';
+import { addDays, daysBetween, toKey } from '@/lib/dates';
 import type { PassageRef } from './books';
+import { LENT_DAYS } from './lent';
 import type { PhotoKey } from './photos';
 
-export type PlanDay = { title: string; passage: PassageRef; prompt: string };
+export type PlanDay = {
+  title: string;
+  passage: PassageRef;
+  prompt: string;
+  prayer?: string;
+  photo?: PhotoKey;
+  /** The part of the plan this day belongs to, shown as a heading. */
+  section?: string;
+  /** For a day outside the count, such as a Sunday in Lent. */
+  name?: string;
+};
 export type Plan = { id: string; title: string; label: string; photo: PhotoKey; minutes: number; days: PlanDay[] };
 
 const day = (title: string, book: number, chapter: number, from: number, to: number, prompt: string): PlanDay => ({
@@ -11,7 +24,10 @@ const day = (title: string, book: number, chapter: number, from: number, to: num
   prompt,
 });
 
+const LENT = 'lent';
+
 export const PLANS: Plan[] = [
+  { id: LENT, title: '40 Days with Jesus', label: 'A journey to Easter', photo: 'jesusWalkTwo', minutes: 3, days: LENT_DAYS },
   {
     id: 'advent',
     title: '25 Days of Hallelujah',
@@ -112,18 +128,48 @@ export const PLANS: Plan[] = [
 
 export const planById = (id: string): Plan | undefined => PLANS.find((plan) => plan.id === id);
 
+/** How many days the plan counts. Sundays in Lent have their own page, and sit outside the 40. */
+export const planLength = (plan: Plan): number => plan.days.filter((item) => !item.name).length;
+
+export const countDone = (plan: Plan, done: readonly number[] = []): number => done.filter((number) => plan.days[number - 1] && !plan.days[number - 1]?.name).length;
+
+/** "Day 12", or the day's own name, such as "Palm Sunday". */
+export const dayLabel = (plan: Plan, number: number): string =>
+  plan.days[number - 1]?.name ?? `Day ${plan.days.slice(0, number).filter((item) => !item.name).length}`;
+
+/** Where finished days are saved. Lent comes back every year, so each year starts fresh. */
+export const progressKey = (id: string, date: Date = new Date()): string => (id === LENT ? `${LENT}-${date.getFullYear()}` : id);
+
 const JANUARY = 0;
 const DECEMBER = 11;
 const ADVENT_LAST_DAY = 25;
+const LENT_NOTICE_DAYS = 7;
 
-/** Advent until Christmas, then the New Year plan through January, then the anxious-hearts plan. */
+/** Lent from a week before it begins until Easter, Advent until Christmas, the New Year plan through January, then anxious hearts. */
 const featuredId = (date: Date): string => {
+  const today = toKey(date);
+  const year = date.getFullYear();
+  if (today >= addDays(ashWednesday(year), -LENT_NOTICE_DAYS) && today <= easterSunday(year)) return LENT;
   if (date.getMonth() === DECEMBER) return date.getDate() <= ADVENT_LAST_DAY ? 'advent' : 'new-year';
   return date.getMonth() === JANUARY ? 'new-year' : 'anxious-hearts';
 };
 
-/** The plan to feature on Today. Only Advent follows the calendar; people can start the others on any day. */
+/** Today's place in a plan that follows the calendar. Null for the others, and when it isn't the season. */
+export const calendarDay = (id: string, date: Date = new Date()): number | null => {
+  if (id === 'advent') return date.getMonth() === DECEMBER && date.getDate() <= ADVENT_LAST_DAY ? date.getDate() : null;
+  if (id !== LENT) return null;
+  const number = daysBetween(ashWednesday(date.getFullYear()), toKey(date)) + 1;
+  return number >= 1 && number <= LENT_DAYS.length ? number : null;
+};
+
+/** The first day of Lent, for as long as it's still ahead this year. */
+export const startsOn = (id: string, date: Date = new Date()): string | null => {
+  const start = ashWednesday(date.getFullYear());
+  return id === LENT && toKey(date) < start ? start : null;
+};
+
+/** The plan to feature on Today. People can start most plans on any day; Advent and Lent follow the calendar. */
 export const featuredPlan = (date: Date = new Date()): { plan: Plan; dayNumber: number | null } => {
   const id = featuredId(date);
-  return { plan: planById(id) ?? PLANS[0]!, dayNumber: id === 'advent' ? date.getDate() : null };
+  return { plan: planById(id) ?? PLANS[0]!, dayNumber: calendarDay(id, date) };
 };

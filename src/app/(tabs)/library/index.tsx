@@ -11,7 +11,7 @@ import { PickCard } from '@/components/PickCard';
 import { Press } from '@/components/Press';
 import { SessionRow } from '@/components/SessionRow';
 import { T } from '@/components/T';
-import { featuredPlan, PLANS, type Plan } from '@/data/plans';
+import { countDone, featuredPlan, planLength, PLANS, progressKey, type Plan } from '@/data/plans';
 import { EVENING_GROUP, MORNING_GROUP, NOW_GROUP, SESSIONS, SLEEP_SESSIONS, TOPIC_GROUPS, type PrayerGroup, type Session } from '@/data/prayers';
 import { PICK_TOPICS, type PickTopic } from '@/lib/picks';
 import { useHasPlus } from '@/services/purchases';
@@ -52,7 +52,10 @@ const openGroup = (group: PrayerGroup) => {
   router.push(first && !second ? `/player/${first.id}` : `/prayers/${group.id}`);
 };
 
-const planDetail = (plan: Plan, done: number) => (done > 0 ? `${done} of ${plan.days.length} days` : `${plan.days.length} days`);
+const planDetail = (plan: Plan, planDays: Record<string, number[]>) => {
+  const done = countDone(plan, planDays[progressKey(plan.id)]);
+  return done > 0 ? `${done} of ${planLength(plan)} days` : `${planLength(plan)} days`;
+};
 
 export default function Library() {
   const [query, setQuery] = useState('');
@@ -86,7 +89,7 @@ export default function Library() {
                 <Photo name={plan.photo} radius={radius.sm} style={styles.thumb} />
                 <View style={styles.flex}>
                   <T variant="headline">{plan.title}</T>
-                  <T variant="sub" color={colors.muted}>Plan · {planDetail(plan, planDays[plan.id]?.length ?? 0)}</T>
+                  <T variant="sub" color={colors.muted}>Plan · {planDetail(plan, planDays)}</T>
                 </View>
                 <Icon name="chevronRight" color={colors.muted} size={size.iconSmall} />
               </Press>
@@ -97,7 +100,7 @@ export default function Library() {
           <>
             <Press accessibilityRole="button" onPress={() => router.push(`/plan/${featured.id}`)}>
               <Photo name={featured.photo} scrim="full" radius={radius.lg} style={styles.featured}>
-                <PhotoTag label={planDetail(featured, planDays[featured.id]?.length ?? 0)} />
+                <PhotoTag label={planDetail(featured, planDays)} />
                 <View>
                   <T variant="title" color={colors.white}>{featured.title}</T>
                   <T variant="sub" color={colors.white}>{featured.minutes} min a day</T>
@@ -148,7 +151,7 @@ export default function Library() {
             <SectionHeader title="Plans" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
               {PLANS.filter((plan) => plan.id !== featured.id).map((plan) => (
-                <Tile key={plan.id} title={plan.title} detail={planDetail(plan, planDays[plan.id]?.length ?? 0)} photo={plan.photo} onPress={() => router.push(`/plan/${plan.id}`)} />
+                <Tile key={plan.id} title={plan.title} detail={planDetail(plan, planDays)} photo={plan.photo} onPress={() => router.push(`/plan/${plan.id}`)} />
               ))}
             </ScrollView>
 

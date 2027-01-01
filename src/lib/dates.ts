@@ -21,6 +21,9 @@ export const todayKey = (): DayKey => toKey(new Date());
 
 export const addDays = (key: DayKey, days: number): DayKey => toKey(new Date(fromKey(key).getTime() + days * MS_PER_DAY));
 
+/** Whole days from one date to another. Negative when the second one comes first. */
+export const daysBetween = (from: DayKey, to: DayKey): number => Math.round((fromKey(to).getTime() - fromKey(from).getTime()) / MS_PER_DAY);
+
 export const monthKey = (key: DayKey): string => key.slice(0, key.lastIndexOf('-'));
 
 /** Monday-first week that contains the given day. */
