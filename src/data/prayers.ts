@@ -263,7 +263,7 @@ const EVENING_BY_WEEKDAY: Session[] = [
   ...EVENINGS.slice(NIGHTS_BEFORE_FIRST_EVENING),
 ];
 
-export const NOW_GROUP: PrayerGroup = { id: 'now', title: 'Right now', line: 'One minute each, for when you need God close.', photo: 'jesusHand', sessions: NOW_PRAYERS };
+export const NOW_GROUP: PrayerGroup = { id: 'now', title: 'Right now', line: 'One minute each, for when you need God close.', photo: 'jesusWater', sessions: NOW_PRAYERS };
 export const MORNING_GROUP: PrayerGroup = {
   id: 'morning',
   title: 'Mornings',
