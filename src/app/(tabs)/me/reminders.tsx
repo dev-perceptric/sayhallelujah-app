@@ -41,7 +41,7 @@ function DayPicker({ days, last }: { days: boolean[]; last?: boolean }) {
             accessibilityLabel={name}
             style={[styles.day, on && styles.dayOn]}
           >
-            <T variant="headline" color={on ? colors.white : colors.muted}>{name.charAt(0)}</T>
+            <T variant="headline" color={on ? colors.night : colors.muted}>{name.charAt(0)}</T>
           </Press>
         );
       })}

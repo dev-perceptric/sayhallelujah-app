@@ -313,7 +313,7 @@ function PrayerRow({ prayer, open, onToggle }: { prayer: MyPrayer; open: boolean
     <Animated.View layout={dropdownLayout} style={styles.prayer}>
       <Press accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${prayer.text}. ${when}`} onPress={onToggle} style={styles.prayerHead}>
         <View style={[styles.dot, answered && styles.dotDone]}>
-          {answered ? <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /> : null}
+          {answered ? <Icon name="check" size={size.iconSmall} color={colors.night} weight="semibold" /> : null}
         </View>
         <View style={styles.flex}>
           <T variant="body" numberOfLines={open ? undefined : COLLAPSED_LINES}>{prayer.text}</T>

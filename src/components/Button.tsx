@@ -25,7 +25,7 @@ const FILL: Record<Variant, { bg: ColorValue; fg: ColorValue; border?: ColorValu
   ink: { bg: colors.ink, fg: colors.onInk },
   white: { bg: colors.white, fg: colors.night },
   card: { bg: colors.card, fg: colors.ink },
-  accent: { bg: colors.accent, fg: colors.white },
+  accent: { bg: colors.accent, fg: colors.night },
   outline: { bg: 'transparent', fg: colors.ink, border: colors.ink },
   danger: { bg: colors.danger, fg: colors.white },
   ghost: { bg: 'transparent', fg: colors.muted },

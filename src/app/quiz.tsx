@@ -54,7 +54,7 @@ function Answer({ text, right, chosen, answered, onPress }: { text: string; righ
       onPress={onPress}
       style={[styles.answer, showRight && styles.right, missed && styles.missed, answered && !right && !chosen && styles.faded]}>
       <T variant="headline" style={styles.flex}>{text}</T>
-      {showRight ? <Icon name="check" size={size.icon} color={colors.accentText} weight="semibold" /> : null}
+      {showRight ? <Icon name="check" size={size.icon} color={colors.ink} weight="semibold" /> : null}
       {missed ? <Icon name="close" size={size.iconSmall} color={colors.muted} weight="semibold" /> : null}
     </Press>
   );
@@ -75,7 +75,7 @@ function Result({ quiz, answers }: { quiz: Quiz; answers: readonly number[] }) {
         return (
           <Press key={row[0]} accessibilityRole="button" accessibilityLabel={`${row[0]} ${row[1][0]}. ${right ? 'You got this one.' : 'You missed this one.'}`} accessibilityHint="Opens the chapter" onPress={() => openChapter(passageOf(row))} style={styles.review}>
             <View style={[styles.mark, right && styles.markRight]}>
-              <Icon name={right ? 'check' : 'book'} size={size.iconSmall} color={right ? colors.accentText : colors.muted} weight="semibold" />
+              <Icon name={right ? 'check' : 'book'} size={size.iconSmall} color={right ? colors.ink : colors.muted} weight="semibold" />
             </View>
             <View style={styles.flex}>
               <T variant="sub" color={colors.muted}>{row[0]}</T>
@@ -158,12 +158,12 @@ const styles = StyleSheet.create({
   block: { gap: space.lg },
   answers: { gap: space.md },
   answer: { minHeight: size.thumb, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md, borderWidth: size.border, borderColor: colors.line, backgroundColor: colors.card },
-  right: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
-  missed: { backgroundColor: colors.peach, borderColor: colors.peach },
+  right: { borderColor: colors.hlGreen, backgroundColor: colors.hlGreen },
+  missed: { backgroundColor: colors.hlPink, borderColor: colors.hlPink },
   faded: { opacity: alpha.faint },
   verse: { gap: space.sm, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
   score: { alignItems: 'center', gap: space.sm, paddingVertical: space.md },
   review: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.card },
   mark: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.fieldBg },
-  markRight: { backgroundColor: colors.accentSoft },
+  markRight: { backgroundColor: colors.hlGreen },
 });

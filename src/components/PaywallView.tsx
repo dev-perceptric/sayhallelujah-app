@@ -73,7 +73,7 @@ export function PaywallView({ onDone, onClose, closeLabel }: Props) {
         const on = plan === id;
         return (
           <Press key={id} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setPlan(id)} style={[styles.plan, on && styles.planOn]}>
-            {id === 'yearly' && savings > 0 ? <View style={styles.tag}><T variant="label" color={colors.white}>Save {savings}%</T></View> : null}
+            {id === 'yearly' && savings > 0 ? <View style={styles.tag}><T variant="label" color={colors.night}>Save {savings}%</T></View> : null}
             <View style={styles.flex}>
               <T variant="headline">{info.title} · {info.price}</T>
               <T variant="sub" color={colors.muted}>{info.detail}</T>

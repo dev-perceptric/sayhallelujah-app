@@ -45,7 +45,7 @@ export function WeekRow({ streak }: { streak: StreakInfo }) {
             style={[styles.dayColumn, fromKey(day) > fromKey(today) && styles.dayFuture]}>
             <T variant="caption" color={isToday ? colors.ink : colors.muted} style={isToday && styles.dayText}>{DAY_LETTERS[index]}</T>
             <View style={[styles.day, done && styles.dayDone, isToday && !done && styles.dayToday]}>
-              {done ? <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /> : <T variant="sub" style={styles.dayText}>{fromKey(day).getDate()}</T>}
+              {done ? <Icon name="check" size={size.iconSmall} color={colors.night} weight="semibold" /> : <T variant="sub" style={styles.dayText}>{fromKey(day).getDate()}</T>}
             </View>
           </View>
         );

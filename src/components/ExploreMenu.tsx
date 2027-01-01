@@ -20,7 +20,7 @@ import { QuickLinks } from './TodayCards';
 
 /** Leaves some of the page in view below the menu, so it's clear where it came from. */
 const MAX_SHARE = 0.9;
-const BACKDROP = 'rgba(20,12,42,0.45)';
+const BACKDROP = 'rgba(29,26,16,0.45)';
 
 type Place = { title: string; photo: PhotoKey; href: Href };
 

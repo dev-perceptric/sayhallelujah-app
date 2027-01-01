@@ -66,7 +66,7 @@ export function Dropdown({ step, emoji, title, detail, done, open, onToggle, las
           <LayoutAnimationConfig skipEntering>
             {done ? (
               <Animated.View entering={FadeIn.duration(motion.base)}>
-                <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" />
+                <Icon name="check" size={size.iconSmall} color={colors.night} weight="semibold" />
               </Animated.View>
             ) : null}
           </LayoutAnimationConfig>

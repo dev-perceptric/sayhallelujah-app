@@ -14,8 +14,8 @@ type Scrim = 'none' | 'tile' | 'player';
 /** Shade that keeps white text readable on the art. */
 const SCRIMS: Record<Scrim, string | undefined> = {
   none: undefined,
-  tile: 'linear-gradient(180deg, rgba(20,12,42,0) 25%, rgba(20,12,42,0.6) 72%, rgba(20,12,42,0.74) 100%)',
-  player: 'linear-gradient(180deg, rgba(20,12,42,0.45) 0%, rgba(20,12,42,0) 20%, rgba(20,12,42,0) 30%, rgba(20,12,42,0.7) 46%, rgba(20,12,42,0.88) 100%)',
+  tile: 'linear-gradient(180deg, rgba(29,26,16,0) 25%, rgba(29,26,16,0.6) 72%, rgba(29,26,16,0.74) 100%)',
+  player: 'linear-gradient(180deg, rgba(29,26,16,0.45) 0%, rgba(29,26,16,0) 20%, rgba(29,26,16,0) 30%, rgba(29,26,16,0.7) 46%, rgba(29,26,16,0.88) 100%)',
 };
 
 /** `all` moves every part, `light` only the main ones (for small tiles in a list), `still` none. */

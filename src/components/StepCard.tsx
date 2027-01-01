@@ -41,7 +41,7 @@ export function StepCard({ photo, icon, label, title, done, open, onToggle, last
           {done ? (
             <LayoutAnimationConfig skipEntering>
               <Animated.View entering={FadeIn.duration(motion.base)}>
-                <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" />
+                <Icon name="check" size={size.iconSmall} color={colors.night} weight="semibold" />
               </Animated.View>
             </LayoutAnimationConfig>
           ) : null}

@@ -73,7 +73,7 @@ export default function PlanScreen() {
                 <T variant="headline" color={complete ? colors.muted : colors.ink}>{day.title}</T>
                 <T variant="sub" color={colors.muted}>{day.name ? `${day.name} · ` : ''}{refLabel(day.passage)} · {plan.minutes} min</T>
               </View>
-              {next ? <View style={styles.play}><Icon name="play" size={size.icon} color={colors.white} /></View> : <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />}
+              {next ? <View style={styles.play}><Icon name="play" size={size.icon} color={colors.night} /></View> : <Icon name="chevronRight" size={size.iconSmall} color={colors.muted} />}
               </View>
             </Press>
             </Fragment>

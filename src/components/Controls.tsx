@@ -48,7 +48,7 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       }}
       hitSlop={space.xs}
       style={[styles.chip, selected && styles.chipOn]}>
-      <T variant="sub" color={selected ? colors.white : colors.ink} style={styles.chipText}>
+      <T variant="sub" color={selected ? colors.night : colors.ink} style={styles.chipText}>
         {label}
       </T>
     </Press>

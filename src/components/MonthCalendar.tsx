@@ -65,7 +65,7 @@ function Day({ day, today, streak, holyDay }: { day: DayKey; today: DayKey; stre
   const face = (
     <>
       <View style={[styles.dot, prayed && styles.dotPrayed, grace && styles.dotGrace, day === today && styles.dotToday]}>
-        <T variant="caption" color={prayed ? colors.white : day > today && !holyDay ? colors.muted : colors.ink} style={holyDay && styles.strong}>{fromKey(day).getDate()}</T>
+        <T variant="caption" color={prayed ? colors.night : day > today && !holyDay ? colors.muted : colors.ink} style={holyDay && styles.strong}>{fromKey(day).getDate()}</T>
       </View>
       <View style={[styles.gold, holyDay && styles.goldOn]} />
     </>

@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, TextInput, View, type ColorValue } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -45,7 +45,7 @@ import { colors, fonts, radius, size, space } from '@/theme';
 type Step = DayStep | 'thanks';
 
 /** One of the round buttons under the verse. */
-type Shortcut = { icon: IconName; label: string; hint: string; onPress: () => void };
+type Shortcut = { icon: IconName; tint: ColorValue; label: string; hint: string; onPress: () => void };
 
 const TAB_BAR_SPACE = 96;
 const SLEEP_SHOWN = 6;
@@ -198,11 +198,11 @@ function Day({ today }: { today: DayKey }) {
   const quiz = quizFor(today);
   const shortcuts: readonly Shortcut[] = [
     guideOpen
-      ? { icon: 'chat', label: 'Bible chat', hint: 'Chat with the Bible guide', onPress: () => router.push('/ask') }
-      : { icon: 'heart', label: 'Pray now', hint: 'One-minute prayers', onPress: () => router.push('/prayers/now') },
-    { icon: 'wind', label: 'Calm me', hint: 'Slow breathing with a verse', onPress: () => router.push('/calm') },
-    { icon: 'quiz', label: quizAnswers?.length === quiz.rows.length ? `${scoreOf(quizAnswers)} of ${quiz.rows.length}` : 'Quiz', hint: `Today's Bible quiz: ${quiz.title}`, onPress: () => router.push('/quiz') },
-    { icon: 'grid', label: 'Explore', hint: 'Everything in the app', onPress: openExplore },
+      ? { icon: 'chat', tint: colors.hlYellow, label: 'Bible chat', hint: 'Chat with the Bible guide', onPress: () => router.push('/ask') }
+      : { icon: 'heart', tint: colors.hlYellow, label: 'Pray now', hint: 'One-minute prayers', onPress: () => router.push('/prayers/now') },
+    { icon: 'wind', tint: colors.hlGreen, label: 'Calm me', hint: 'Slow breathing with a verse', onPress: () => router.push('/calm') },
+    { icon: 'quiz', tint: colors.hlPink, label: quizAnswers?.length === quiz.rows.length ? `${scoreOf(quizAnswers)} of ${quiz.rows.length}` : 'Quiz', hint: `Today's Bible quiz: ${quiz.title}`, onPress: () => router.push('/quiz') },
+    { icon: 'grid', tint: colors.peach, label: 'Explore', hint: 'Everything in the app', onPress: openExplore },
   ];
   const tonightRow = (
     <>
@@ -236,7 +236,7 @@ function Day({ today }: { today: DayKey }) {
           <Photo name={versePhoto} scrim="verse" radius={radius.lg} overlay={<SkyTint />} style={styles.hero}>
             <View style={styles.heroTop}>
               <T variant="label" color={colors.white}>Verse of the day</T>
-              {done.verse ? <View style={styles.read} accessible accessibilityLabel="Read"><Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" /></View> : null}
+              {done.verse ? <View style={styles.read} accessible accessibilityLabel="Read"><Icon name="check" size={size.iconSmall} color={colors.night} weight="semibold" /></View> : null}
             </View>
             <View style={styles.verse}>
               <T variant={verseText.length > LONG_VERSE ? 'title3' : 'largeTitle'} color={colors.white}>{verseText}</T>
@@ -258,7 +258,7 @@ function Day({ today }: { today: DayKey }) {
         <DropIn order={3} style={styles.shortcuts}>
           {shortcuts.map((shortcut) => (
             <Press key={shortcut.hint} accessibilityRole="button" accessibilityLabel={shortcut.label} accessibilityHint={shortcut.hint} onPress={shortcut.onPress} style={styles.shortcut}>
-              <View style={styles.shortcutIcon}><Icon name={shortcut.icon} size={size.iconLarge} color={colors.accentText} /></View>
+              <View style={[styles.shortcutIcon, { backgroundColor: shortcut.tint }]}><Icon name={shortcut.icon} size={size.iconLarge} /></View>
               <T variant="sub" center style={styles.bold}>{shortcut.label}</T>
             </Press>
           ))}
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
   verse: { flexGrow: 1, justifyContent: 'flex-end', gap: space.sm },
   shortcuts: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.sm },
   shortcut: { flex: 1, alignItems: 'center', gap: space.sm },
-  shortcutIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  shortcutIcon: { width: size.thumb, height: size.thumb, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   steps: { gap: space.md, marginTop: space.md },
   stepsHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   bleed: { marginHorizontal: -space.lg, flexGrow: 0 },
