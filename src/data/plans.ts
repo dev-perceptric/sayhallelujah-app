@@ -3,6 +3,7 @@ import { ashWednesday, easterSunday } from '@/lib/easter';
 import { addDays, daysBetween, toKey } from '@/lib/dates';
 import type { PassageRef } from './books';
 import { LENT_DAYS } from './lent';
+import { MORE_PLANS } from './morePlans';
 import type { PhotoKey } from './photos';
 
 export type PlanDay = {
@@ -16,7 +17,10 @@ export type PlanDay = {
   /** For a day outside the count, such as a Sunday in Lent. */
   name?: string;
 };
-export type Plan = { id: string; title: string; label: string; photo: PhotoKey; minutes: number; days: PlanDay[] };
+/** How the Library sorts plans, in the order the chips appear. */
+export const PLAN_GROUPS = ['Hard days', 'Everyday life', 'Faith and prayer', 'Bible stories', 'Seasons'] as const;
+export type PlanGroup = (typeof PLAN_GROUPS)[number];
+export type Plan = { id: string; title: string; label: string; group: PlanGroup; photo: PhotoKey; minutes: number; days: PlanDay[] };
 
 const day = (title: string, book: number, chapter: number, from: number, to: number, prompt: string): PlanDay => ({
   title,
@@ -27,11 +31,12 @@ const day = (title: string, book: number, chapter: number, from: number, to: num
 const LENT = 'lent';
 
 export const PLANS: Plan[] = [
-  { id: LENT, title: '40 Days with Jesus', label: 'A journey to Easter', photo: 'jesusWalkTwo', minutes: 3, days: LENT_DAYS },
+  { id: LENT, title: '40 Days with Jesus', label: 'A journey to Easter', group: 'Seasons', photo: 'jesusWalkTwo', minutes: 3, days: LENT_DAYS },
   {
     id: 'advent',
     title: '25 Days of Hallelujah',
     label: 'Advent challenge',
+    group: 'Seasons',
     photo: 'nativity',
     minutes: 6,
     days: [
@@ -66,6 +71,7 @@ export const PLANS: Plan[] = [
     id: 'new-year',
     title: 'Start the year with God',
     label: '21-day plan',
+    group: 'Seasons',
     photo: 'mustard',
     minutes: 5,
     days: [
@@ -96,6 +102,7 @@ export const PLANS: Plan[] = [
     id: 'anxious-hearts',
     title: 'Psalms for anxious hearts',
     label: '7-day plan',
+    group: 'Hard days',
     photo: 'davidHarp',
     minutes: 5,
     days: [
@@ -112,6 +119,7 @@ export const PLANS: Plan[] = [
     id: 'morning-praise',
     title: 'Morning praise',
     label: '7-day plan',
+    group: 'Faith and prayer',
     photo: 'creation',
     minutes: 4,
     days: [
@@ -124,6 +132,7 @@ export const PLANS: Plan[] = [
       day('Everything that has breath', 19, 150, 1, 6, 'Say Hallelujah out loud today!'),
     ],
   },
+  ...MORE_PLANS,
 ];
 
 export const planById = (id: string): Plan | undefined => PLANS.find((plan) => plan.id === id);

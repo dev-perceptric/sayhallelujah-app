@@ -26,6 +26,7 @@ import type { PhotoKey } from '@/data/photos';
 import { countDone, dayLabel, featuredPlan, planLength, progressKey, startsOn } from '@/data/plans';
 import { eveningForDay, prayerForDay, prayersForDay, sessionById } from '@/data/prayers';
 import { verseForDay } from '@/data/verses';
+import { devotionalFor, devotionalPhoto, monthDay } from '@/lib/devotional';
 import { dayOfYear, greeting, todayKey, shortDay } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useStreak } from '@/lib/streak';
@@ -104,6 +105,7 @@ export default function Today() {
   const thanks = useApp((s) => s.gratitude.find((entry) => entry.day === today));
   const planDays = useApp((s) => s.planDays);
   const streak = useStreak();
+  const devotional = devotionalFor(monthDay(today));
 
   const moment = MOMENTS.find((item) => now.getHours() < item.until) ?? MOMENTS[0]!;
   const versePhoto = moment.photos[dayOfYear(today) % moment.photos.length] ?? 'walk';
@@ -271,6 +273,20 @@ export default function Today() {
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
           <RecapCard />
 
+          {devotional ? (
+            <>
+              <SectionHeader title="Today's devotional" action="Earlier" onAction={() => router.push('/devotional')} />
+              <DropIn order={7}>
+                <Press accessibilityRole="button" accessibilityLabel={`${devotional.title}, one minute read`} onPress={() => router.push(`/devotional/${today}`)}>
+                  <Photo name={devotionalPhoto(today)} scrim="bottom" radius={radius.lg} style={styles.devotional}>
+                    <T variant="label" color={colors.white}>1 min read</T>
+                    <T variant="title" color={colors.white}>{devotional.title}</T>
+                  </Photo>
+                </Press>
+              </DropIn>
+            </>
+          ) : null}
+
           <SectionHeader title="For later" />
           <DropIn order={7}>
             <Press accessibilityRole="button" accessibilityLabel={`${plan.title}, open plan`} onPress={() => router.push(`/plan/${plan.id}`)}>
@@ -348,6 +364,7 @@ const styles = StyleSheet.create({
   ideaOn: { backgroundColor: colors.ink },
   stack: { gap: space.md, marginTop: space.sm },
   plan: { minHeight: size.tileHeight, padding: space.xl, justifyContent: 'flex-end', gap: space.xs },
+  devotional: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.xxs },
   planFoot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.sm },
   tiles: { flexDirection: 'row', gap: space.md },
   tile: { height: size.tileHeight, padding: space.lg, justifyContent: 'space-between' },

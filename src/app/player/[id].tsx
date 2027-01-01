@@ -1,12 +1,13 @@
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Linking, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Progress } from '@/components/Controls';
 import { Cover } from '@/components/Cover';
+import { HelpLine } from '@/components/HelpLine';
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
@@ -14,7 +15,7 @@ import { T } from '@/components/T';
 import { VoiceFace } from '@/components/VoiceFace';
 import { refLabel } from '@/data/books';
 import { BACKGROUNDS } from '@/data/options';
-import { sessionById, type Session } from '@/data/prayers';
+import { nextPsalm, sessionById, type Session } from '@/data/prayers';
 import { BACKGROUND_LOOPS, FADE_AFTER_SECONDS } from '@/data/sounds';
 import { pick } from '@/lib/pick';
 import { cueIndex, trackFor, useVoice } from '@/lib/voice';
@@ -57,6 +58,11 @@ const mainButtonState = (finished: boolean, playing: boolean): keyof typeof MAIN
   return playing ? 'playing' : 'paused';
 };
 
+const kindLabel = ({ kind, reader }: Session): string => {
+  if (reader) return 'Psalm for sleep';
+  return kind === 'sleep' ? 'Sleep story' : 'Guided prayer';
+};
+
 const loopFor = (background: Background) => (background === 'None' ? null : BACKGROUND_LOOPS[background]);
 
 /** A see-through pill on the photo that opens a menu of choices. */
@@ -70,23 +76,15 @@ function MenuPill({ label, value, face, onPress }: { label: string; value: strin
   );
 }
 
-/** A way to reach a real person, under the prayers people open on their hardest days. */
-function HelpLine() {
-  return (
-    <Press accessibilityRole="button" accessibilityHint="Calls 988" onPress={() => Linking.openURL('tel:988')} style={styles.help}>
-      <T variant="headline" color={colors.white}>Need to talk to someone?</T>
-      <T variant="sub" color={colors.white}>In the US, you can call or text 988 any time, day or night. Tap here to call. In other countries, your local emergency number can help.</T>
-    </Press>
-  );
-}
-
 export default function Player() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const session = sessionById(id);
+  const { id, all } = useLocalSearchParams<{ id: string; all?: string }>();
+  const [playing, setPlaying] = useState(id);
+  const session = sessionById(playing);
   const subscribed = useHasPlus();
   if (!session) return <Redirect href="/library" />;
   if (session.premium && !subscribed) return <Redirect href="/paywall" />;
-  return <Listen session={session} />;
+  const next = all ? nextPsalm(session.id) : undefined;
+  return <Listen session={session} onNext={next ? () => setPlaying(next.id) : undefined} />;
 }
 
 /** Drawn covers always wear their evening colors here, since the words are white. */
@@ -95,10 +93,12 @@ function Backdrop({ session, children }: { session: Session; children: ReactNode
   return <Photo name={session.photo} scrim="player" style={styles.root}>{children}</Photo>;
 }
 
-function Listen({ session }: { session: Session }) {
+/** `onNext` moves on to the next recording when this one ends, for listening all night. */
+function Listen({ session, onNext }: { session: Session; onNext?: () => void }) {
   const insets = useSafeAreaInsets();
   const voice = useVoice();
   const background = useApp((s) => s.background);
+  const reader = session.reader ?? voice;
   const track = trackFor(voice, session.id);
   // The player is made once; a voice change swaps its recording in place.
   const [firstFile] = useState(track?.file ?? null);
@@ -121,18 +121,26 @@ function Listen({ session }: { session: Session }) {
   }, [player]);
 
   useEffect(() => {
-    showOnLockScreen(player, session.title, voice);
-  }, [player, session.title, voice]);
+    showOnLockScreen(player, session.title, reader);
+  }, [player, session.title, reader]);
 
   /* A new voice picks up at the start of the same paragraph. */
   const shownVoice = useRef(voice);
   useEffect(() => {
-    if (shownVoice.current === voice || !track) return;
+    if (shownVoice.current === voice || session.reader || !track) return;
     const before = trackFor(shownVoice.current, session.id);
     shownVoice.current = voice;
     const index = before ? cueIndex(before.cues, player.currentTime) : 0;
     switchTrack(player, track.file, track.cues[index] ?? 0, player.playing);
-  }, [voice, track, player, session.id]);
+  }, [voice, track, player, session.id, session.reader]);
+
+  /* The next recording starts on the same player, so it also works with the screen locked. */
+  const shownSession = useRef(session.id);
+  useEffect(() => {
+    if (shownSession.current === session.id || !track) return;
+    shownSession.current = session.id;
+    switchTrack(player, track.file, 0, true);
+  }, [session.id, track, player]);
 
   /* The background sound follows the voice: it plays while the voice plays. */
   const loop = loopFor(background);
@@ -147,13 +155,19 @@ function Listen({ session }: { session: Session }) {
   /* When the voice ends: count the session once, and let the background fade away. */
   const counted = useRef(false);
   useEffect(() => {
+    // Ready to count again once the next recording is under way.
+    if (!finished && onNext) counted.current = false;
     if (!finished || counted.current) return undefined;
     counted.current = true;
     actions.logSession(session.id, session.minutes);
     logMindfulMinutes(session.minutes);
     if (session.kind === 'prayer') actions.markStep('prayer');
+    if (onNext) {
+      onNext();
+      return undefined;
+    }
     return fadeOutBed(FADE_AFTER_SECONDS[session.kind]);
-  }, [finished, session]);
+  }, [finished, session, onNext]);
 
   /* Keep the line being read in view. */
   const scroller = useRef<ComponentRef<typeof Animated.ScrollView>>(null);
@@ -199,7 +213,7 @@ function Listen({ session }: { session: Session }) {
           <Icon name="chevronDown" color={colors.white} weight="semibold" />
         </Press>
         <View style={styles.flex}>
-          <T variant="label" color={colors.white} center>{session.kind === 'sleep' ? 'Sleep story' : 'Guided prayer'}</T>
+          <T variant="label" color={colors.white} center>{kindLabel(session)}</T>
         </View>
         <View style={styles.round} />
       </View>
@@ -228,6 +242,7 @@ function Listen({ session }: { session: Session }) {
             </T>
           </Pressable>
         ))}
+        {session.reader ? <T variant="caption" color={colors.white} style={styles.faint}>{`Read by ${session.reader}, a LibriVox volunteer. King James Version.`}</T> : null}
         {session.help ? <HelpLine /> : null}
       </Animated.ScrollView>
 
@@ -261,7 +276,7 @@ function Listen({ session }: { session: Session }) {
           </Press>
         </View>
         <View style={styles.menus}>
-          <MenuPill label="Voice" value={voice} face={<VoiceFace voice={voice} width={size.face} />} onPress={() => router.push('/voice')} />
+          {session.reader ? null : <MenuPill label="Voice" value={voice} face={<VoiceFace voice={voice} width={size.face} />} onPress={() => router.push('/voice')} />}
           <MenuPill label="Sound" value={background} onPress={() => pick('Background sound', BACKGROUNDS, actions.setBackground)} />
         </View>
       </View>
@@ -280,7 +295,6 @@ const styles = StyleSheet.create({
   semibold: { fontFamily: fonts.sansSemibold },
   menus: { flexDirection: 'row', justifyContent: 'center', gap: space.sm },
   pill: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: size.touch, paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: colors.glass },
-  help: { gap: space.xs, marginTop: space.lg, padding: space.lg, borderRadius: radius.md, backgroundColor: colors.scrim },
   body: { padding: space.xl, gap: space.lg },
   faint: { opacity: alpha.faint },
   controls: { paddingHorizontal: space.xl, gap: space.md },

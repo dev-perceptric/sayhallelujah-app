@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Progress } from '@/components/Controls';
+import { HelpLine } from '@/components/HelpLine';
 import { Icon } from '@/components/Icon';
 import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
@@ -78,6 +79,7 @@ export default function PlanScreen() {
             </Fragment>
           );
         })}
+        {plan.group === 'Hard days' ? <HelpLine light /> : null}
       </View>
     </ScrollView>
   );

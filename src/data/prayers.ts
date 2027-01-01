@@ -5,6 +5,7 @@ import type { CoverKey } from './covers';
 import { EVENINGS, MORNINGS } from './dailyPrayers';
 import { NOW_PRAYERS } from './nowPrayers';
 import type { PhotoKey } from './photos';
+import { PSALM_TEXT, READER_TRACKS } from './psalms';
 import { SLEEP_SCRIPTS } from './sleepScripts';
 import { TOPIC_PRAYERS } from './topicPrayers';
 import type { Topic } from './verses';
@@ -29,6 +30,8 @@ export type Session = {
   body: string[];
   /** The Bible passage a sleep story or prayer is built around. */
   passage?: PassageRef;
+  /** The person who recorded it. These sessions have one voice, so there's no voice to choose. */
+  reader?: string;
   /** Shows a line to a real person under the words, for prayers people open on a very hard day. */
   help?: true;
 };
@@ -232,7 +235,59 @@ const FIRST_SESSIONS: Session[] = [
 
 export const SESSIONS: Session[] = [...FIRST_SESSIONS, ...TOPIC_PRAYERS, ...MORNINGS, ...EVENINGS, ...NOW_PRAYERS];
 
-export const sessionById = (id: string): Session | undefined => SESSIONS.find((session) => session.id === id);
+const PSALM_BOOK = 19;
+const SECONDS_PER_MINUTE = 60;
+
+const psalm = (chapter: number, title: string, photo: PhotoKey, premium = true): Session => {
+  const id = `read-psalm-${chapter}`;
+  const body = PSALM_TEXT[chapter] ?? [];
+  const track = READER_TRACKS[id];
+  return {
+    id,
+    kind: 'sleep',
+    theme: 'rest',
+    title,
+    subtitle: `Psalm ${chapter}`,
+    minutes: Math.max(1, Math.round((track?.seconds ?? SECONDS_PER_MINUTE) / SECONDS_PER_MINUTE)),
+    photo,
+    premium,
+    body,
+    passage: { book: PSALM_BOOK, chapter, from: 1, to: body.length },
+    reader: track?.reader,
+  };
+};
+
+/** Psalms for sleep, read by LibriVox volunteers. They play in this order, one after another, all night. */
+export const PSALM_SESSIONS: Session[] = [
+  psalm(23, 'The Lord is my shepherd', 'jesusSheep', false),
+  psalm(4, 'I will lie down in peace', 'nightLake'),
+  psalm(121, 'I lift up my eyes', 'mountainDawnTwo', false),
+  psalm(91, 'Under His wings', 'sparrow', false),
+  psalm(46, 'Be still', 'lake', false),
+  psalm(27, 'My light', 'oilLamp'),
+  psalm(3, 'I lay down and slept', 'moonClouds'),
+  psalm(8, 'The moon and the stars', 'desertStars'),
+  psalm(16, 'The path of life', 'path'),
+  psalm(34, 'Taste and see', 'lilies'),
+  psalm(37, 'Rest in the Lord', 'riceTerraces'),
+  psalm(42, 'As the deer', 'deerStream'),
+  psalm(62, 'My soul waits', 'dusk'),
+  psalm(63, 'Through the night watches', 'desertDusk'),
+  psalm(84, 'Even the sparrow has found a home', 'chapelSea'),
+  psalm(103, 'Bless the Lord, my soul', 'abrahamStars'),
+  psalm(116, 'Return to your rest', 'campfire'),
+  psalm(130, 'More than watchmen wait', 'lighthouse'),
+  psalm(139, 'You know me', 'desertStarsTwo'),
+  psalm(131, 'Like a child at rest', 'night'),
+].filter((session) => session.reader);
+
+export const sessionById = (id: string): Session | undefined => [...SESSIONS, ...PSALM_SESSIONS].find((session) => session.id === id);
+
+/** The psalm after this one. The last one leads back to the first. */
+export const nextPsalm = (id: string): Session | undefined => {
+  const index = PSALM_SESSIONS.findIndex((session) => session.id === id);
+  return index === -1 ? undefined : PSALM_SESSIONS[(index + 1) % PSALM_SESSIONS.length];
+};
 
 const topicPrayers = (topic: Topic): Session[] => SESSIONS.filter((session) => session.topic === topic);
 const pickById = (...ids: string[]): Session[] => ids.map(sessionById).filter((session) => session !== undefined);

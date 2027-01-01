@@ -1,4 +1,5 @@
 import { VOICE_TRACKS, type Track } from '@/data/audio';
+import { READER_TRACKS } from '@/data/psalms';
 import { VOICES } from '@/data/options';
 import { useApp, type Voice } from '@/store/app';
 
@@ -13,7 +14,7 @@ export const useVoice = (): Voice => {
   return READY_VOICES.includes(chosen) ? chosen : FALLBACK;
 };
 
-export const trackFor = (voice: Voice, sessionId: string): Track | undefined => VOICE_TRACKS[voice]?.[sessionId];
+export const trackFor = (voice: Voice, sessionId: string): Track | undefined => READER_TRACKS[sessionId] ?? VOICE_TRACKS[voice]?.[sessionId];
 
 /** Index of the paragraph being read at this point in the track. */
 export const cueIndex = (cues: readonly number[], seconds: number): number => {

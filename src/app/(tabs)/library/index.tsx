@@ -11,8 +11,8 @@ import { PickCard } from '@/components/PickCard';
 import { Press } from '@/components/Press';
 import { SessionRow } from '@/components/SessionRow';
 import { T } from '@/components/T';
-import { countDone, featuredPlan, planLength, PLANS, progressKey, type Plan } from '@/data/plans';
-import { EVENING_GROUP, MORNING_GROUP, NOW_GROUP, SESSIONS, SLEEP_SESSIONS, TOPIC_GROUPS, type PrayerGroup, type Session } from '@/data/prayers';
+import { countDone, featuredPlan, PLAN_GROUPS, planLength, PLANS, progressKey, type Plan, type PlanGroup } from '@/data/plans';
+import { EVENING_GROUP, MORNING_GROUP, NOW_GROUP, PSALM_SESSIONS, SESSIONS, SLEEP_SESSIONS, TOPIC_GROUPS, type PrayerGroup, type Session } from '@/data/prayers';
 import { PICK_TOPICS, type PickTopic } from '@/lib/picks';
 import { useHasPlus } from '@/services/purchases';
 import { usePicks } from '@/services/picks';
@@ -20,6 +20,7 @@ import { useApp } from '@/store/app';
 import { colors, radius, size, space } from '@/theme';
 
 const HALF = 2;
+const PSALMS_SHOWN = 5;
 const PERCENT = 100;
 
 function Tile({ title, detail, photo, locked, onPress }: { title: string; detail: string; photo: Session['photo']; locked?: boolean; onPress: () => void }) {
@@ -60,13 +61,14 @@ const planDetail = (plan: Plan, planDays: Record<string, number[]>) => {
 export default function Library() {
   const [query, setQuery] = useState('');
   const [topic, setTopic] = useState<PickTopic>(PICK_TOPICS[0]);
+  const [planGroup, setPlanGroup] = useState<PlanGroup>(PLAN_GROUPS[0]);
   const picks = usePicks();
   const subscribed = useHasPlus();
   const planDays = useApp((s) => s.planDays);
   const { plan: featured } = featuredPlan();
   const search = query.trim().toLowerCase();
-  const sessionHits = SESSIONS.filter((session) => `${session.title} ${session.subtitle}`.toLowerCase().includes(search));
-  const planHits = PLANS.filter((plan) => `${plan.title} ${plan.label}`.toLowerCase().includes(search));
+  const sessionHits = [...SESSIONS, ...PSALM_SESSIONS].filter((session) => `${session.title} ${session.subtitle}`.toLowerCase().includes(search));
+  const planHits = PLANS.filter((plan) => `${plan.title} ${plan.label} ${plan.group}`.toLowerCase().includes(search));
 
   return (
     <>
@@ -143,14 +145,19 @@ export default function Library() {
 
             <SectionHeader title="Sleep" action="See all" onAction={() => router.push('/sleep')} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
-              {SLEEP_SESSIONS.map((session) => (
+              {[...SLEEP_SESSIONS, ...PSALM_SESSIONS.slice(0, PSALMS_SHOWN)].map((session) => (
                 <Tile key={session.id} title={session.title} detail={`${session.minutes} min`} photo={session.photo} locked={session.premium && !subscribed} onPress={() => router.push(session.premium && !subscribed ? '/paywall' : `/player/${session.id}`)} />
               ))}
             </ScrollView>
 
             <SectionHeader title="Plans" />
+            <ChipRow scroll>
+              {PLAN_GROUPS.map((item) => (
+                <Chip key={item} label={item} selected={planGroup === item} onPress={() => setPlanGroup(item)} />
+              ))}
+            </ChipRow>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.rail}>
-              {PLANS.filter((plan) => plan.id !== featured.id).map((plan) => (
+              {PLANS.filter((plan) => plan.group === planGroup).map((plan) => (
                 <Tile key={plan.id} title={plan.title} detail={planDetail(plan, planDays)} photo={plan.photo} onPress={() => router.push(`/plan/${plan.id}`)} />
               ))}
             </ScrollView>
