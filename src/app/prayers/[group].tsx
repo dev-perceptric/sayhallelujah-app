@@ -13,7 +13,7 @@ import { colors, size, space } from '@/theme';
 const rowDetail = (session: Session) => [`${session.minutes} min`, session.passage ? refLabel(session.passage) : session.subtitle].join(' · ');
 
 function Header({ group, children }: { group: PrayerGroup; children: ReactNode }) {
-  if (group.cover) return <Cover name={group.cover} crop="tile" motion="all" scrim="tile" style={styles.header}>{children}</Cover>;
+  if (group.cover) return <Cover name={group.cover} crop="tile" motion="light" scrim="tile" style={styles.header}>{children}</Cover>;
   return <Photo name={group.photo} scrim="full" style={styles.header}>{children}</Photo>;
 }
 

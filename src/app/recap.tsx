@@ -2,7 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Share, StyleSheet, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -33,7 +33,7 @@ const shareText = (recap: WeekRecap, thisWeek: boolean): string => {
 
 function Stat({ value, label, order }: { value: number; label: string; order: number }) {
   return (
-    <Animated.View entering={FadeInDown.delay(order * STEP_MS).duration(motion.slow)} style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
+    <Animated.View entering={FadeIn.delay(order * STEP_MS).duration(motion.slow)} style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
       <T style={styles.number} color={colors.white}>{value}</T>
       <T variant="caption" color={colors.white}>{label}</T>
     </Animated.View>
@@ -61,7 +61,7 @@ export default function Recap() {
   return (
     <Photo name="dusk" scrim="full" style={styles.root}>
       <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.xl }]}>
-        <Animated.View entering={FadeInDown.duration(motion.slow)} style={styles.head}>
+        <Animated.View entering={FadeIn.duration(motion.slow)} style={styles.head}>
           <T variant="label" color={colors.white}>{weekLabel(recap)}</T>
           <T variant="largeTitle" color={colors.white} accessibilityRole="header">Your week with God</T>
         </Animated.View>
@@ -82,7 +82,7 @@ export default function Recap() {
           })}
         </View>
 
-        <Animated.View key={which} entering={FadeInDown.duration(motion.slow)} style={styles.card}>
+        <Animated.View key={which} entering={FadeIn.duration(motion.slow)} style={styles.card}>
           <T variant="title" color={colors.white}>{recapHeadline(recap, thisWeek)}</T>
           <View style={styles.days} accessibilityLabel={`Prayed on ${recap.daysPrayed} of 7 days`}>
             {recap.days.map((key, index) => (

@@ -3,7 +3,6 @@ import { StyleSheet, type ColorValue, type StyleProp, type ViewStyle } from 'rea
 
 import { colors, fonts, radius, size, space, alpha } from '@/theme';
 import { Icon, type IconName } from './Icon';
-import { Shine } from './Motion';
 import { Press } from './Press';
 import { T } from './T';
 
@@ -20,8 +19,6 @@ type Props = {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
-  /** A band of light sweeps across, to draw the eye. */
-  glow?: boolean;
 };
 
 const FILL: Record<Variant, { bg: ColorValue; fg: ColorValue; border?: ColorValue }> = {
@@ -35,7 +32,7 @@ const FILL: Record<Variant, { bg: ColorValue; fg: ColorValue; border?: ColorValu
   glass: { bg: colors.glass, fg: colors.white },
 };
 
-export function Button({ label, onPress, variant = 'ink', icon, trailing, haptic, disabled, style, accessibilityHint, glow }: Props) {
+export function Button({ label, onPress, variant = 'ink', icon, trailing, haptic, disabled, style, accessibilityHint }: Props) {
   const fill = FILL[variant];
   const press = () => {
     if (haptic) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -50,7 +47,6 @@ export function Button({ label, onPress, variant = 'ink', icon, trailing, haptic
       disabled={disabled}
       onPress={press}
       style={[styles.base, { backgroundColor: fill.bg, borderColor: fill.border ?? 'transparent', opacity: disabled ? alpha.pressed : 1 }, style]}>
-      <Shine active={Boolean(glow) && !disabled} />
       {icon && !trailing ? <Icon name={icon} color={fill.fg} size={size.icon} /> : null}
       <T variant="button" color={fill.fg} style={variant === 'sage' && styles.serif}>
         {label}

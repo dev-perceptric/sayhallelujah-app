@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -129,7 +129,7 @@ export default function AccountScreen() {
     <View style={styles.root}>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]} keyboardShouldPersistTaps="handled">
         {account.saved ? (
-          <Animated.View key="saved" entering={FadeInDown.duration(motion.slow)} style={styles.center}>
+          <Animated.View key="saved" entering={FadeIn.duration(motion.slow)} style={styles.center}>
             <View style={styles.badge}>
               <T style={styles.badgeEmoji} accessible={false}>🙌</T>
             </View>
@@ -157,7 +157,7 @@ export default function AccountScreen() {
 
             <View style={styles.benefits}>
               {BENEFITS.map((benefit, index) => (
-                <Animated.View key={benefit.text} entering={FadeInDown.delay(index * motion.fast).duration(motion.base)} style={styles.benefit}>
+                <Animated.View key={benefit.text} entering={FadeIn.delay(index * motion.fast).duration(motion.base)} style={styles.benefit}>
                   <T style={styles.benefitEmoji} accessible={false}>{benefit.emoji}</T>
                   <T variant="callout" style={styles.flex}>{benefit.text}</T>
                 </Animated.View>
@@ -200,7 +200,7 @@ export default function AccountScreen() {
                 <Button label={busy ? 'Sending…' : 'Email me a code'} variant="outline" icon="mail" disabled={!emailOk || busy} onPress={sendCode} />
               </Animated.View>
             ) : (
-              <Animated.View key="code" entering={FadeInDown.duration(motion.base)} exiting={FadeOut.duration(motion.fast)} style={styles.stack}>
+              <Animated.View key="code" entering={FadeIn.duration(motion.base)} exiting={FadeOut.duration(motion.fast)} style={styles.stack}>
                 <T variant="callout" center>
                   We sent a 6-digit code to{'\n'}
                   <T variant="callout" style={styles.bold}>{email.trim()}</T>

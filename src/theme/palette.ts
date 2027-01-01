@@ -48,6 +48,4 @@ export const fixedColors = {
   scrim: 'rgba(29,26,16,0.45)',
   glass: 'rgba(255,255,255,0.16)',
   tag: 'rgba(29,26,16,0.62)',
-  moteCore: 'rgba(255,250,236,0.95)',
-  moteGlow: 'rgba(255,228,170,0.85)',
 } as const;

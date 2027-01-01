@@ -82,16 +82,16 @@ export const size = {
 
 /** Motion tokens. Springs never overshoot; loops are slow so they feel calm. */
 export const motion = {
-  pressScale: 0.96,
+  pressScale: 0.98,
   press: { mass: 0.4, damping: 18, stiffness: 320 },
   soft: { mass: 0.6, damping: 20, stiffness: 180 },
   pop: { mass: 0.5, damping: 14, stiffness: 260 },
   fast: 160,
   base: 300,
   slow: 600,
-  drift: 22000,
+  drift: 40000,
   breathe: 1800,
-  confetti: 2600,
+  confetti: 4200,
 } as const;
 
 /** Sky colors through the day, laid over the home photo. Hours, then a soft wash for each. */

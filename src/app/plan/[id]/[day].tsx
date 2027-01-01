@@ -1,5 +1,5 @@
 import { Redirect, router, Stack, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 
 import { usePassage } from '@/bible/queries';
 import { showToast } from '@/lib/toast';
@@ -9,7 +9,7 @@ import { T } from '@/components/T';
 import { refLabel } from '@/data/books';
 import { planById } from '@/data/plans';
 import { actions, useApp } from '@/store/app';
-import { colors, space } from '@/theme';
+import { colors, fonts, space, type } from '@/theme';
 
 export default function PlanDayScreen() {
   const params = useLocalSearchParams<{ id: string; day: string }>();
@@ -38,7 +38,7 @@ export default function PlanDayScreen() {
         {verses ? (
           verses.map((verse) => (
             <T key={verse.verse} variant="reading">
-              <T variant="caption" color={colors.sageText}>{verse.verse} </T>
+              <Text style={styles.num}>{`${verse.verse} `}</Text>
               {verse.text}
             </T>
           ))
@@ -57,5 +57,7 @@ export default function PlanDayScreen() {
 
 const styles = StyleSheet.create({
   loading: { marginVertical: space.xxl },
+  /** No lineHeight here: iOS spaces a whole paragraph by its first character, which would squash the verse. */
+  num: { fontFamily: fonts.sansSemibold, fontSize: type.caption.fontSize, color: colors.sageText },
   prompt: { backgroundColor: colors.sageSoft, borderColor: colors.sageSoft, gap: space.xs },
 });

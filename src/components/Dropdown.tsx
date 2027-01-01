@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View, type ColorValue } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition, LayoutAnimationConfig, ZoomIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut, LinearTransition, LayoutAnimationConfig, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { colors, fonts, motion, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
@@ -13,9 +13,9 @@ const TURN_MS = 220;
 const FADE_IN_MS = 260;
 const FADE_OUT_MS = 120;
 const HALF_TURN_DEG = 180;
-const DAMPING = 20;
+const SLIDE_MS = 280;
 
-export const dropdownLayout = LinearTransition.springify().damping(DAMPING);
+export const dropdownLayout = LinearTransition.duration(SLIDE_MS);
 export const revealIn = FadeIn.duration(FADE_IN_MS);
 export const revealOut = FadeOut.duration(FADE_OUT_MS);
 
@@ -65,7 +65,7 @@ export function Dropdown({ step, emoji, title, detail, done, open, onToggle, las
           <PulseRing trigger={done} />
           <LayoutAnimationConfig skipEntering>
             {done ? (
-              <Animated.View entering={ZoomIn.duration(motion.base)}>
+              <Animated.View entering={FadeIn.duration(motion.base)}>
                 <Icon name="check" size={size.iconSmall} color={colors.white} weight="semibold" />
               </Animated.View>
             ) : null}

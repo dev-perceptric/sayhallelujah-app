@@ -30,8 +30,8 @@ const SCRIMS: Record<Scrim, string | undefined> = {
 };
 
 /** Slow zoom and pan, like a camera moving over a still photo. */
-const DRIFT_SCALE = 0.1;
-const DRIFT_PAN = 14;
+const DRIFT_SCALE = 0.04;
+const DRIFT_PAN = 6;
 /** How far the photo lags behind when the page scrolls. */
 const PARALLAX = 0.45;
 const PULL_RANGE = 300;

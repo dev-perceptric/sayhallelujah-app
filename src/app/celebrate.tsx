@@ -1,15 +1,13 @@
 import * as Haptics from 'expo-haptics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Share, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
-  FadeInDown,
-  ZoomIn,
+  FadeIn,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withDelay,
   withRepeat,
   withTiming,
 } from 'react-native-reanimated';
@@ -22,16 +20,12 @@ import { T } from '@/components/T';
 import { useStreak } from '@/lib/streak';
 import { colors, motion, radius, size, space, type } from '@/theme';
 
-const TITLE_DELAY_MS = 350;
-const BODY_DELAY_MS = 550;
-const ACTIONS_DELAY_MS = 750;
-const COUNT_MS = 900;
-const COUNT_STEPS = 24;
-const RINGS = 3;
-const RING_GAP_MS = 700;
-const RING_GROW = 1.6;
-const RING_OPACITY = 0.35;
-const RING_LOOP_MS = 2400;
+const TITLE_DELAY_MS = 150;
+const BODY_DELAY_MS = 250;
+const ACTIONS_DELAY_MS = 350;
+const RING_GROW = 1.3;
+const RING_OPACITY = 0.25;
+const RING_LOOP_MS = 5000;
 const ORB = 168;
 const ORB_GLOW = 40;
 const BIG_NUMBER = 72;
@@ -48,30 +42,12 @@ const MILESTONES: Partial<Record<string, { title: string; body: string }>> = {
   '365': { title: 'A full year 🎊', body: 'Every day for a year. Praise God!' },
 };
 
-/** Counts up from zero to `to` so the number feels earned. */
-const useCountUp = (to: number): number => {
-  const reduce = useReducedMotion();
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    if (to <= 0) return undefined;
-    const started = Date.now();
-    const timer = setInterval(() => {
-      const p = Math.min(1, (Date.now() - started) / (reduce ? 1 : COUNT_MS));
-      setShown(Math.round(to * (1 - (1 - p) * (1 - p))));
-      if (p >= 1) clearInterval(timer);
-    }, COUNT_MS / COUNT_STEPS);
-    return () => clearInterval(timer);
-  }, [to, reduce]);
-  return shown;
-};
-
 export default function Celebrate() {
   const { kind } = useLocalSearchParams<{ kind?: string }>();
   const streak = useStreak();
   const insets = useSafeAreaInsets();
   const answered = kind === 'answered';
   const milestone = answered ? undefined : MILESTONES[String(streak.current)];
-  const count = useCountUp(answered ? 0 : streak.current);
 
   useEffect(() => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -94,28 +70,26 @@ export default function Celebrate() {
       <View style={[styles.content, { paddingTop: insets.top, paddingBottom: insets.bottom + space.xl }]}>
         <View style={styles.center}>
           <View style={styles.orbWrap}>
-            {Array.from({ length: RINGS }, (_, index) => (
-              <Ring key={index} delay={index * RING_GAP_MS} />
-            ))}
-            <Animated.View entering={ZoomIn.duration(motion.slow)} style={styles.orb}>
+            <Ring />
+            <Animated.View entering={FadeIn.duration(motion.slow)} style={styles.orb}>
               {answered ? (
                 <T style={styles.orbEmoji} accessible={false}>🙌</T>
               ) : (
                 <>
-                  <T style={styles.number} color={colors.white} accessibilityLabel={`${streak.current} day streak`}>{count}</T>
+                  <T style={styles.number} color={colors.white} accessibilityLabel={`${streak.current} day streak`}>{streak.current}</T>
                   <T variant="label" color={colors.white}>🔥 day streak</T>
                 </>
               )}
             </Animated.View>
           </View>
-          <Animated.View entering={FadeInDown.delay(TITLE_DELAY_MS).duration(motion.slow)}>
+          <Animated.View entering={FadeIn.delay(TITLE_DELAY_MS).duration(motion.slow)}>
             <T variant="largeTitle" color={colors.white} center accessibilityRole="header">{title}</T>
           </Animated.View>
-          <Animated.View entering={FadeInDown.delay(BODY_DELAY_MS).duration(motion.slow)}>
+          <Animated.View entering={FadeIn.delay(BODY_DELAY_MS).duration(motion.slow)}>
             <T color={colors.white} center style={styles.body}>{body}</T>
           </Animated.View>
         </View>
-        <Animated.View entering={FadeInDown.delay(ACTIONS_DELAY_MS).duration(motion.slow)} style={styles.actions}>
+        <Animated.View entering={FadeIn.delay(ACTIONS_DELAY_MS).duration(motion.slow)} style={styles.actions}>
           <Button label="Amen 🙏" variant="white" onPress={() => router.back()} />
           {milestone || answered ? <Button label="Share it" icon="share" variant="glass" onPress={share} /> : null}
         </Animated.View>
@@ -126,13 +100,13 @@ export default function Celebrate() {
 }
 
 /** A soft ring of light that keeps rippling out from the middle. */
-function Ring({ delay }: { delay: number }) {
+function Ring() {
   const reduce = useReducedMotion();
   const t = useSharedValue(0);
   useEffect(() => {
     if (reduce) return;
-    t.value = withDelay(delay, withRepeat(withTiming(1, { duration: RING_LOOP_MS, easing: Easing.out(Easing.quad) }), -1, false));
-  }, [delay, reduce, t]);
+    t.value = withRepeat(withTiming(1, { duration: RING_LOOP_MS, easing: Easing.out(Easing.quad) }), -1, false);
+  }, [reduce, t]);
   const style = useAnimatedStyle(() => ({
     opacity: (1 - t.value) * RING_OPACITY,
     transform: [{ scale: 1 + t.value * (RING_GROW - 1) }],

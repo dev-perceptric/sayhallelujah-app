@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 
@@ -13,7 +13,7 @@ import { T } from './T';
 
 const SHOW_MS = 2600;
 const SHOW_WITH_ACTION_MS = 4500;
-const ENTER_DAMPING = 18;
+const ENTER_MS = 240;
 const EXIT_MS = 180;
 const TOAST_SHADOW = 0.16;
 
@@ -40,7 +40,7 @@ function Note({ toast }: { toast: Toast }) {
 
   return (
     <View style={[styles.wrap, { paddingTop: insets.top + space.sm }]} pointerEvents="box-none">
-      <Animated.View entering={FadeInUp.springify().damping(ENTER_DAMPING)} exiting={FadeOutUp.duration(EXIT_MS)} style={styles.toast} accessibilityLiveRegion="polite" accessibilityRole="alert">
+      <Animated.View entering={FadeIn.duration(ENTER_MS)} exiting={FadeOut.duration(EXIT_MS)} style={styles.toast} accessibilityLiveRegion="polite" accessibilityRole="alert">
         <View style={styles.icon}>
           <Icon name={toast.icon} size={size.iconSmall} color={colors.night} weight="semibold" />
         </View>

@@ -7,17 +7,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { passageText, usePassage } from '@/bible/queries';
 import { Button } from '@/components/Button';
-import { Confetti } from '@/components/Confetti';
 import { Progress, SectionHeader } from '@/components/Controls';
 import { DropIn, DropWords } from '@/components/DropIn';
 import { dropdownLayout } from '@/components/Dropdown';
 import { Icon, type IconName } from '@/components/Icon';
-import { Breathe, Tick } from '@/components/Motion';
+import { Tick } from '@/components/Motion';
 import { PillButton } from '@/components/PillButton';
 import { RecapCard } from '@/components/RecapCard';
 import { Photo } from '@/components/Photo';
 import { Press } from '@/components/Press';
-import { Motes, SkyTint } from '@/components/Sky';
+import { SkyTint } from '@/components/Sky';
 import { StepCard } from '@/components/StepCard';
 import { StreakPill, WeekRow } from '@/components/Streak';
 import { T } from '@/components/T';
@@ -47,7 +46,6 @@ const MIDNIGHT = 24;
 /** Longer verses use smaller words, so the other steps stay in view. */
 const LONG_VERSE = 90;
 /** The burst starts near the card, a bit under the middle of the screen. */
-const BURST_FROM = 0.62;
 
 /** The greeting changes with the time of day, and the verse gets a different photo each day. */
 const MOMENTS: readonly { until: number; photos: readonly PhotoKey[]; emoji: string }[] = [
@@ -126,15 +124,13 @@ export default function Today() {
   const [open, setOpen] = useState<Step | null>(() => STEP_ORDER.find((step) => !done[step]) ?? null);
   const [draft, setDraft] = useState(thanks?.text ?? '');
   const [question, setQuestion] = useState(DEFAULT_QUESTION);
-  const [burst, setBurst] = useState(0);
   const allDone = doneCount === STEP_ORDER.length;
 
-  /** Finishing the last step sets off confetti, once, when it happens. */
+  /** Finishing the last step gives a tap on the phone, once, when it happens. */
   const wasAllDone = useRef(allDone);
   useEffect(() => {
     if (allDone && !wasAllDone.current) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setBurst((count) => count + 1);
     }
     wasAllDone.current = allDone;
   }, [allDone]);
@@ -205,7 +201,7 @@ export default function Today() {
             done={done.verse}
             open={open === 'verse'}
             onToggle={() => toggle('verse')}
-            overlay={<><SkyTint /><Motes height={size.tileHeight} /></>}>
+            overlay={<SkyTint />}>
             <View style={styles.verse}>
               <T variant={verseText.length > LONG_VERSE ? 'verse' : 'title'} color={colors.white}>{verseText}</T>
             </View>
@@ -259,15 +255,12 @@ export default function Today() {
 
         <Animated.View layout={dropdownLayout} style={styles.stack}>
           <DropIn order={6}>
-            <Breathe active={allDone && !streak.doneToday}>
-              <Button
-                label={streak.doneToday ? '🎉 Hallelujah! Done for today' : '🙌 Say Hallelujah'}
-                variant={streak.doneToday ? 'ink' : 'sage'}
-                onPress={sayHallelujah}
-                glow={!streak.doneToday}
-                accessibilityHint="Marks today as done and keeps your streak going"
-              />
-            </Breathe>
+            <Button
+              label={streak.doneToday ? '🎉 Hallelujah! Done for today' : '🙌 Say Hallelujah'}
+              variant={streak.doneToday ? 'ink' : 'sage'}
+              onPress={sayHallelujah}
+              accessibilityHint="Marks today as done and keeps your streak going"
+            />
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
           <RecapCard />
@@ -312,7 +305,6 @@ export default function Today() {
         </Animated.View>
       </View>
     </ScrollView>
-    <Confetti fire={burst} from={BURST_FROM} />
     </View>
   );
 }

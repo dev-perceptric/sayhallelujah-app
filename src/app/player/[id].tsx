@@ -90,7 +90,7 @@ export default function Player() {
 
 /** Drawn covers always wear their evening colors here, since the words are white. */
 function Backdrop({ session, children }: { session: Session; children: ReactNode }) {
-  if (session.cover) return <Cover name={session.cover} crop="tall" scheme="dark" motion="all" scrim="player" style={styles.flex}>{children}</Cover>;
+  if (session.cover) return <Cover name={session.cover} crop="tall" scheme="dark" motion="light" scrim="player" style={styles.flex}>{children}</Cover>;
   return <Photo name={session.photo} scrim="player" style={styles.root}>{children}</Photo>;
 }
 

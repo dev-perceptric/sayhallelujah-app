@@ -114,7 +114,7 @@ export default function Library() {
                   accessibilityLabel={`Pray about ${group.title}`}
                   onPress={() => openGroup(group)}
                   style={styles.gridItem}>
-                  <Cover name={group.cover} crop="tile" motion="light" scrim="tile" radius={radius.md} style={styles.category}>
+                  <Cover name={group.cover} crop="tile" scrim="tile" radius={radius.md} style={styles.category}>
                     <T variant="headline" color={colors.white}>{group.title}</T>
                   </Cover>
                 </Press>

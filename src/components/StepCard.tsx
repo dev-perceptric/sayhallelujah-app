@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { LayoutAnimationConfig, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn, LayoutAnimationConfig } from 'react-native-reanimated';
 
 import type { PhotoKey } from '@/data/photos';
 import { colors, motion, radius, size, space } from '@/theme';
@@ -45,7 +45,7 @@ export function StepCard({ photo, icon, label, title, done, open, onToggle, over
           <View style={[styles.badge, done && styles.badgeDone]}>
             <PulseRing trigger={done} />
             <LayoutAnimationConfig skipEntering>
-              <Animated.View key={done ? 'done' : 'todo'} entering={ZoomIn.duration(motion.base)}>
+              <Animated.View key={done ? 'done' : 'todo'} entering={FadeIn.duration(motion.base)}>
                 <Icon name={done ? 'check' : icon} size={size.icon} color={done ? colors.night : colors.white} weight="semibold" />
               </Animated.View>
             </LayoutAnimationConfig>

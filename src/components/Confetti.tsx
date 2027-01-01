@@ -4,22 +4,22 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 
 import { colors, motion, size } from '@/theme';
 
-const PIECES = 46;
+const PIECES = 16;
 const EMOJI_SHARE = 0.18;
 const ORIGIN_X = 0.5;
 const ORIGIN_SPREAD = 0.12;
-const SIDEWAYS = 1.1;
-const LIFT_MIN = 1.3;
-const LIFT_RANGE = 0.8;
-const GRAVITY = 2.3;
-const SPIN = 900;
-const FLUTTER_MIN = 6;
-const FLUTTER_RANGE = 14;
+const SIDEWAYS = 0.8;
+const LIFT_MIN = 0.7;
+const LIFT_RANGE = 0.4;
+const GRAVITY = 1.3;
+const SPIN = 160;
+const FLUTTER_MIN = 2;
+const FLUTTER_RANGE = 4;
 const SIZE_MIN = 7;
 const SIZE_RANGE = 7;
 const EMOJI_SIZE = 22;
 const MAX_DELAY_MS = 180;
-const FADE_FROM = 0.78;
+const FADE_FROM = 0.5;
 const HALF = 0.5;
 const WIDE = 1.8;
 const EXTRA_MS = 400;
@@ -64,7 +64,7 @@ type Props = {
   emojis?: readonly string[];
 };
 
-/** A burst of paper and emoji that flies up and falls. Skipped when the phone asks for less motion. */
+/** A little paper and emoji that lifts and drifts down. Skipped when the phone asks for less motion. */
 export function Confetti({ fire, from = HALF, emojis = DEFAULT_EMOJIS }: Props) {
   const reduce = useReducedMotion();
   const { width, height } = useWindowDimensions();
