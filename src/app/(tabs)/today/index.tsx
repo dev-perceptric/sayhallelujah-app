@@ -32,6 +32,7 @@ import { verseForDay } from '@/data/verses';
 import { devotionalFor, devotionalPhoto, monthDay } from '@/lib/devotional';
 import { dayOfYear, greeting, type DayKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
+import { quizFor, scoreOf } from '@/lib/quiz';
 import { useStreak } from '@/lib/streak';
 import { useClockHour, useToday } from '@/lib/useToday';
 import { useVoice } from '@/lib/voice';
@@ -112,6 +113,7 @@ function Day({ today }: { today: DayKey }) {
   const subscribed = useHasPlus();
   const thanks = useApp((s) => s.gratitude.find((entry) => entry.day === today));
   const planDays = useApp((s) => s.planDays);
+  const quizAnswers = useApp((s) => s.quizDays[today]);
   const streak = useStreak();
   const devotional = devotionalFor(monthDay(today));
 
@@ -186,6 +188,7 @@ function Day({ today }: { today: DayKey }) {
   const dateLabel = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
   const hello = `${displayName ? `${greeting(now)}, ${displayName}` : greeting(now)} ${moment.emoji}`;
 
+  const quiz = quizFor(today);
   const tonightTiles = (
     <>
       <SectionHeader title={evening ? 'Wind down' : 'For tonight'} />
@@ -296,6 +299,10 @@ function Day({ today }: { today: DayKey }) {
             />
           </DropIn>
           <T variant="caption" color={colors.muted} center>{nudge(streak.doneToday, STEP_ORDER.length - doneCount)}</T>
+          <View style={styles.tiles}>
+            <Tile short photo={quiz.photo} label={quizLabel(quizAnswers, quiz.rows.length)} title={quiz.title} icon="quiz" onPress={() => router.push('/quiz')} />
+            <Tile short photo="ocean" label="Breathe · 1 min" title="Calm me now" icon="wind" onPress={() => router.push('/calm')} />
+          </View>
           {streak.doneToday ? <DropIn order={1}><TomorrowCard today={today} /></DropIn> : null}
           <HolyDaySoonCard today={today} />
           <RecapCard />
@@ -332,10 +339,15 @@ function Day({ today }: { today: DayKey }) {
   );
 }
 
-function Tile({ photo, label, title, icon, onPress }: { photo: PhotoKey; label: string; title: string; icon: IconName; onPress: () => void }) {
+const quizLabel = (answers: readonly number[] | undefined, total: number): string => {
+  if (!answers?.length) return 'Bible quiz · 1 min';
+  return answers.length < total ? 'Finish your quiz' : `Quiz · ${scoreOf(answers)} of ${total}`;
+};
+
+function Tile({ photo, label, title, icon, short, onPress }: { photo: PhotoKey; label: string; title: string; icon: IconName; short?: boolean; onPress: () => void }) {
   return (
-    <Press accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.flex}>
-      <Photo name={photo} scrim="bottom" radius={radius.md} style={styles.tile}>
+    <Press accessibilityRole="button" accessibilityLabel={`${title}. ${label}`} onPress={onPress} style={styles.flex}>
+      <Photo name={photo} scrim={short ? 'full' : 'bottom'} radius={radius.md} style={[styles.tile, short && styles.shortTile]}>
         <Icon name={icon} color={colors.white} size={size.icon} />
         <View>
           <T variant="label" color={colors.white}>{label}</T>
@@ -367,4 +379,5 @@ const styles = StyleSheet.create({
   devotional: { minHeight: size.verseCard, padding: space.lg, justifyContent: 'flex-end', gap: space.xxs },
   tiles: { flexDirection: 'row', gap: space.md },
   tile: { height: size.tileHeight, padding: space.lg, justifyContent: 'space-between' },
+  shortTile: { height: size.verseMin },
 });

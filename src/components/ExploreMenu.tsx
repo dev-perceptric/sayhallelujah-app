@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { PhotoKey } from '@/data/photos';
 import { exploreOpen, hideExplore, showExplore, subscribeExplore } from '@/lib/explore';
+import { quizFor } from '@/lib/quiz';
 import { useToday } from '@/lib/useToday';
 import { colors, fonts, motion, radius, size, space } from '@/theme';
 import { Icon } from './Icon';
@@ -24,10 +25,18 @@ type Place = { title: string; photo: PhotoKey; href: Href };
 /** Everything the app can do, in one place. */
 const placesFor = (today: string): readonly { title: string; places: readonly Place[] }[] => [
   {
+    title: 'Right now',
+    places: [
+      { title: 'Calm me now', photo: 'ocean', href: '/calm' },
+      { title: 'Bible quiz', photo: quizFor(today).photo, href: '/quiz' },
+      { title: 'One-minute prayers', photo: 'blackWomanPray', href: '/prayers/now' },
+    ],
+  },
+  {
     title: 'Pray',
     places: [
-      { title: 'One-minute prayers', photo: 'blackWomanPray', href: '/prayers/now' },
       { title: 'Prayers by topic', photo: 'hands', href: '/library' },
+      { title: 'My prayers', photo: 'grandpaPray', href: { pathname: '/pray', params: { show: 'mine', at: Date.now() } } },
       { title: 'Sleep stories', photo: 'nightLake', href: '/sleep' },
     ],
   },

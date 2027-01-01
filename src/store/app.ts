@@ -69,6 +69,8 @@ export type AppState = {
   /** True once we have asked the person to save their account. */
   askedToSave: boolean;
   prayerLog: PrayerLogEntry[];
+  /** Answers to each day's quiz, in order. 0 is always the right one. */
+  quizDays: Record<DayKey, number[]>;
   /** The saved account this phone last synced with. Stays on the phone. */
   syncedUserId: string | null;
   /** Subscription from the App Store. Stays on the phone; RevenueCat restores it on a new one. */
@@ -122,6 +124,7 @@ const initialState: AppState = {
   planDays: {},
   askedToSave: false,
   prayerLog: [],
+  quizDays: {},
   syncedUserId: null,
   plus: null,
   lastRead: { book: PSALMS, chapter: PSALM_23 },
@@ -271,6 +274,8 @@ export const actions = {
       if (s.prayerLog.some((entry) => entry.day === day && entry.sessionId === sessionId)) return { minutesPrayed: s.minutesPrayed + minutes };
       return { minutesPrayed: s.minutesPrayed + minutes, prayerLog: [...s.prayerLog, { day, sessionId, minutes }] };
     }),
+
+  answerQuiz: (day: DayKey, answer: number) => setState((s) => ({ quizDays: { ...s.quizDays, [day]: [...(s.quizDays[day] ?? []), answer] } })),
 
   saveGratitude: (text: string) =>
     setState((s) => {
