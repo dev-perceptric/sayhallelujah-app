@@ -177,6 +177,28 @@ export const startsOn = (id: string, date: Date = new Date()): string | null => 
   return id === LENT && toKey(date) < start ? start : null;
 };
 
+/** The next day to read: today's in a plan that follows the calendar, or the first one that isn't done. 0 when all are done. */
+export const nextPlanDay = (plan: Plan, done: readonly number[] = [], date: Date = new Date()): number => {
+  const today = calendarDay(plan.id, date);
+  return today && !done.includes(today) ? today : plan.days.findIndex((_, index) => !done.includes(index + 1)) + 1;
+};
+
+/** The plans for Today: the one the person read from last, then the season's. Outside a season, their own plan is enough. */
+export const plansForToday = (planDays: Record<string, number[]>, date: Date = new Date()): Plan[] => {
+  const { plan: featured, dayNumber } = featuredPlan(date);
+  const mine = Object.keys(planDays)
+    .reverse()
+    .map((key) => PLANS.find((plan) => progressKey(plan.id, date) === key))
+    .find((plan) => {
+      if (!plan) return false;
+      const done = planDays[progressKey(plan.id, date)] ?? [];
+      // Advent and Lent wait for their season.
+      return done.length > 0 && nextPlanDay(plan, done, date) > 0 && ((plan.id !== LENT && plan.id !== 'advent') || calendarDay(plan.id, date) !== null);
+    });
+  if (!mine || mine.id === featured.id) return [featured];
+  return dayNumber || startsOn(featured.id, date) ? [mine, featured] : [mine];
+};
+
 /** The plan to feature on Today. People can start most plans on any day; Advent and Lent follow the calendar. */
 export const featuredPlan = (date: Date = new Date()): { plan: Plan; dayNumber: number | null } => {
   const id = featuredId(date);

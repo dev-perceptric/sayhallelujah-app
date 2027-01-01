@@ -34,7 +34,7 @@ const TABS = [
   { value: 'mine', label: 'My prayers' },
 ] as const;
 
-const HERO_HEIGHT = 360;
+const HERO_HEIGHT = 290;
 const TAB_BAR_SPACE = 96;
 const PREVIEW_LINES = 4;
 const COLLAPSED_LINES = 2;
