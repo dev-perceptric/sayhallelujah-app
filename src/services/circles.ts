@@ -3,7 +3,7 @@ import type { PostgrestError } from '@supabase/supabase-js';
 import type { CircleRole } from './database.types';
 import { ensureSignedIn, supabase } from './supabase';
 
-export type CircleMember = { id: string; name: string; role: CircleRole; joinedAt: string };
+export type CircleMember = { id: string; name: string; role: CircleRole; joinedAt: string; me: boolean };
 
 export type Circle = {
   id: string;
@@ -36,6 +36,7 @@ const SERVER_MESSAGES: Record<string, string> = {
   circle_full: 'This circle is full.',
   join_limit: 'Too many wrong codes. Try again in an hour.',
   not_owner: 'Only the person who runs this circle can do that.',
+  not_moderator: 'Only moderators can do that.',
 };
 
 export class CircleError extends Error {}
@@ -68,7 +69,7 @@ export const myUserId = async (): Promise<string | null> => {
 
 type MemberRow = { circle_id: string; user_id: string; display_name: string; role: CircleRole; joined_at: string };
 
-const toMember = (row: MemberRow): CircleMember => ({ id: row.user_id, name: row.display_name, role: row.role, joinedAt: row.joined_at });
+const toMember = (row: MemberRow, me: string | null): CircleMember => ({ id: row.user_id, name: row.display_name, role: row.role, joinedAt: row.joined_at, me: row.user_id === me });
 
 const byJoined = (a: CircleMember, b: CircleMember): number => a.joinedAt.localeCompare(b.joinedAt);
 
@@ -87,7 +88,7 @@ export const fetchCircles = async (): Promise<Circle[]> => {
     name: row.name,
     code: row.invite_code,
     owner: row.owner_id !== null && row.owner_id === me,
-    members: members.data.filter((member) => member.circle_id === row.id).map(toMember).sort(byJoined),
+    members: members.data.filter((member) => member.circle_id === row.id).map((member) => toMember(member, me)).sort(byJoined),
   }));
 };
 
@@ -186,6 +187,59 @@ export const markCircleAnswered = async (postId: string, note: string): Promise<
 
 export const deleteCirclePost = async (postId: string): Promise<void> => {
   const { error } = await supabase.from('circle_posts').delete().eq('id', postId);
+  if (error) fail(error);
+  refreshCircles();
+};
+
+/* ---------- Report and block ---------- */
+
+/** Hides the request for this person and asks the moderators to read it. */
+export const reportCirclePost = async (postId: string, reason: string): Promise<void> => {
+  const { error } = await supabase.rpc('report_circle_post', { post_id: postId, reason });
+  if (error) fail(error);
+  refreshCircles();
+};
+
+/** Hides this person's requests in every circle, and stops alerts from them. */
+export const blockMember = async (circleId: string, memberId: string): Promise<void> => {
+  const { error } = await supabase.rpc('block_circle_member', { circle_id: circleId, member_id: memberId });
+  if (error) fail(error);
+  refreshCircles();
+};
+
+export const fetchBlockedMembers = async (): Promise<{ id: string; name: string; since: string }[]> => {
+  await signedIn();
+  const { data, error } = await supabase.from('circle_blocks').select('blocked_id, display_name, created_at').order('created_at', { ascending: false });
+  if (error) return fail(error);
+  return data.map((row) => ({ id: row.blocked_id, name: row.display_name, since: row.created_at }));
+};
+
+export const unblockMember = async (memberId: string): Promise<void> => {
+  const { error } = await supabase.from('circle_blocks').delete().eq('blocked_id', memberId);
+  if (error) fail(error);
+  refreshCircles();
+};
+
+/* ---------- Moderators ---------- */
+
+export type ReportedRequest = { id: string; name: string; text: string; answerNote: string | null; createdAt: string; reports: number; reasons: string[] };
+
+export const fetchReportedRequests = async (): Promise<ReportedRequest[]> => {
+  const { data, error } = await supabase.rpc('circle_review_queue');
+  if (error) return fail(error);
+  return data.map((row) => ({
+    id: row.id,
+    name: row.display_name,
+    text: row.body,
+    answerNote: row.answer_note,
+    createdAt: row.created_at,
+    reports: row.report_count,
+    reasons: row.reasons,
+  }));
+};
+
+export const moderateCirclePost = async (postId: string, remove: boolean): Promise<void> => {
+  const { error } = await supabase.rpc('moderate_circle_post', { post_id: postId, remove });
   if (error) fail(error);
   refreshCircles();
 };

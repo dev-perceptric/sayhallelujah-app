@@ -99,6 +99,25 @@ export const signInWithApple = async (): Promise<boolean> => {
   return true;
 };
 
+/**
+ * Ends this app's access to the person's Apple account, which Apple asks for before an account is deleted.
+ * Apple's sheet opens once more, because only a fresh sign-in gives the one-time code the server needs.
+ * `failed` still lets the account be deleted, so nobody gets stuck.
+ */
+export const unlinkApple = async (): Promise<'done' | 'cancelled' | 'failed'> => {
+  const providers = ((await currentSession())?.user.app_metadata.providers as string[] | undefined) ?? [];
+  if (!providers.includes('apple')) return 'done';
+  try {
+    if (!(await appleAvailable())) return 'failed';
+    const credential = await askApple();
+    if (!credential) return 'cancelled';
+    const { error } = await supabase.functions.invoke('apple-revoke', { body: { code: credential.authorizationCode } });
+    return error ? 'failed' : 'done';
+  } catch {
+    return 'failed';
+  }
+};
+
 /** Emails a 6-digit code. Tells you which kind of code was sent. */
 export const sendEmailCode = async (email: string): Promise<EmailMode> => {
   const session = await currentSession();

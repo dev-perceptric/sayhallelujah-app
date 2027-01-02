@@ -8,7 +8,7 @@ import { useVoice } from '@/lib/voice';
 import { clockLabel } from '@/lib/clock';
 import { pick } from '@/lib/pick';
 import { useIsModerator } from '@/lib/useModerator';
-import { useAccount } from '@/services/account';
+import { useAccount, unlinkApple } from '@/services/account';
 import { connectHealth } from '@/services/health';
 import { LINKS, manageSubscription, openLink, planStatus, type PlanStatus, restorePurchases, TRIAL_DAYS, TRIAL_WARNING_DAYS } from '@/services/purchases';
 import { trialEndLabel } from '@/lib/trial';
@@ -67,9 +67,17 @@ const chooseAppearance = () =>
   );
 
 const deleteAll = async () => {
+  const apple = await unlinkApple();
+  if (apple === 'cancelled') {
+    Alert.alert('Your account was not deleted', 'Apple needs to check it is you first. Tap Delete account to try again.');
+    return;
+  }
   try {
     await deleteServerAccount();
     actions.deleteEverything();
+    if (apple === 'failed') {
+      Alert.alert('Your account is deleted', 'To remove SayHallelujah from your Apple account too, open iPhone Settings, tap your name, then Sign in with Apple.');
+    }
   } catch {
     Alert.alert('Could not delete your account', 'Check your connection and try again. Nothing was deleted.');
   }
@@ -78,7 +86,7 @@ const deleteAll = async () => {
 const confirmDelete = () =>
   Alert.alert(
     'Delete your account?',
-    "This deletes your account and Prayer Wall posts, plus your streak, prayers, journal, highlights and notes on this phone. You can't undo it.",
+    "This deletes your account, Prayer Wall posts and circle requests, plus your streak, prayers, journal, highlights and notes on this phone. You can't undo it.",
     [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: deleteAll },
@@ -125,7 +133,7 @@ export default function Settings() {
         </Group>
       ) : null}
 
-      <Group title="Prayer Wall" footer="People you block are never told.">
+      <Group title="Prayer Wall and circles" footer="People you block are never told.">
         <Row title="Blocked people" onPress={() => router.push('/me/blocked')} last={!moderator} />
         {moderator ? <Row title="Review requests 🕊️" onPress={() => router.push('/me/review')} last /> : null}
       </Group>
@@ -150,7 +158,7 @@ export default function Settings() {
         <Row title="Terms of use" onPress={() => openLink(LINKS.terms)} last />
       </Group>
 
-      <Group footer="Deletes your account, your Prayer Wall posts and everything on this phone.">
+      <Group footer="Deletes your account, your Prayer Wall posts, your circle requests and everything on this phone.">
         <Row title="Delete account" danger onPress={confirmDelete} last />
       </Group>
     </Screen>

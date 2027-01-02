@@ -9,7 +9,7 @@ import { T } from '@/components/T';
 import { showMenu } from '@/lib/pick';
 import { showToast } from '@/lib/toast';
 import { useCircles } from '@/lib/useCircles';
-import { CircleError, inviteMessage, leaveCircle, removeMember, renameCircle, resetInviteCode, type CircleMember } from '@/services/circles';
+import { blockMember, CircleError, inviteMessage, leaveCircle, removeMember, renameCircle, resetInviteCode, type CircleMember } from '@/services/circles';
 import { shareText } from '@/services/shareText';
 import { colors, fonts, radius, size, space } from '@/theme';
 
@@ -89,6 +89,17 @@ export default function CircleMembers() {
   const manage = (member: CircleMember) =>
     showMenu(member.name, [
       {
+        label: `Block ${member.name}`,
+        run: async () => {
+          try {
+            await blockMember(circle.id, member.id);
+            showToast(`You won't see requests from ${member.name} anymore.`, { icon: 'check' });
+          } catch (error) {
+            showError(error);
+          }
+        },
+      },
+      ...(circle.owner ? [{
         label: `Remove ${member.name}`,
         destructive: true,
         run: async () => {
@@ -99,7 +110,7 @@ export default function CircleMembers() {
             showError(error);
           }
         },
-      },
+      }] : []),
     ]);
 
   return (
@@ -117,10 +128,10 @@ export default function CircleMembers() {
           ) : null}
         </View>
 
-        <Group title={`${circle.members.length} ${circle.members.length === 1 ? 'member' : 'members'}`} footer={circle.owner ? 'Tap someone to remove them from the circle.' : undefined}>
+        <Group title={`${circle.members.length} ${circle.members.length === 1 ? 'member' : 'members'}`} footer={circle.owner ? 'Tap someone to block or remove them. People you block are never told.' : 'Tap someone to block them. They are never told.'}>
           {circle.members.map((member, index) => {
             const last = index === circle.members.length - 1;
-            const canManage = circle.owner && member.role !== 'owner';
+            const canManage = !member.me;
             return (
               <Press key={member.id} disabled={!canManage} accessibilityRole={canManage ? 'button' : undefined} accessibilityLabel={member.name} onPress={() => manage(member)} style={styles.member}>
                 <View style={styles.avatar}>

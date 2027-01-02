@@ -27,3 +27,8 @@ const BLOCKED_WORDS = ['fuck', 'shit', 'bitch', 'cunt', 'nigger', 'faggot', 'ret
 const BLOCKED_PATTERN = new RegExp(`(?:^|[^a-z0-9])(?:${BLOCKED_WORDS.join('|')})`, 'i');
 
 export const containsBlockedWord = (text: string): boolean => BLOCKED_PATTERN.test(text);
+
+/** Why someone can report a request, on the wall or in a circle. */
+export const REPORT_REASONS = ['Spam or selling', 'Hurtful or hateful', 'Not a prayer request', 'Someone may be in danger'] as const;
+export const DANGER = REPORT_REASONS[3];
+export const CRISIS_NOTE = 'If someone is in danger right now, call 911. In the US you can also call or text 988, the Suicide & Crisis Lifeline, any time.';

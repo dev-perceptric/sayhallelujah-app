@@ -6,6 +6,8 @@ export const ENTITLEMENT = 'plus';
 
 export const billingReady = false;
 
+export const localTrial = true;
+
 export type BillingPlan = 'yearly' | 'monthly';
 export type StorePrice = { price: string; perMonth: string | null; amount: number };
 

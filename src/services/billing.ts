@@ -5,7 +5,7 @@ import type { PlusStatus } from '@/store/app';
 
 /**
  * RevenueCat runs the App Store subscription. The key is RevenueCat's public iOS SDK key,
- * set as EXPO_PUBLIC_REVENUECAT_IOS_KEY. Without it the app keeps its local trial so it can still be tried out.
+ * set as EXPO_PUBLIC_REVENUECAT_IOS_KEY.
  */
 const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? '';
 
@@ -13,6 +13,9 @@ const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY ?? '';
 export const ENTITLEMENT = 'plus';
 
 export const billingReady = Platform.OS === 'ios' && API_KEY.length > 0;
+
+/** Without the key, a build on your own computer keeps a pretend trial. A real build never gives Plus away. */
+export const localTrial = __DEV__ && !billingReady;
 
 export type BillingPlan = 'yearly' | 'monthly';
 export type StorePrice = { price: string; perMonth: string | null; amount: number };

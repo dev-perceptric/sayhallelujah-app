@@ -3,14 +3,24 @@ import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-nat
 
 import { Empty, Screen } from '@/components/Controls';
 import { T } from '@/components/T';
+import { CircleError, fetchBlockedMembers, unblockMember } from '@/services/circles';
 import { fetchBlocked, unblock, WallError, type BlockedPerson } from '@/services/wall';
 import { alpha, colors, fonts, radius, size, space } from '@/theme';
 
-type Load = { people: BlockedPerson[]; loaded: boolean; error: string | null };
+type Person = BlockedPerson & { place: 'Prayer Wall' | 'Circles' };
+type Load = { people: Person[]; loaded: boolean; error: string | null };
 
-const errorText = (error: unknown): string => (error instanceof WallError ? error.message : 'Could not load the list. Check your connection and try again.');
+const errorText = (error: unknown): string => (error instanceof WallError || error instanceof CircleError ? error.message : 'Could not load the list. Check your connection and try again.');
 
 const blockedOn = (iso: string): string => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+/** Wall and circle blocks are kept apart, so an anonymous wall post never shows who in a circle wrote it. */
+const fetchPeople = async (): Promise<Person[]> => {
+  const [wall, circles] = await Promise.all([fetchBlocked(), fetchBlockedMembers()]);
+  return [...wall.map((person) => ({ ...person, place: 'Prayer Wall' as const })), ...circles.map((person) => ({ ...person, place: 'Circles' as const }))];
+};
+
+const same = (a: Person, b: Person): boolean => a.id === b.id && a.place === b.place;
 
 export default function Blocked() {
   const [state, setState] = useState<Load>({ people: [], loaded: false, error: null });
@@ -19,7 +29,7 @@ export default function Blocked() {
     let live = true;
     const load = async () => {
       try {
-        const people = await fetchBlocked();
+        const people = await fetchPeople();
         if (live) setState({ people, loaded: true, error: null });
       } catch (error) {
         if (live) setState({ people: [], loaded: true, error: errorText(error) });
@@ -31,18 +41,18 @@ export default function Blocked() {
     };
   }, []);
 
-  const remove = async (person: BlockedPerson) => {
-    setState((current) => ({ ...current, people: current.people.filter((item) => item.id !== person.id) }));
+  const remove = async (person: Person) => {
+    setState((current) => ({ ...current, people: current.people.filter((item) => !same(item, person)) }));
     try {
-      await unblock(person.id);
+      await (person.place === 'Circles' ? unblockMember(person.id) : unblock(person.id));
     } catch (error) {
       setState((current) => ({ ...current, people: [person, ...current.people] }));
       Alert.alert('Could not unblock', errorText(error));
     }
   };
 
-  const confirmUnblock = (person: BlockedPerson) =>
-    Alert.alert(`Unblock ${person.name}?`, 'Their requests can show up on your Prayer Wall again.', [
+  const confirmUnblock = (person: Person) =>
+    Alert.alert(`Unblock ${person.name}?`, person.place === 'Circles' ? 'You will see their circle requests again.' : 'Their requests can show up on your Prayer Wall again.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Unblock', onPress: () => remove(person) },
     ]);
@@ -52,21 +62,21 @@ export default function Blocked() {
   return (
     <Screen>
       <T variant="sub" color={colors.muted}>
-        Requests from people you block stay off your Prayer Wall. They are never told.
+        {"You won't see requests from people you block. They are never told."}
       </T>
       {state.loaded ? null : <ActivityIndicator color={colors.muted} style={styles.loading} />}
       {state.error ? <Empty title="Could not load" body={state.error} /> : null}
-      {empty ? <Empty title="No one blocked" body="To block someone, tap ••• on their request on the Prayer Wall." /> : null}
+      {empty ? <Empty title="No one blocked" body="To block someone, tap ••• on their request." /> : null}
       {state.people.length > 0 ? (
         <View style={styles.group}>
           {state.people.map((person, index) => (
-            <View key={person.id} style={[styles.row, index < state.people.length - 1 && styles.line]}>
+            <View key={`${person.place}-${person.id}`} style={[styles.row, index < state.people.length - 1 && styles.line]}>
               <View style={styles.avatar}>
                 <T variant="sub" style={styles.bold}>{person.name.charAt(0)}</T>
               </View>
               <View style={styles.flex}>
                 <T variant="body">{person.name}</T>
-                <T variant="caption" color={colors.muted}>Blocked {blockedOn(person.since)}</T>
+                <T variant="caption" color={colors.muted}>{person.place} · Blocked {blockedOn(person.since)}</T>
               </View>
               <Pressable
                 accessibilityRole="button"

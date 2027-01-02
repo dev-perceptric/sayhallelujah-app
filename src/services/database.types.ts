@@ -21,6 +21,16 @@ export type ModerationRow = {
   reasons: string[];
 };
 
+export type CircleReviewRow = {
+  id: string;
+  display_name: string;
+  body: string;
+  answer_note: string | null;
+  created_at: string;
+  report_count: number;
+  reasons: string[];
+};
+
 export type Database = {
   public: {
     Tables: {
@@ -112,6 +122,12 @@ export type Database = {
         Update: Record<string, never>;
         Relationships: [];
       };
+      circle_blocks: {
+        Row: { blocker_id: string; blocked_id: string; display_name: string; created_at: string };
+        Insert: Record<string, never>;
+        Update: Record<string, never>;
+        Relationships: [];
+      };
       user_state: {
         Row: { user_id: string; data: Json; updated_at: string };
         Insert: { data: Json };
@@ -136,6 +152,10 @@ export type Database = {
       reset_circle_code: { Args: { circle_id: string }; Returns: string };
       rename_circle: { Args: { circle_id: string; name: string }; Returns: undefined };
       ask_is_open: { Args: Record<string, never>; Returns: boolean };
+      report_circle_post: { Args: { post_id: string; reason: string }; Returns: undefined };
+      block_circle_member: { Args: { circle_id: string; member_id: string }; Returns: undefined };
+      circle_review_queue: { Args: Record<string, never>; Returns: CircleReviewRow[] };
+      moderate_circle_post: { Args: { post_id: string; remove: boolean }; Returns: undefined };
       mark_circle_answered: { Args: { post_id: string; note?: string | null }; Returns: undefined };
     };
     Enums: { wall_topic: WallTopicDb; post_status: PostStatus };

@@ -9,11 +9,11 @@ import { Icon } from '@/components/Icon';
 import { FloatUp, PILL_RING_GROW, PulseRing } from '@/components/Motion';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
-import { timeAgo } from '@/data/wall';
-import { showMenu } from '@/lib/pick';
+import { CRISIS_NOTE, DANGER, REPORT_REASONS, timeAgo } from '@/data/wall';
+import { pick, showMenu } from '@/lib/pick';
 import { showToast } from '@/lib/toast';
 import { useCircleFeed, useCircles } from '@/lib/useCircles';
-import { CircleError, deleteCirclePost, inviteMessage, markCircleAnswered, setCirclePrayed, type Circle, type CirclePost } from '@/services/circles';
+import { blockMember, CircleError, deleteCirclePost, inviteMessage, markCircleAnswered, reportCirclePost, setCirclePrayed, type Circle, type CirclePost } from '@/services/circles';
 import { shareText } from '@/services/shareText';
 import { colors, fonts, radius, size, space } from '@/theme';
 
@@ -27,7 +27,7 @@ const plural = (count: number, one: string, many: string): string => `${count} $
 
 type Feed = ReturnType<typeof useCircleFeed>;
 
-function RequestCard({ post, prayed, mine, owner, feed }: { post: CirclePost; prayed: boolean; mine: boolean; owner: boolean; feed: Feed }) {
+function RequestCard({ circleId, post, prayed, mine, owner, feed }: { circleId: string; post: CirclePost; prayed: boolean; mine: boolean; owner: boolean; feed: Feed }) {
   const [floats, setFloats] = useState(0);
 
   const pray = async () => {
@@ -87,8 +87,31 @@ function RequestCard({ post, prayed, mine, owner, feed }: { post: CirclePost; pr
       },
     ]);
 
+  const report = async (reason: string) => {
+    try {
+      await reportCirclePost(post.id, reason);
+      showToast('Thanks. We hid it and will take a look.', { icon: 'check' });
+    } catch (error) {
+      showError(error);
+    }
+    if (reason === DANGER) Alert.alert('Get help now', CRISIS_NOTE);
+  };
+
+  const block = async () => {
+    try {
+      await blockMember(circleId, post.authorId);
+      showToast(`You won't see requests from ${post.name} anymore.`, { icon: 'check' });
+    } catch (error) {
+      showError(error);
+    }
+  };
+
   const options = [
     ...(mine && !post.answeredAt ? [{ label: '🙌 God answered this', run: answer }] : []),
+    ...(mine ? [] : [
+      { label: 'Report…', destructive: true, run: () => pick('Why are you reporting this?', REPORT_REASONS, report) },
+      { label: `Block ${post.name}`, run: block },
+    ]),
     ...(mine || owner ? [{ label: 'Delete', destructive: true, run: remove }] : []),
   ];
 
@@ -102,11 +125,9 @@ function RequestCard({ post, prayed, mine, owner, feed }: { post: CirclePost; pr
           <T variant="callout" style={styles.semibold}>{mine ? `${post.name} (you)` : post.name}</T>
           <T variant="caption" color={colors.muted}>{timeAgo(post.createdAt)}</T>
         </View>
-        {options.length ? (
-          <Press accessibilityRole="button" accessibilityLabel="Request options" onPress={() => showMenu(undefined, options)} style={styles.more}>
-            <Icon name="more" color={colors.muted} size={size.icon} />
-          </Press>
-        ) : null}
+        <Press accessibilityRole="button" accessibilityLabel={mine ? 'Options for your request' : 'Report or block'} onPress={() => showMenu(undefined, options)} style={styles.more}>
+          <Icon name="more" color={colors.muted} size={size.icon} />
+        </Press>
       </View>
 
       <T variant="quote">{post.text}</T>
@@ -233,6 +254,7 @@ export default function CircleScreen() {
       {feed.posts.map((post) => (
         <RequestCard
           key={post.id}
+          circleId={id}
           post={post}
           prayed={feed.prayedFor.includes(post.id)}
           mine={post.authorId === feed.me}

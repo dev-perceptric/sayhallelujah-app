@@ -4,7 +4,7 @@ import { Alert, Linking, AppState as PhoneState } from 'react-native';
 
 import { TRIAL_DAYS, TRIAL_WARNING_DAYS } from '@/lib/trial';
 import { actions, getState, subscribe, useApp, type AppState } from '@/store/app';
-import { billingReady, buyPlan, linkBillingAccount, loadStorePrices, manageInStore, restorePlan, startBilling, type BillingPlan } from './billing';
+import { billingReady, buyPlan, linkBillingAccount, loadStorePrices, localTrial, manageInStore, restorePlan, startBilling, type BillingPlan } from './billing';
 import { planStatus } from './planStatus';
 import { syncTrialWarning } from './reminders';
 import { supabase } from './supabase';
@@ -74,9 +74,13 @@ const problem = (error: unknown): string => (error instanceof Error ? error.mess
 
 /** Starts the free trial on the chosen plan. False when the person backs out. */
 export const startTrial = async (plan: PlanId): Promise<boolean> => {
-  if (!billingReady) {
+  if (localTrial) {
     actions.startTrial();
     return true;
+  }
+  if (!billingReady) {
+    Alert.alert('Plans are not available yet', 'You were not charged. Please try again later.');
+    return false;
   }
   try {
     const status = await buyPlan(plan);

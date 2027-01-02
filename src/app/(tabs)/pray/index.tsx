@@ -18,7 +18,7 @@ import { Photo } from '@/components/Photo';
 import { PillButton } from '@/components/PillButton';
 import { Press } from '@/components/Press';
 import { T } from '@/components/T';
-import { timeAgo, WALL_TOPICS } from '@/data/wall';
+import { CRISIS_NOTE, DANGER, REPORT_REASONS, timeAgo, WALL_TOPICS } from '@/data/wall';
 import { fromKey } from '@/lib/dates';
 import { pick, showMenu } from '@/lib/pick';
 import { useIsModerator } from '@/lib/useModerator';
@@ -55,9 +55,6 @@ const STATUS_NOTE: Record<WallPost['status'], string> = {
 };
 
 /** Reasons people can give when reporting a post. The danger reason also shows crisis numbers right away. */
-const REPORT_REASONS = ['Spam or selling', 'Hurtful or hateful', 'Not a prayer request', 'Someone may be in danger'] as const;
-const DANGER = REPORT_REASONS[3];
-const CRISIS_NOTE = 'If someone is in danger right now, call 911. In the US you can also call or text 988, the Suicide & Crisis Lifeline, any time.';
 
 const showError = (error: unknown) =>
   Alert.alert('Something went wrong', error instanceof WallError ? error.message : 'Check your connection and try again.');

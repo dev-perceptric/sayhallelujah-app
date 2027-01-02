@@ -5,53 +5,91 @@ import { ActivityIndicator, Alert, RefreshControl, StyleSheet, View } from 'reac
 import { Button } from '@/components/Button';
 import { Empty, Screen } from '@/components/Controls';
 import { T } from '@/components/T';
-import { timeAgo } from '@/data/wall';
+import { DANGER, timeAgo } from '@/data/wall';
 import { useIsModerator } from '@/lib/useModerator';
-import type { PostStatus } from '@/services/database.types';
+import { CircleError, fetchReportedRequests, moderateCirclePost, type ReportedRequest } from '@/services/circles';
 import { fetchReviewQueue, moderatePost, WallError, type ReviewPost } from '@/services/wall';
 import { colors, fonts, radius, size, space } from '@/theme';
 
-type Load = { posts: ReviewPost[]; loaded: boolean; error: string | null };
+/** One card in the queue: a Prayer Wall post, or a reported circle request. */
+type Item = {
+  id: string;
+  name: string;
+  place: string;
+  text: string;
+  createdAt: string;
+  hidden: boolean;
+  why: string;
+  reasons: string[];
+  yes: string;
+  no: string;
+  decide: (keep: boolean) => Promise<void>;
+};
+type Load = { items: Item[]; loaded: boolean; error: string | null };
 
-const errorText = (error: unknown): string => (error instanceof WallError ? error.message : 'Could not reach the Prayer Wall. Check your connection and try again.');
+const errorText = (error: unknown): string =>
+  error instanceof WallError || error instanceof CircleError ? error.message : 'Could not load the requests. Check your connection and try again.';
 
-const DANGER_REASON = 'Someone may be in danger';
+const plural = (reports: number): string => `${reports} ${reports === 1 ? 'report' : 'reports'}`;
 
-/** The two choices for each kind of post in the queue. */
-const CHOICES: Record<'pending' | 'hidden', { yes: string; no: string; why: (post: ReviewPost) => string }> = {
-  pending: { yes: 'Approve', no: 'Reject', why: () => 'New request' },
-  hidden: { yes: 'Restore', no: 'Remove', why: (post) => `Hidden after ${post.reports} ${post.reports === 1 ? 'report' : 'reports'}` },
+const fromWall = (post: ReviewPost): Item => {
+  const hidden = post.status === 'hidden';
+  return {
+    ...post,
+    place: post.topic,
+    hidden,
+    why: hidden ? `Hidden after ${plural(post.reports)}` : 'New request',
+    yes: hidden ? 'Restore' : 'Approve',
+    no: hidden ? 'Remove' : 'Reject',
+    decide: (keep) => moderatePost(post.id, keep ? 'approved' : 'rejected'),
+  };
 };
 
-function ReviewCard({ post, onDecide }: { post: ReviewPost; onDecide: (post: ReviewPost, status: PostStatus) => void }) {
-  const choice = post.status === 'hidden' ? CHOICES.hidden : CHOICES.pending;
-  const danger = post.reasons.includes(DANGER_REASON);
+const fromCircle = (request: ReportedRequest): Item => ({
+  ...request,
+  place: 'Prayer circle',
+  text: request.answerNote ? `${request.text}\n\n🙌 ${request.answerNote}` : request.text,
+  hidden: true,
+  why: plural(request.reports),
+  yes: 'Keep',
+  no: 'Remove',
+  decide: (keep) => moderateCirclePost(request.id, !keep),
+});
+
+/** Reports come first, because someone may be in danger. */
+const fetchItems = async (): Promise<Item[]> => {
+  const [circles, wall] = await Promise.all([fetchReportedRequests(), fetchReviewQueue()]);
+  return [...circles.map(fromCircle), ...wall.map(fromWall)];
+};
+
+function ReviewCard({ item, onDecide }: { item: Item; onDecide: (item: Item, keep: boolean) => void }) {
+  const danger = item.reasons.includes(DANGER);
   return (
     <View style={styles.card}>
       <View style={styles.head}>
         <View style={styles.avatar}>
-          <T variant="sub" style={styles.bold}>{post.name.charAt(0)}</T>
+          <T variant="sub" style={styles.bold}>{item.name.charAt(0)}</T>
         </View>
         <View style={styles.flex}>
-          <T variant="callout" style={styles.bold}>{post.name}</T>
-          <T variant="caption" color={colors.muted}>{post.topic} · {timeAgo(post.createdAt)}</T>
+          <T variant="callout" style={styles.bold}>{item.name}</T>
+          <T variant="caption" color={colors.muted}>{item.place} · {timeAgo(item.createdAt)}</T>
         </View>
-        <View style={[styles.badge, post.status === 'hidden' && styles.badgeHidden]}>
-          <T variant="caption" color={colors.ink}>{choice.why(post)}</T>
+        <View style={[styles.badge, item.hidden && styles.badgeHidden]}>
+          <T variant="caption" color={colors.ink}>{item.why}</T>
         </View>
       </View>
-      <T variant="quote">{post.text}</T>
-      {post.reasons.length > 0 ? (
+      <T variant="quote">{item.text}</T>
+      {item.reasons.length > 0 ? (
         <View style={[styles.reasons, danger && styles.reasonsDanger]}>
           <T variant="caption" color={danger ? colors.danger : colors.muted} style={styles.bold}>
             {danger ? '⚠️ Reported as a person in danger' : 'Reported for'}
           </T>
-          <T variant="caption" color={colors.muted}>{post.reasons.join(' · ')}</T>
+          <T variant="caption" color={colors.muted}>{item.reasons.join(' · ')}</T>
         </View>
       ) : null}
       <View style={styles.actions}>
-        <Button label={choice.no} variant="outline" onPress={() => onDecide(post, 'rejected')} style={styles.flex} />
-        <Button label={choice.yes} variant="accent" onPress={() => onDecide(post, 'approved')} style={styles.flex} />
+        <Button label={item.no} variant="outline" onPress={() => onDecide(item, false)} style={styles.flex} />
+        <Button label={item.yes} variant="accent" onPress={() => onDecide(item, true)} style={styles.flex} />
       </View>
     </View>
   );
@@ -59,15 +97,15 @@ function ReviewCard({ post, onDecide }: { post: ReviewPost; onDecide: (post: Rev
 
 export default function Review() {
   const moderator = useIsModerator();
-  const [state, setState] = useState<Load>({ posts: [], loaded: false, error: null });
+  const [state, setState] = useState<Load>({ items: [], loaded: false, error: null });
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const posts = await fetchReviewQueue();
-      setState({ posts, loaded: true, error: null });
+      const items = await fetchItems();
+      setState({ items, loaded: true, error: null });
     } catch (error) {
-      setState({ posts: [], loaded: true, error: errorText(error) });
+      setState({ items: [], loaded: true, error: errorText(error) });
     }
   }, []);
 
@@ -83,13 +121,13 @@ export default function Review() {
     setRefreshing(false);
   };
 
-  const decide = async (post: ReviewPost, status: PostStatus) => {
+  const decide = async (item: Item, keep: boolean) => {
     Haptics.selectionAsync();
-    setState((current) => ({ ...current, posts: current.posts.filter((item) => item.id !== post.id) }));
+    setState((current) => ({ ...current, items: current.items.filter((other) => other.id !== item.id) }));
     try {
-      await moderatePost(post.id, status);
+      await item.decide(keep);
     } catch (error) {
-      setState((current) => ({ ...current, posts: [post, ...current.posts] }));
+      setState((current) => ({ ...current, items: [item, ...current.items] }));
       Alert.alert('Could not save', errorText(error));
     }
   };
@@ -97,23 +135,23 @@ export default function Review() {
   if (!moderator) {
     return (
       <Screen>
-        <Empty title="Moderators only" body="Sign in with a moderator email to review Prayer Wall requests." />
+        <Empty title="Moderators only" body="Sign in with a moderator email to review prayer requests." />
       </Screen>
     );
   }
 
-  const empty = state.loaded && !state.error && state.posts.length === 0;
+  const empty = state.loaded && !state.error && state.items.length === 0;
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.muted} />}>
       <T variant="sub" color={colors.muted}>
-        New requests wait here until you approve them. Posts with 3 reports are hidden and show up here too.
+        New requests wait here until you approve them. Wall posts with 3 reports are hidden and show up here too. Circle requests show up after 1 report.
       </T>
       {state.loaded ? null : <ActivityIndicator color={colors.muted} style={styles.loading} />}
       {state.error ? <Empty title="Could not load" body={state.error} /> : null}
       {empty ? <Empty title="All caught up 🕊️" body="Pull down to check for new requests." /> : null}
-      {state.posts.map((post) => (
-        <ReviewCard key={post.id} post={post} onDecide={decide} />
+      {state.items.map((item) => (
+        <ReviewCard key={item.id} item={item} onDecide={decide} />
       ))}
     </Screen>
   );

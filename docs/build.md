@@ -50,4 +50,4 @@ The build takes about 15 to 25 minutes on Expo's servers. It then uploads to App
 ## Later builds
 
 Run `npm run build:ios` again. The build number goes up on its own.
-Payments stay in trial mode until the RevenueCat key is set (see `docs/payments.md`).
+Set the RevenueCat key before a production build, because nobody can start Plus without it (see `docs/payments.md`).

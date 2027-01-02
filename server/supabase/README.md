@@ -43,9 +43,16 @@ Run it again any time. It keeps secrets and data and only applies new migrations
 - `delete_my_account()`: Apple requires in-app account deletion.
 - Limits: blocked words and 5 posts a day per person.
 
+`migrations/0007_circle_safety.sql`:
+
+- `circle_reports` and `report_circle_post(...)`: one report hides a circle request for the person who reported it and sends it to the moderators.
+- `circle_blocks` and `block_circle_member(...)`: hide someone's circle requests and their alerts. These are kept apart from Prayer Wall blocks. That way, blocking someone you know doesn't make their anonymous wall posts disappear, which would give them away.
+
 ## Moderating
 
-In Studio, open the SQL editor:
+The easiest way is in the app: sign in with a moderator email, then open **Settings → Review requests**. New wall posts and reported circle requests are both there. Try to look at reports within a day, because Apple expects quick action on them.
+
+You can also review wall posts in Studio's SQL editor:
 
 ```sql
 select * from app_private.moderation_queue;
@@ -57,7 +64,7 @@ update public.wall_posts set status = 'rejected' where id = '...';
 
 The script turns on:
 
-- **Sign in with Apple** for the app (`app.sayhallelujah`) and for Expo Go (`host.exp.Exponent`). The app uses Apple's native sheet, so no Apple secret key is needed.
+- **Sign in with Apple** for the app (`app.sayhallelujah`) and for Expo Go (`host.exp.Exponent`). The app uses Apple's native sheet, so signing in needs no Apple secret key. Deleting an account does (see below).
 - **Email codes**: a 6-digit code instead of a link, sent through Amazon SES from `hello@sayhallelujah.app`. The template is `email-templates/code.html`, served to Auth by a small `email-templates` container.
 - **Linking**, so a guest account can be saved with Apple or email and keep its posts.
 
@@ -72,6 +79,16 @@ ssh -t <you>@149.56.19.140 'sudo bash ~/sayhallelujah-supabase/setup.sh'
 ```
 
 To change the SMTP login later, run it with `SES_SMTP_RESET=1` in front of `bash`.
+
+## Deleting accounts made with Apple
+
+Apple asks apps to end their access to someone's Apple account when that person deletes their account. `functions/apple-revoke` does that, and it needs a signing key that only you can make:
+
+1. Go to [developer.apple.com](https://developer.apple.com/account/resources/authkeys/list), open **Keys**, and add a key with **Sign in with Apple** turned on for `app.sayhallelujah`.
+2. Download the `.p8` file and keep it somewhere safe, because Apple only lets you download it once. Note the key ID, and your team ID from the **Membership** page.
+3. Run the setup with `ssh -t`. It asks for both IDs and the contents of the file.
+
+To change the key later, run it with `APPLE_RESET=1` in front of `bash`. Until the key is there, accounts still delete fine, and the app tells people how to remove it from their Apple account themselves.
 
 ## The Bible guide (Ask)
 
@@ -96,7 +113,18 @@ select * from app_private.ask_totals order by 1 desc limit 30;
 
 Before opening it to everyone, go through the list in `docs/bible-guide.md`.
 
+## Tests
+
+These run on your own computer and never touch the real server. The first one needs Docker, and the second needs Node 22.18 or newer.
+
+```bash
+bash server/supabase/tests/db.sh
+```
+
+```bash
+node --test server/supabase/tests/*.test.ts
+```
+
 ## Still to do
 
-- Before launch: revoke Apple tokens when someone deletes an account. Apple asks for this, and it needs the Apple signing key (.p8).
 - Nightly backups of the Postgres volume

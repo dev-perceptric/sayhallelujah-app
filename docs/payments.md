@@ -1,6 +1,6 @@
 # Payments setup (RevenueCat + App Store)
 
-The app is ready for real subscriptions. Until the key below is set, it keeps the local trial so you can still click through the paywall.
+The app is ready for real subscriptions. Until the key below is set, a development build keeps a pretend trial, so you can still click through the paywall. A real build without the key never gives Plus away: it tells people that plans aren't available yet. So it's important to add the key before you build for the App Store.
 
 You need the Apple Developer Program ($99/year) before you can do steps 1 and 2.
 
